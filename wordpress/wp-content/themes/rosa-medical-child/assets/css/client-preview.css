@@ -55,7 +55,7 @@ body[data-rosa-preview-shell] h1, body[data-rosa-preview-shell] h2, body[data-ro
 .rosa-preview-nav a.is-current { border-block-end-color: var(--preview-accent); color: var(--preview-accent); font-weight: 700; }
 .rosa-preview-header__actions { display: flex; align-items: center; gap: .7rem; }
 .rosa-preview-header-action { width: 44px; height: 44px; justify-content: center; border-radius: 50%; background: var(--preview-soft); padding: 0; }
-.rosa-preview-language.rosa-preview-header-action { width: auto; min-width: 44px; border-radius: .25rem; background: transparent; padding-inline: .25rem; font-family: inherit; font-size: .9375rem; font-weight: 400; letter-spacing: normal; }
+.rosa-preview-language.rosa-preview-header-action { width: auto; min-width: 44px; border-radius: .25rem; background: transparent; padding-inline: .25rem; font-family: inherit; font-size: .9375rem; font-weight: 600; letter-spacing: normal; }
 .rosa-preview-language.rosa-preview-header-action:hover, .rosa-preview-language.rosa-preview-header-action:focus-visible { color: var(--preview-accent); text-decoration: underline; text-underline-offset: .24em; }
 .rosa-preview-header-action--inquiry { display: inline-flex; width: auto; min-width: 44px; align-items: center; justify-content: center; gap: .5rem; border-radius: .5rem; background: var(--preview-accent); color: #fff; font-weight: 700; padding-inline: 1rem; text-decoration: none; white-space: nowrap; }
 .rosa-preview-header-action--inquiry:hover, .rosa-preview-header-action--inquiry:active, .rosa-preview-header-action--inquiry:focus-visible { background: var(--preview-accent-dark); color: #fff; }

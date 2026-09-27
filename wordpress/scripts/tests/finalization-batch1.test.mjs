@@ -62,8 +62,8 @@ try {
       return { family: control.fontFamily, weight: control.fontWeight, tracking: control.letterSpacing, bodyFamily: body.fontFamily, bodyWeight: body.fontWeight };
     }), await page.locator('.rosa-preview-language').evaluate((element) => {
       const body = getComputedStyle(document.body);
-      return { family: body.fontFamily, weight: body.fontWeight, tracking: 'normal', bodyFamily: body.fontFamily, bodyWeight: body.fontWeight };
-    }), `${path} language switch must use the site's normal local type treatment, not a stretched action-label style`);
+      return { family: body.fontFamily, weight: '600', tracking: 'normal', bodyFamily: body.fontFamily, bodyWeight: body.fontWeight };
+    }), `${path} language switch must use the site's local typeface with a controlled semibold weight, not stretched tracking`);
     const current = page.locator('.rosa-preview-nav a[aria-current="page"]');
     assert.equal(await current.count(), 1, `${path} must expose exactly one semantic current navigation item`);
     assert.equal(await text(page, '.rosa-preview-nav a[aria-current="page"]'), expectedCurrent, `${path} highlights the wrong navigation item`);
@@ -127,6 +127,9 @@ try {
     const icon = await firstBenefit.locator('.rosa-preview-benefit-icon').boundingBox();
     const heading = await firstBenefit.locator('h3').boundingBox();
     assert.ok(icon && heading && icon.y + icon.height <= heading.y + 1, 'Featured support cards must place their icon above the heading, matching the approved vertical hierarchy');
+    const article = await firstBenefit.boundingBox();
+    assert.ok(icon && article && Math.abs((icon.x + icon.width / 2) - (article.x + article.width / 2)) <= 2, 'Featured support icons must be centered over their text block');
+    assert.equal(await firstBenefit.evaluate((element) => getComputedStyle(element).textAlign), 'center', 'Featured support copy must be center aligned with its icon');
     await page.close();
   }
 
