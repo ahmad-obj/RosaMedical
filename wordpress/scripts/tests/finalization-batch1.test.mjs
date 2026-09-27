@@ -56,6 +56,14 @@ try {
     assert.equal(await page.locator('[data-rosa-quote-count]').count(), 0, `${path} must not duplicate quote state in the header`);
     assert.equal(await text(page, '.rosa-preview-language'), expectedLanguage, `${path} language pairing changed`);
     assert.equal(await page.locator('.rosa-preview-language').evaluate((element) => getComputedStyle(element).backgroundColor), 'rgba(0, 0, 0, 0)', `${path} language switch must remain text-oriented`);
+    assert.deepEqual(await page.locator('.rosa-preview-language').evaluate((element) => {
+      const control = getComputedStyle(element);
+      const body = getComputedStyle(document.body);
+      return { family: control.fontFamily, weight: control.fontWeight, tracking: control.letterSpacing, bodyFamily: body.fontFamily, bodyWeight: body.fontWeight };
+    }), await page.locator('.rosa-preview-language').evaluate((element) => {
+      const body = getComputedStyle(document.body);
+      return { family: body.fontFamily, weight: body.fontWeight, tracking: 'normal', bodyFamily: body.fontFamily, bodyWeight: body.fontWeight };
+    }), `${path} language switch must use the site's normal local type treatment, not a stretched action-label style`);
     const current = page.locator('.rosa-preview-nav a[aria-current="page"]');
     assert.equal(await current.count(), 1, `${path} must expose exactly one semantic current navigation item`);
     assert.equal(await text(page, '.rosa-preview-nav a[aria-current="page"]'), expectedCurrent, `${path} highlights the wrong navigation item`);
@@ -110,6 +118,31 @@ try {
       assert.ok((await card.locator('p').textContent() || '').trim().length > 0, `${path} evidence point is missing its supporting explanation`);
     }
     await assertNoOverflow(page, `${path} about desktop`);
+    await page.close();
+  }
+
+  {
+    const page = await load('/', { width: 1440, height: 900 });
+    const firstBenefit = page.locator('.rosa-preview-benefits article').first();
+    const icon = await firstBenefit.locator('.rosa-preview-benefit-icon').boundingBox();
+    const heading = await firstBenefit.locator('h3').boundingBox();
+    assert.ok(icon && heading && icon.y + icon.height <= heading.y + 1, 'Featured support cards must place their icon above the heading, matching the approved vertical hierarchy');
+    await page.close();
+  }
+
+  {
+    const page = await load('/', { width: 1440, height: 900 });
+    const intro = await page.locator('[data-home-section="why"] .rosa-preview-why__intro').boundingBox();
+    const cards = await page.locator('[data-home-section="why"] .rosa-preview-why__cards').boundingBox();
+    assert.ok(intro && cards && Math.abs(intro.height - cards.height) <= 2, 'Home support copy and its three-item stack must share a deliberate vertical alignment');
+    await page.close();
+  }
+
+  {
+    const page = await load('/ar/', { width: 390, height: 844 });
+    const section = await page.locator('[data-home-section="featured"]').boundingBox();
+    const benefits = await page.locator('.rosa-preview-benefits').boundingBox();
+    assert.ok(section && benefits && benefits.y + benefits.height <= section.y + section.height + 1, 'Mobile Featured Products must contain its support panel rather than clipping it below the next section');
     await page.close();
   }
 
