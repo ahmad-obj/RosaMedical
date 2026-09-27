@@ -28,6 +28,7 @@ require_once __DIR__ . '/src/Elementor/ElementorIntegration.php';
 require_once __DIR__ . '/src/Elementor/ElementorSeedData.php';
 require_once __DIR__ . '/src/Elementor/ElementorPageSeeder.php';
 require_once __DIR__ . '/src/Elementor/ElementorRenderCache.php';
+require_once __DIR__ . '/src/Migration/FinalizationBatchOne.php';
 require_once __DIR__ . '/src/Elementor/ProductTemplate.php';
 require_once __DIR__ . '/src/Catalogue/FamilyModel.php';
 require_once __DIR__ . '/src/Catalogue/FamilyService.php';
@@ -41,6 +42,7 @@ require_once __DIR__ . '/includes/SearchAutocompleteController.php';
 require_once __DIR__ . '/src/Plugin.php';
 
 use RosaMedical\Core\Plugin;
+use RosaMedical\Core\Migration\FinalizationBatchOne;
 use RosaMedical\Core\Settings\BusinessSettings;
 use RosaMedical\Core\Settings\ContentSettings;
 
@@ -55,3 +57,4 @@ function rosa_content_value(string $section, string $key, string $locale = 'en',
 }
 
 Plugin::register();
+FinalizationBatchOne::register();

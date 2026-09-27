@@ -6,7 +6,6 @@ fail(){ printf 'FAIL: %s\n' "$1" >&2; exit 1; }
 
 for file in \
   "$THEME/template-parts/client-preview/home-featured.php" \
-  "$THEME/template-parts/client-preview/home-latest.php" \
   "$THEME/template-parts/client-preview/page-hero.php" \
   "$THEME/template-parts/client-preview/about-who.php" \
   "$THEME/template-parts/client-preview/about-stats.php" \
@@ -23,7 +22,6 @@ grep -Fq 'rosa_preview_section_value' "$THEME/inc/client-preview.php" || fail 'a
 grep -Fq 'rosa_preview_section_media_id' "$THEME/inc/client-preview.php" || fail 'argument-first section media helper missing'
 
 grep -Fq "home-featured" "$THEME/page-templates/client-preview-home.php" || fail 'Home Featured section was not extracted'
-grep -Fq "home-latest" "$THEME/page-templates/client-preview-home.php" || fail 'Home Latest section was not extracted'
 for part in page-hero about-who about-stats about-cards about-feature about-why about-proof; do
   grep -Fq "$part" "$THEME/page-templates/client-preview-about.php" || fail "About template missing extracted part: $part"
 done

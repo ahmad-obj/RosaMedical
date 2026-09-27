@@ -74,7 +74,6 @@ final class ElementorSeedData
                 self::spec('rosa-home-who', 'home', ['who_eyebrow', 'who_title', 'who_body', 'who_button', 'stat_1_value', 'stat_1_label', 'stat_2_value', 'stat_2_label', 'stat_3_value', 'stat_3_label'], ['image' => 'home-who-01']),
                 self::spec('rosa-home-featured', 'home', ['featured_title', 'benefit_1_title', 'benefit_1_body', 'benefit_2_title', 'benefit_2_body', 'benefit_3_title', 'benefit_3_body']),
                 self::spec('rosa-home-feature-banner', 'home', ['feature_eyebrow', 'feature_title', 'feature_body', 'feature_button'], ['image' => 'home-feature-01']),
-                self::spec('rosa-home-latest', 'home', ['latest_title']),
                 self::spec('rosa-home-promotions', 'home', ['promo_1_title', 'promo_1_body', 'promo_2_title', 'promo_2_body', 'promo_3_title', 'promo_3_body', 'promo_4_title', 'promo_4_body'], [
                     'image_1' => 'home-promo-01',
                     'image_2' => 'home-promo-02',
@@ -82,8 +81,7 @@ final class ElementorSeedData
                     'image_4' => 'home-promo-04',
                 ]),
                 self::spec('rosa-home-why', 'home', ['why_eyebrow', 'why_title', 'why_1_title', 'why_1_body', 'why_2_title', 'why_2_body', 'why_3_title', 'why_3_body'], ['image' => 'home-why-01']),
-                self::spec('rosa-home-proof', 'home', ['proof_1', 'proof_2', 'proof_3', 'proof_4', 'proof_5', 'proof_6']),
-                self::spec('rosa-home-evidence', 'home', ['evidence_eyebrow', 'evidence_title', 'evidence_body', 'evidence_1_title', 'evidence_1_body', 'evidence_2_title', 'evidence_2_body', 'evidence_3_title', 'evidence_3_body'], ['image' => 'home-evidence-01']),
+                self::spec('rosa-home-proof', 'home', ['proof_1', 'proof_2', 'proof_3', 'proof_4', 'proof_5']),
             ];
         }
 
@@ -92,10 +90,10 @@ final class ElementorSeedData
                 self::spec('rosa-page-hero-about', 'about', ['page_eyebrow', 'page_title', 'page_body']),
                 self::spec('rosa-about-who', 'about', ['who_eyebrow', 'who_title', 'who_body'], ['image' => 'about_procurement']),
                 self::spec('rosa-about-stats', 'about', ['stat_1_value', 'stat_1_label', 'stat_2_value', 'stat_2_label', 'stat_3_value', 'stat_3_label']),
-                self::spec('rosa-about-cards', 'about', ['card_1_title', 'card_1_body', 'card_1_cta', 'card_2_title', 'card_2_body', 'card_2_cta', 'card_3_title', 'card_3_body', 'card_3_cta']),
+                self::spec('rosa-about-cards', 'about', ['card_1_title', 'card_1_body', 'card_2_title', 'card_2_body', 'card_3_title', 'card_3_body']),
                 self::spec('rosa-about-feature', 'about', ['feature_eyebrow', 'feature_title', 'feature_body'], ['image' => 'about_hospitals']),
                 self::spec('rosa-about-why', 'about', ['why_title', 'why_1_title', 'why_1_body', 'why_2_title', 'why_2_body', 'why_3_title', 'why_3_body']),
-                self::spec('rosa-about-proof', 'about', ['proof_1', 'proof_2', 'proof_3']),
+                self::spec('rosa-about-proof', 'about', ['proof_eyebrow', 'proof_title', 'proof_body', 'proof_1_title', 'proof_1_body', 'proof_2_title', 'proof_2_body', 'proof_3_title', 'proof_3_body']),
             ];
         }
 

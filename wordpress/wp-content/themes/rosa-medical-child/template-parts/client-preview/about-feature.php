@@ -15,7 +15,7 @@ $imageId = rosa_preview_section_media_id($sectionArgs, 'image', 'about_hospitals
   </div>
   <div class="rosa-preview-rail rosa-preview-about-feature__content">
     <p class="rosa-preview-eyebrow rosa-preview-eyebrow--light"><?php echo esc_html($c('feature_eyebrow','ROSA','ROSA')); ?></p>
-    <h2><?php echo esc_html($c('feature_title','Clear support for procurement requirements','دعم واضح لاحتياجات التوريد')); ?></h2>
-    <p><?php echo esc_html($c('feature_body','Start with a family or product reference, then contact us with what you need.','ابدأ بالفئة أو مرجع المنتج ثم تواصل معنا بالمطلوب.')); ?></p>
+    <h2><?php echo esc_html($c('feature_title','Details matter here','التفاصيل مهمة هنا')); ?></h2>
+    <p><?php echo esc_html($c('feature_body','A few millimetres, a different curve, or a different edge can completely change an instrument. That is why precision sits at the centre of how Rosa Medical presents and supplies its range.','بضعة مليمترات أو انحناءة مختلفة أو حافة مختلفة يمكن أن تغيّر الأداة تمامًا. لذلك تحتل الدقة مكانًا أساسيًا في طريقة عرض روزا ميديكال لمجموعتها وتوريدها.')); ?></p>
   </div>
 </section>

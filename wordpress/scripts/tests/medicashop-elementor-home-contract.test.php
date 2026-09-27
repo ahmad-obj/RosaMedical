@@ -11,7 +11,6 @@ $GLOBALS['rosa_test_options'] = [
         'home-promo-03' => 106,
         'home-promo-04' => 107,
         'home-why-01' => 108,
-        'home-evidence-01' => 109,
     ],
 ];
 
@@ -60,11 +59,9 @@ $expected = [
     'rosa-home-who',
     'rosa-home-featured',
     'rosa-home-feature-banner',
-    'rosa-home-latest',
     'rosa-home-promotions',
     'rosa-home-why',
     'rosa-home-proof',
-    'rosa-home-evidence',
 ];
 if ($actual !== $expected) {
     fail_test('finished-template Home widget order mismatch: ' . implode(', ', $actual));
@@ -74,9 +71,8 @@ $expectedMedia = [
     0 => ['image' => 101],
     1 => ['image' => 102],
     3 => ['image' => 103],
-    5 => ['image_1' => 104, 'image_2' => 105, 'image_3' => 106, 'image_4' => 107],
-    6 => ['image' => 108],
-    8 => ['image' => 109],
+    4 => ['image_1' => 104, 'image_2' => 105, 'image_3' => 106, 'image_4' => 107],
+    5 => ['image' => 108],
 ];
 foreach ($expectedMedia as $index => $controls) {
     $settings = $widgets[$index]['settings'] ?? [];
@@ -93,11 +89,7 @@ if (($widgets[0]['settings']['hero_title'] ?? '') !== 'Surgical instruments for 
 if (($widgets[2]['settings']['featured_title'] ?? '') !== 'Featured Products') {
     fail_test('target Featured Products heading not seeded');
 }
-if (($widgets[4]['settings']['latest_title'] ?? '') !== 'Latest Products') {
-    fail_test('target Latest Products heading not seeded');
-}
-
-foreach ([2, 4] as $index) {
+foreach ([2] as $index) {
     foreach (['products', 'product_ids', 'skus', 'items'] as $forbidden) {
         if (array_key_exists($forbidden, $widgets[$index]['settings'] ?? [])) {
             fail_test("WooCommerce product truth leaked into Elementor setting: {$forbidden}");
@@ -108,6 +100,6 @@ foreach ([2, 4] as $index) {
 $about = ElementorSeedData::build('about', 'en');
 if (count(home_widgets($about)) !== 7) fail_test('About widget count changed during Home conversion');
 $contact = ElementorSeedData::build('contact', 'en');
-if (count(home_widgets($contact)) !== 3) fail_test('Contact widget count changed during Home conversion');
+if (count(home_widgets($contact)) !== 2) fail_test('Contact widget count changed during Home conversion');
 
 fwrite(STDOUT, "PASS: finished-template Home Elementor topology, media ownership and root contract\n");

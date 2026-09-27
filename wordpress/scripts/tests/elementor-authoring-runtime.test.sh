@@ -14,7 +14,7 @@ fail(){ printf 'FAIL: %s\n' "$1" >&2; exit 1; }
 [[ -f "$SEED" ]] || fail 'explicit Elementor authoring seed command missing'
 grep -Fq 'get_header();' "$TEMPLATE" || fail 'Elementor authoring template must preserve Rosa header'
 grep -Fq 'the_content();' "$TEMPLATE" || fail 'Elementor authoring template must render normal page content'
-grep -Fq "get_template_part('template-parts/client-preview/cta-banner'" "$TEMPLATE" || fail 'Elementor authoring template must preserve shared CTA'
+grep -Fq "get_template_part('template-parts/client-preview/cta-banner'" "$THEME/footer.php" || fail 'Rosa footer must preserve the shared CTA'
 ! grep -Fq 'rosa_is_latest_home_page' "$TEMPLATE" || fail 'finished-template Home must not suppress the shared CTA'
 grep -Fq 'get_footer();' "$TEMPLATE" || fail 'Elementor authoring template must preserve Rosa footer'
 ! grep -Eqi 'elementor_canvas|elementor_header_footer' "$TEMPLATE" || fail 'Elementor Canvas/header-footer template mode must not replace Rosa shell'
@@ -40,7 +40,7 @@ $targets = [
   ["home", "home", "en"], ["about", "about", "en"], ["contact", "contact", "en"],
   ["ar", "home", "ar"], ["ar/about", "about", "ar"], ["ar/contact", "contact", "ar"],
 ];
-$expectedHome = ["rosa-home-hero","rosa-home-who","rosa-home-featured","rosa-home-feature-banner","rosa-home-latest","rosa-home-promotions","rosa-home-why","rosa-home-proof","rosa-home-evidence"];
+$expectedHome = ["rosa-home-hero","rosa-home-who","rosa-home-featured","rosa-home-feature-banner","rosa-home-promotions","rosa-home-why","rosa-home-proof"];
 foreach ($targets as [$path, $pageType, $locale]) {
     $page = get_page_by_path($path, OBJECT, "page");
     if (! $page) WP_CLI::error("Missing target page: {$path}");

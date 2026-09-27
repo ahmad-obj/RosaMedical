@@ -42,12 +42,12 @@ final class AboutStatsWidget extends AbstractRosaSectionWidget
     protected function register_controls(): void
     {
         $this->beginContentSection('Statistics');
-        $this->addText('stat_1_value', 'Statistic 1 value', '5');
-        $this->addText('stat_1_label', 'Statistic 1 label', 'Product families');
-        $this->addText('stat_2_value', 'Statistic 2 value', '5');
-        $this->addText('stat_2_label', 'Statistic 2 label', 'Catalogue PDFs');
-        $this->addText('stat_3_value', 'Statistic 3 value', '2');
-        $this->addText('stat_3_label', 'Statistic 3 label', 'Preview languages');
+        $this->addText('stat_1_value', 'Statistic 1 value', '1000+');
+        $this->addText('stat_1_label', 'Statistic 1 label', 'Happy Customers');
+        $this->addText('stat_2_value', 'Statistic 2 value', '10K+');
+        $this->addText('stat_2_label', 'Statistic 2 label', 'Products Sold');
+        $this->addText('stat_3_value', 'Statistic 3 value', '8+');
+        $this->addText('stat_3_label', 'Statistic 3 label', 'Years Experience');
         $this->end_controls_section();
     }
     protected function render(): void { $this->renderSection('about-stats'); }
@@ -60,15 +60,12 @@ final class AboutCardsWidget extends AbstractRosaSectionWidget
     protected function register_controls(): void
     {
         $this->beginContentSection('Information Cards');
-        $this->addText('card_1_title', 'Card 1 heading', 'Product Families');
-        $this->addTextarea('card_1_body', 'Card 1 text', 'Five focused catalogue families for instrument discovery.');
-        $this->addText('card_1_cta', 'Card 1 link label', 'Browse products');
-        $this->addText('card_2_title', 'Card 2 heading', 'Catalogue Support');
-        $this->addTextarea('card_2_body', 'Card 2 text', 'Use family catalogues and product references to identify requirements.');
-        $this->addText('card_2_cta', 'Card 2 link label', 'View shop');
-        $this->addText('card_3_title', 'Card 3 heading', 'Quotation Support');
-        $this->addTextarea('card_3_body', 'Card 3 text', 'Contact Rosa with the required instrument/reference for procurement assistance.');
-        $this->addText('card_3_cta', 'Card 3 link label', 'Contact us');
+        $this->addText('card_1_title', 'Card 1 heading', 'Focused Expertise');
+        $this->addTextarea('card_1_body', 'Card 1 text', 'Our work centers on surgical and dental instrumentation, with careful attention to product type, specification, and intended use.');
+        $this->addText('card_2_title', 'Card 2 heading', 'Trusted Quality');
+        $this->addTextarea('card_2_body', 'Card 2 text', 'We value consistency, precision, and dependable product standards across the Rosa Medical range.');
+        $this->addText('card_3_title', 'Card 3 heading', 'Client Commitment');
+        $this->addTextarea('card_3_body', 'Card 3 text', 'We believe in clear communication, responsive service, and building dependable long-term relationships with our customers.');
         $this->end_controls_section();
     }
     protected function render(): void { $this->renderSection('about-cards'); }
@@ -82,8 +79,8 @@ final class AboutFeatureWidget extends AbstractRosaSectionWidget
     {
         $this->beginContentSection('Feature Banner');
         $this->addText('feature_eyebrow', 'Eyebrow', 'ROSA');
-        $this->addText('feature_title', 'Heading', 'Clear support for procurement requirements');
-        $this->addTextarea('feature_body', 'Body', 'Start with a family or product reference, then contact us with what you need.');
+        $this->addText('feature_title', 'Heading', 'Details matter here');
+        $this->addTextarea('feature_body', 'Body', 'A few millimetres, a different curve, or a different edge can completely change an instrument. That is why precision sits at the centre of how Rosa Medical presents and supplies its range.');
         $this->addMedia('image', 'Banner image');
         $this->end_controls_section();
     }
@@ -112,13 +109,19 @@ final class AboutWhyWidget extends AbstractRosaSectionWidget
 final class AboutProofWidget extends AbstractRosaSectionWidget
 {
     public function get_name(): string { return 'rosa-about-proof'; }
-    public function get_title(): string { return 'Rosa About — Proof Labels'; }
+    public function get_title(): string { return 'Rosa About — Careful where it matters'; }
     protected function register_controls(): void
     {
-        $this->beginContentSection('Proof Labels');
-        $this->addText('proof_1', 'Label 1', 'Clear catalogue references');
-        $this->addText('proof_2', 'Label 2', 'Contextual product imagery');
-        $this->addText('proof_3', 'Label 3', 'Direct contact support');
+        $this->beginContentSection('Careful where it matters');
+        $this->addText('proof_eyebrow', 'Eyebrow', 'Careful where it matters.');
+        $this->addText('proof_title', 'Heading', 'Careful where it matters.');
+        $this->addTextarea('proof_body', 'Body', 'Surgical instruments are defined by small details. We pay attention to those details while keeping the way we work straightforward and dependable.');
+        $this->addText('proof_1_title', 'Point 1 heading', 'Attention to Detail');
+        $this->addTextarea('proof_1_body', 'Point 1 text', 'We take the small differences in instruments and specifications seriously.');
+        $this->addText('proof_2_title', 'Point 2 heading', 'Straightforward Process');
+        $this->addTextarea('proof_2_body', 'Point 2 text', 'Clear information and direct communication without unnecessary complexity.');
+        $this->addText('proof_3_title', 'Point 3 heading', 'Long-Term Thinking');
+        $this->addTextarea('proof_3_body', 'Point 3 text', 'We aim to build dependable working relationships rather than treat every enquiry as a one-off transaction.');
         $this->end_controls_section();
     }
     protected function render(): void { $this->renderSection('about-proof'); }

@@ -4,9 +4,9 @@ $sectionArgs = isset($args) && is_array($args) ? $args : [];
 $locale = (string) ($sectionArgs['locale'] ?? rosa_preview_locale());
 $c = static fn(string $key, string $en, string $ar): string => rosa_preview_section_value($sectionArgs, 'home', $key, $locale, $locale === 'ar' ? $ar : $en);
 $stats = [
-    [$c('stat_1_value', '5', '5'), $c('stat_1_label', 'Product families', 'فئات منتجات')],
-    [$c('stat_2_value', '5', '5'), $c('stat_2_label', 'Catalogue PDFs', 'كتالوجات')],
-    [$c('stat_3_value', '2', '2'), $c('stat_3_label', 'Preview languages', 'لغات للمعاينة')],
+    [$c('stat_1_value', '1000+', '1000+'), $c('stat_1_label', 'Happy Customers', 'عملاء سعداء')],
+    [$c('stat_2_value', '10K+', '10K+'), $c('stat_2_label', 'Products Sold', 'منتجات مباعة')],
+    [$c('stat_3_value', '8+', '8+'), $c('stat_3_label', 'Years Experience', 'سنوات من الخبرة')],
 ];
 $imageId = rosa_preview_section_media_id($sectionArgs, 'image', 'home-who-01');
 ?>

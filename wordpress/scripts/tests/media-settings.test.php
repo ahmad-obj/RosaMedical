@@ -24,14 +24,14 @@ function expectSame(mixed $expected, mixed $actual, string $message): void {
 $targetHome = [
     'home-hero-01', 'home-who-01', 'home-feature-01',
     'home-promo-01', 'home-promo-02', 'home-promo-03', 'home-promo-04',
-    'home-why-01', 'home-evidence-01', 'prefooter-person-01',
+    'home-why-01', 'prefooter-person-01',
 ];
 foreach ($targetHome as $key) {
     expectSame(true, in_array($key, MediaSettings::allowedKeys(), true), "finished-template Home media key missing: {$key}");
 }
 
 // Superseded latest-custom keys remain accepted so existing stored media is not destroyed.
-foreach (['home-hero-01-desktop', 'home-specialty-spine', 'catalogue-pdf-scissors'] as $key) {
+foreach (['home-evidence-01', 'home-hero-01-desktop', 'home-specialty-spine', 'catalogue-pdf-scissors'] as $key) {
     expectSame(true, in_array($key, MediaSettings::allowedKeys(), true), "retired media key must remain tolerated: {$key}");
 }
 

@@ -7,12 +7,11 @@ const { chromium } = require('@playwright/test');
 const baseUrl = new URL(process.argv[2] || 'http://localhost:8088/');
 const browser = await chromium.launch({ headless: true });
 
-const expectedSections = ['hero', 'who', 'featured', 'feature', 'latest', 'promos', 'why', 'proof', 'evidence'];
+const expectedSections = ['hero', 'who', 'featured', 'feature', 'promos', 'why', 'proof'];
 const expectedMediaSlots = [
   'home-who-01',
   'home-feature-01',
   'home-why-01',
-  'home-evidence-01',
 ];
 
 function near(value, minimum, maximum, label) {
@@ -118,11 +117,9 @@ try {
     near((await box(page, '[data-home-section="hero"]')).height, 660, 700, '1440 hero height');
     near((await box(page, '.rosa-preview-hero__copy')).width, 680, 740, '1440 hero copy width');
     assert.equal(await columnCount(page.locator('.rosa-preview-products--featured .rosa-preview-product')), 4, '1440 featured grid must have four columns');
-    assert.equal(await columnCount(page.locator('.rosa-preview-products--latest .rosa-preview-product')), 5, '1440 latest grid must have five columns');
     const promoColumns = await page.locator('.rosa-preview-promos__grid').evaluate((element) => getComputedStyle(element).gridTemplateColumns.split(' ').map(Number.parseFloat));
     assert.equal(promoColumns.length, 2, '1440 promo mosaic must have two primary columns');
     near(promoColumns[0] / (promoColumns[0] + promoColumns[1]), 0.28, 0.32, '1440 promo primary column ratio');
-    assert.equal(await page.locator('.rosa-preview-evidence__cards > *').count(), 3, '1440 evidence band must have three cards');
     near((await box(page, '.rosa-preview-prefooter')).height, 155, 180, '1440 pre-footer height');
     assert.equal(await columnCount(page.locator('.rosa-preview-footer__grid > .rosa-preview-footer__column')), 4, '1440 footer must have four columns');
     await page.close();
@@ -135,7 +132,6 @@ try {
     assert.equal(await page.locator('[data-rosa-preview-menu-trigger]').isVisible(), true, '1024 menu trigger must be visible');
     for (const action of await page.locator('.rosa-preview-header__actions a').all()) near((await action.boundingBox()).height, 44, 46, '1024 header action height');
     near((await box(page, '.rosa-preview-announcement')).height + (await box(page, '.rosa-preview-header')).height, 101, 109, '1024 total header height');
-    assert.equal(await columnCount(page.locator('.rosa-preview-products--latest .rosa-preview-product')), 4, '1024 latest grid must have four columns');
     const promoColumns = await page.locator('.rosa-preview-promos__grid').evaluate((element) => getComputedStyle(element).gridTemplateColumns.split(' ').map(Number.parseFloat));
     assert.equal(promoColumns.length, 2, '1024 promo mosaic must retain two columns');
     near(promoColumns[0] / (promoColumns[0] + promoColumns[1]), 0.28, 0.32, '1024 promo primary column ratio');
@@ -162,7 +158,6 @@ try {
     const page = await loadHome(768, 1024);
     await assertSharedHome(page, 768);
     assert.equal(await page.locator('[data-rosa-preview-menu-trigger]').isVisible(), true, '768 menu trigger must be visible');
-    assert.equal(await columnCount(page.locator('.rosa-preview-products--latest .rosa-preview-product')), 4, '768 latest grid must have four columns');
     assert.equal(await columnCount(page.locator('.rosa-preview-featured__layout > *')), 1, '768 featured products and benefits must stack');
     assert.equal(await page.locator('.rosa-preview-prefooter__media').isVisible(), true, '768 pre-footer media must remain visible');
     assert.equal(await columnCount(page.locator('.rosa-preview-footer__grid > .rosa-preview-footer__column')), 1, '768 footer must retain the target brand row');
@@ -173,7 +168,6 @@ try {
     const page = await loadHome(width, 932);
     await assertSharedHome(page, width);
     assert.equal(await columnCount(page.locator('.rosa-preview-products--featured .rosa-preview-product')), 2, `${width} featured grid must retain two mobile columns`);
-    assert.equal(await columnCount(page.locator('.rosa-preview-products--latest .rosa-preview-product')), 2, `${width} latest grid must retain two mobile columns`);
     await assertNoVerticalCollisions(page, width);
     await page.close();
   }
@@ -182,7 +176,6 @@ try {
     const page = await loadHome(390, 844);
     await assertSharedHome(page, 390);
     near((await box(page, '[data-home-section="hero"]')).height, 430, 490, '390 hero height');
-    assert.equal(await columnCount(page.locator('.rosa-preview-products--latest .rosa-preview-product')), 2, '390 latest grid must have two columns');
     assert.equal(await columnCount(page.locator('.rosa-preview-promos__tile')), 1, '390 promo tiles must stack');
     assert.equal(await columnCount(page.locator('.rosa-preview-footer__grid > .rosa-preview-footer__column')), 1, '390 footer columns must stack');
     const headerBottom = await page.locator('.rosa-preview-header').evaluate((element) => element.getBoundingClientRect().bottom);

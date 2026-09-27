@@ -37,11 +37,11 @@ body[data-rosa-preview-shell] h1, body[data-rosa-preview-shell] h2, body[data-ro
 .rosa-preview-media-slot > span { z-index: 1; font-size: clamp(.75rem, 1.4vw, 1rem); font-weight: 700; letter-spacing: .22em; }
 
 /* Header */
-.rosa-preview-announcement { min-height: 48px; background: var(--preview-accent); color: #fff; font-size: .875rem; line-height: 1.35; }
+.rosa-preview-announcement { min-height: 48px; background: var(--preview-accent); color: #fff; font-size: .9375rem; line-height: 1.35; }
 .rosa-preview-announcement__inner { min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .rosa-preview-announcement__contacts { display: flex; align-items: center; gap: 1.5rem; }
-.rosa-preview-announcement a { display: inline-flex; align-items: center; gap: .45rem; color: inherit; font-weight: 600; text-decoration: none; }
-.rosa-preview-announcement svg { width: 1rem; height: 1rem; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
+.rosa-preview-announcement a { display: inline-flex; align-items: center; gap: .45rem; color: inherit; font-weight: 700; text-decoration: none; }
+.rosa-preview-announcement svg { width: 1.0625rem; height: 1.0625rem; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
 .rosa-preview-header { position: relative; z-index: 80; height: 76px; background: #fff; box-shadow: var(--preview-shadow); }
 .rosa-preview-header__inner { height: 76px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 2rem; }
 .rosa-preview-brand { display: inline-flex; align-items: center; text-decoration: none; }
@@ -49,12 +49,17 @@ body[data-rosa-preview-shell] h1, body[data-rosa-preview-shell] h2, body[data-ro
 .rosa-preview-brand__wordmark { display: inline-flex; flex-direction: column; margin-inline-start: .45rem; color: var(--preview-ink); font-size: 1.15rem; font-weight: 800; letter-spacing: .08em; line-height: 1; }
 .rosa-preview-brand__wordmark small { margin-block-start: .18rem; color: var(--preview-muted); font-size: .47rem; font-weight: 700; letter-spacing: .17em; }
 .rosa-preview-nav { display: flex; align-items: center; justify-content: flex-end; gap: clamp(1.2rem, 2vw, 2.35rem); }
-.rosa-preview-nav a, .rosa-preview-language { min-block-size: 44px; display: inline-flex; align-items: center; color: var(--preview-ink); font-size: .9375rem; font-weight: 500; letter-spacing: .01em; text-decoration: none; }
-.rosa-preview-header__actions { display: flex; align-items: center; gap: .375rem; }
+.rosa-preview-nav a, .rosa-preview-language { min-block-size: 44px; display: inline-flex; align-items: center; color: var(--preview-ink); font-size: 1rem; font-weight: 550; letter-spacing: .012em; text-decoration: none; }
+.rosa-preview-nav a { border-block-end: 2px solid transparent; }
+.rosa-preview-nav a:hover, .rosa-preview-nav a:focus-visible { color: var(--preview-accent); }
+.rosa-preview-nav a.is-current { border-block-end-color: var(--preview-accent); color: var(--preview-accent); font-weight: 700; }
+.rosa-preview-header__actions { display: flex; align-items: center; gap: .7rem; }
 .rosa-preview-header-action { width: 44px; height: 44px; justify-content: center; border-radius: 50%; background: var(--preview-soft); padding: 0; }
-.rosa-preview-header-action--inquiry { display: inline-flex; width: auto; min-width: 44px; align-items: center; justify-content: center; gap: .45rem; border-radius: 999px; background: var(--preview-accent); color: #fff; font-weight: 700; padding-inline: 1rem; text-decoration: none; white-space: nowrap; }
+.rosa-preview-language.rosa-preview-header-action { width: auto; min-width: 44px; border-radius: .25rem; background: transparent; padding-inline: .25rem; font-weight: 650; }
+.rosa-preview-language.rosa-preview-header-action:hover, .rosa-preview-language.rosa-preview-header-action:focus-visible { color: var(--preview-accent); text-decoration: underline; text-underline-offset: .24em; }
+.rosa-preview-header-action--inquiry { display: inline-flex; width: auto; min-width: 44px; align-items: center; justify-content: center; gap: .5rem; border-radius: .5rem; background: var(--preview-accent); color: #fff; font-weight: 700; padding-inline: 1rem; text-decoration: none; white-space: nowrap; }
 .rosa-preview-header-action--inquiry:hover, .rosa-preview-header-action--inquiry:active, .rosa-preview-header-action--inquiry:focus-visible { background: var(--preview-accent-dark); color: #fff; }
-.rosa-preview-header-action--inquiry svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
+.rosa-preview-header-action--inquiry svg { width: 1.18rem; height: 1.18rem; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.9; }
 body[data-rosa-preview-shell] .rosa-preview-menu-trigger { display: none; width: 44px; height: 44px; align-items: center; justify-content: center; border: 0; background: transparent; color: var(--preview-ink); padding: 0; }
 .rosa-preview-menu-trigger__icon, .rosa-preview-menu-trigger__icon::before, .rosa-preview-menu-trigger__icon::after { width: 20px; height: 2px; display: block; background: currentColor; content: ""; }
 .rosa-preview-menu-trigger__icon { position: relative; }
@@ -64,7 +69,7 @@ body[data-rosa-preview-shell] .rosa-preview-menu-trigger { display: none; width:
 .rosa-preview-menu { inset-block-start: var(--rosa-preview-menu-top, 105px); width: 100%; background: #fff; box-shadow: 0 1rem 2rem rgb(0 0 0 / .12); }
 .rosa-preview-menu nav { display: grid; }
 .rosa-preview-menu nav a { min-block-size: 41px; display: flex; align-items: center; padding-inline: max(1.25rem, calc((100vw - min(calc(100vw - 2 * clamp(1.25rem, 4vw, 3rem)), 80rem)) / 2)); border-block-end: 1px solid var(--preview-border); color: var(--preview-ink); font-size: .875rem; text-decoration: none; }
-.rosa-preview-menu nav a:first-child { background: var(--preview-accent); color: #fff; }
+.rosa-preview-menu nav a.is-current { background: var(--preview-accent); color: #fff; }
 .rosa-preview-menu__close { position: fixed; inset-block-start: var(--rosa-preview-menu-close-top, 52px); inset-inline-start: max(1.25rem, calc((100vw - min(calc(100vw - 2 * clamp(1.25rem, 4vw, 3rem)), 80rem)) / 2)); width: 44px; height: 44px; z-index: 115; border: 0; background: #fff; color: var(--preview-ink); font-size: 1.8rem; }
 .rosa-preview-menu-overlay { inset-block: var(--rosa-preview-menu-top, 105px) 0; background: rgb(0 0 0 / .25); z-index: 100; }
 .rosa-preview-menu-open { overflow: hidden; }
@@ -222,7 +227,7 @@ body[data-rosa-preview-shell] :focus-visible { outline: 3px solid var(--preview-
 @media (max-width: 64rem) {
   body[data-rosa-preview-shell] { font-size: 15px; line-height: 1.5; }
   .rosa-preview-rail { width: calc(100% - 4rem); }
-  .rosa-preview-announcement { height: 43px; }
+  .rosa-preview-announcement { height: 43px; font-size: .8125rem; }
   .rosa-preview-announcement__inner { height: 43px; }
   .rosa-preview-header { height: 62px; }
   .rosa-preview-header__inner { height: 62px; grid-template-columns: 44px 1fr auto; gap: 1rem; }
@@ -230,10 +235,10 @@ body[data-rosa-preview-shell] :focus-visible { outline: 3px solid var(--preview-
   .rosa-preview-brand { justify-self: center; }
   .rosa-preview-brand__image { width: clamp(7.25rem, 30vw, 8.5rem); max-height: 38px; }
   .rosa-preview-nav { display: none; }
-  .rosa-preview-header__actions { justify-self: end; }
-  .rosa-preview-header__actions .rosa-preview-quote-count { display: none; }
+  .rosa-preview-header__actions { justify-self: end; gap: .45rem; }
   .rosa-preview-header-action { width: 44px; height: 44px; min-block-size: 44px; }
-  .rosa-preview-header-action--inquiry { width: auto; padding-inline: .65rem; font-size: .72rem; }
+  .rosa-preview-language.rosa-preview-header-action { padding-inline: .1rem; font-size: .78rem; }
+  .rosa-preview-header-action--inquiry { width: auto; padding-inline: .65rem; font-size: .75rem; }
   .rosa-preview-hero { height: 623px; }
   .rosa-preview-hero h1 { font-size: 42.72px; }
   .rosa-preview-who { height: 565px; padding-block: 64px 20px; }

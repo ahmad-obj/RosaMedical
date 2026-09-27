@@ -185,7 +185,7 @@ add_action('wp_enqueue_scripts', static function (): void {
         $editableMediaKeys = [
             'home-hero-01', 'home-who-01', 'home-feature-01',
             'home-promo-01', 'home-promo-02', 'home-promo-03', 'home-promo-04',
-            'home-why-01', 'home-evidence-01', 'prefooter-person-01',
+            'home-why-01', 'prefooter-person-01',
         ];
         $hasEditableMedia = is_array($media) && array_reduce(
             $editableMediaKeys,
@@ -219,6 +219,12 @@ add_action('wp_enqueue_scripts', static function (): void {
             'rosa-quote-selection',
             get_stylesheet_directory_uri() . '/assets/css/quote-selection.css',
             ['rosa-live-visual-recovery'],
+            $version
+        );
+        wp_enqueue_style(
+            'rosa-finalization-batch-one',
+            get_stylesheet_directory_uri() . '/assets/css/finalization-batch-one.css',
+            ['rosa-quote-selection'],
             $version
         );
         wp_enqueue_script('rosa-quote-basket', get_stylesheet_directory_uri() . '/assets/js/quote-basket.js', [], $version, true);

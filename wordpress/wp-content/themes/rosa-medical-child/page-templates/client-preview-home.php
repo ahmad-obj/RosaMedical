@@ -7,9 +7,7 @@ get_template_part('template-parts/client-preview/hero', null, ['locale' => $loca
 get_template_part('template-parts/client-preview/home-who', null, ['locale' => $locale]);
 get_template_part('template-parts/client-preview/home-featured', null, ['locale' => $locale]);
 get_template_part('template-parts/client-preview/home-feature', null, ['locale' => $locale]);
-get_template_part('template-parts/client-preview/home-latest', null, ['locale' => $locale]);
 get_template_part('template-parts/client-preview/home-promos', null, ['locale' => $locale]);
 get_template_part('template-parts/client-preview/home-why', null, ['locale' => $locale]);
 get_template_part('template-parts/client-preview/home-proof', null, ['locale' => $locale]);
-get_template_part('template-parts/client-preview/home-evidence', null, ['locale' => $locale]);
 get_footer();

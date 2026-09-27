@@ -47,17 +47,15 @@ English Home and Arabic Home each contain exactly these protected widgets in thi
 2. **Rosa Home — Who We Are** (`rosa-home-who`)
 3. **Rosa Home — Featured Products** (`rosa-home-featured`)
 4. **Rosa Home — Feature Banner** (`rosa-home-feature-banner`)
-5. **Rosa Home — Latest Products** (`rosa-home-latest`)
-6. **Rosa Home — Promotions** (`rosa-home-promotions`)
-7. **Rosa Home — Why Rosa** (`rosa-home-why`)
-8. **Rosa Home — Catalogue Strip** (`rosa-home-proof`)
-9. **Rosa Home — Workflow** (`rosa-home-evidence`)
+5. **Rosa Home — Promotions** (`rosa-home-promotions`)
+6. **Rosa Home — Why Rosa** (`rosa-home-why`)
+7. **Rosa Home — Logo Placeholders** (`rosa-home-proof`)
 
 These widgets render the same `rosa-preview-*` markup used by the finished PHP template. Elementor exposes copy and approved page media; it does not expose the protected grid system, breakpoints, product records, business destinations or shell.
 
 ### WooCommerce sections
 
-`Rosa Home — Featured Products` and `Rosa Home — Latest Products` render live WooCommerce queries through the existing product-grid partial. Their headings/support copy are Elementor-editable, but product IDs/SKUs/cards are not serialized into the Elementor document.
+`Rosa Home — Featured Products` renders a live WooCommerce query through the existing product-grid partial. Its heading/support copy is Elementor-editable, but product IDs/SKUs/cards are not serialized into the Elementor document.
 
 ## About and Contact Elementor models
 
@@ -143,7 +141,6 @@ home-promo-02
 home-promo-03
 home-promo-04
 home-why-01
-home-evidence-01
 prefooter-person-01
 ```
 

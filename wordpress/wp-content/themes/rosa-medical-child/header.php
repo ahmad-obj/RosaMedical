@@ -69,19 +69,19 @@ $announcement = rosa_preview_content(
         </a>
         <nav class="rosa-preview-nav" aria-label="<?php echo esc_attr($previewLocale === 'ar' ? 'التنقل الرئيسي' : 'Primary navigation'); ?>">
             <?php foreach ($navItems as $item) : ?>
-                <a href="<?php echo esc_url($item['url']); ?>"><?php echo esc_html($item['label']); ?></a>
+                <a href="<?php echo esc_url($item['url']); ?>"<?php echo ! empty($item['current']) ? ' class="is-current" aria-current="page"' : ''; ?>><?php echo esc_html($item['label']); ?></a>
             <?php endforeach; ?>
         </nav>
         <div class="rosa-preview-header__actions">
             <a class="rosa-preview-language rosa-preview-header-action" href="<?php echo esc_url($pairUrl); ?>" hreflang="<?php echo esc_attr($previewLocale === 'ar' ? 'en' : 'ar'); ?>" aria-label="<?php echo esc_attr($previewLocale === 'ar' ? 'English' : 'العربية'); ?>"><?php echo esc_html($previewLocale === 'ar' ? 'English' : 'العربية'); ?></a>
-            <a class="rosa-preview-button rosa-preview-header-action rosa-preview-header-action--inquiry" href="<?php echo esc_url(home_url($previewLocale === 'ar' ? '/ar/quote-request/' : '/quote-request/')); ?>"><svg aria-hidden="true" viewBox="0 0 24 24" focusable="false"><path d="M6 3h9l3 3v15H6V3Zm3 5h6m-6 4h6m-6 4h4"/></svg><span><?php echo esc_html($previewLocale === 'ar' ? 'اطلب عرض سعر' : 'Request a quote'); ?></span></a>
+            <a class="rosa-preview-button rosa-preview-header-action rosa-preview-header-action--inquiry" href="<?php echo esc_url(home_url($previewLocale === 'ar' ? '/ar/quote-request/' : '/quote-request/')); ?>" aria-label="<?php echo esc_attr($previewLocale === 'ar' ? 'اطلب عرض سعر' : 'Request a Quote'); ?>"><svg aria-hidden="true" viewBox="0 0 24 24" focusable="false"><path d="M3.5 5.5h2.1l1.55 9.2h10.3l1.55-6.5H7.1M9 19.1a1.15 1.15 0 1 0 0-2.3 1.15 1.15 0 0 0 0 2.3Zm7.1 0a1.15 1.15 0 1 0 0-2.3 1.15 1.15 0 0 0 0 2.3Z"/></svg><span><?php echo esc_html($previewLocale === 'ar' ? 'اطلب عرض سعر' : 'Request a Quote'); ?></span></a>
         </div>
     </div>
     <div class="rosa-preview-menu-overlay" hidden data-rosa-preview-menu-overlay></div>
     <aside class="rosa-preview-menu" id="rosa-preview-menu" hidden data-rosa-preview-menu-drawer aria-label="<?php echo esc_attr($previewLocale === 'ar' ? 'قائمة الجوال' : 'Mobile menu'); ?>">
         <button type="button" class="rosa-preview-menu__close" data-rosa-preview-menu-close><span aria-hidden="true">×</span><span class="screen-reader-text"><?php echo esc_html($previewLocale === 'ar' ? 'إغلاق' : 'Close'); ?></span></button>
         <nav>
-            <?php foreach ($navItems as $item) : ?><a href="<?php echo esc_url($item['url']); ?>"><?php echo esc_html($item['label']); ?></a><?php endforeach; ?>
+            <?php foreach ($navItems as $item) : ?><a href="<?php echo esc_url($item['url']); ?>"<?php echo ! empty($item['current']) ? ' class="is-current" aria-current="page"' : ''; ?>><?php echo esc_html($item['label']); ?></a><?php endforeach; ?>
         </nav>
     </aside>
 </header>

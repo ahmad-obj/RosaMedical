@@ -106,25 +106,6 @@
     });
   };
 
-  const ensureCountIndicator = () => {
-    const existing = document.querySelector('[data-rosa-quote-count]');
-    if (existing instanceof HTMLElement) return existing;
-
-    const indicator = document.createElement('span');
-    indicator.className = 'rosa-preview-quote-count';
-    indicator.setAttribute('data-rosa-quote-count', '');
-    indicator.setAttribute('aria-label', isArabic ? 'عدد عناصر طلب عرض السعر' : 'Quote request item count');
-
-    const actions = document.querySelector('.rosa-preview-header__actions');
-    if (actions instanceof HTMLElement) {
-      actions.prepend(indicator);
-    } else {
-      document.body.prepend(indicator);
-    }
-
-    return indicator;
-  };
-
   const ensureFeedback = () => {
     const existing = document.querySelector('[data-rosa-quote-feedback]');
     if (existing instanceof HTMLElement) return existing;
@@ -192,7 +173,6 @@
     return { trigger, drawer, backdrop };
   };
 
-  const countIndicator = ensureCountIndicator();
   const feedback = ensureFeedback();
   const reviewShell = ensureReviewShell();
   const { trigger: reviewTrigger, drawer, backdrop } = reviewShell;
@@ -267,8 +247,6 @@
 
   const syncCounts = () => {
     const count = totalQuantity();
-    countIndicator.textContent = String(count);
-    countIndicator.setAttribute('aria-label', isArabic ? `عدد عناصر طلب عرض السعر: ${count}` : `Quote request item count: ${count}`);
     if (reviewCount instanceof HTMLElement) reviewCount.textContent = String(count);
     reviewTrigger.setAttribute('aria-label', `${copy.review}: ${count}`);
   };

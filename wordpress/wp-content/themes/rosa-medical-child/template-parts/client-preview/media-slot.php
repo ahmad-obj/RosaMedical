@@ -20,13 +20,13 @@ $fallbackMedia = [
     'home-promo-03' => 'assets/media/homepage-covers/punches-family-cover.webp',
     'home-promo-04' => 'assets/media/curated/home-promo-04.jpg',
     'home-why-01' => 'assets/media/home-hero/v1/home-hero-04-desktop.webp',
-    'home-evidence-01' => 'assets/media/curated/home-evidence-01.jpg',
     'prefooter-person-01' => 'assets/media/curated/prefooter-person-01.webp',
 
     // Audited About defaults: instrument/catalogue-led instead of generic stock.
     'about-who-instruments' => 'assets/media/curated/about-instrument-still-life-generated.webp',
     'about-product-families' => 'assets/media/home-hero/v1/home-hero-04-desktop.webp',
     'about-catalogue-support' => 'assets/media/curated/about-catalogue-reference-generated.webp',
+    'about-client-commitment' => 'assets/media/curated/dental-instrument-stand-pexels-6528777.jpg',
     'about-feature-instruments' => 'assets/media/home-hero/v1/home-hero-01-desktop.webp',
     'about-proof-instruments' => 'assets/media/curated/dental-instrument-trays-pexels-6627726.jpg',
 

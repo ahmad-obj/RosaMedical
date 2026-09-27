@@ -592,10 +592,6 @@
   object-position: 46% 50%;
 }
 
-[data-media-slot="home-evidence-01"] .rosa-preview-media-slot__image--curated-fallback {
-  object-position: 61% 58%;
-}
-
 [data-media-slot="about-who-instruments"] .rosa-preview-media-slot__image--curated-fallback {
   position: absolute;
   inset: 0;

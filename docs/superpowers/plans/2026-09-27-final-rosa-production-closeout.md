@@ -17,7 +17,7 @@ commit `d38335c`, closeout checkpoint `140361e`, recovery tag
 - [x] P0 — Importer preserves client-owned fields and is runtime-idempotent.
 - [x] P0 — Family deletion honors leave-unassigned versus reassign mode.
 - [x] P0 — No known broken public assets, routes, quotation submission failures, console exceptions, or mobile overflow.
-- [ ] P1 — Client-requested header, CTA, cards, product-card alignment, featured panel, spacing, and metrics refinements are verified.
+- [ ] P1 — Client-requested header, CTA, cards, product-card alignment, featured panel, spacing, and metrics refinements are verified. Batch 1 owner requirements now include: readable utility ribbon, text-only language switch, cart-style quote link without duplicate header count, semantic active navigation, confirmed metrics, native benefit/logo treatments, removal of Home Latest/Workflow, and About story/card/proof corrections.
 - [ ] P1 — Amazon-style search/filter/discovery behavior works across desktop, mobile, URL history, EN, and AR.
 - [ ] P1 — Admin workflows for business settings, families, products, media, and PDFs are safe and understandable.
 - [ ] P1 — Full relevant automated test suite, browser matrix, image audit, accessibility pass, and deployment preflight have evidence.
@@ -53,6 +53,7 @@ commit `d38335c`, closeout checkpoint `140361e`, recovery tag
 
 ### P1
 
+- [ ] Batch 1 finalization: owner verification pending for Header + Home + About at `c1c8155` successor checkpoint. The safe migration only replaces exact generated legacy defaults and removes only the two retired Rosa-owned Home widgets; client-edited copy and unrelated Elementor content remain untouched.
 - [ ] Verify all client visual annotations against actual render: utility ribbon, navigation type, language label, quote CTA, benefit cards, homepage rhythm, product-card CTA alignment, featured side panel, and metrics.
 - [ ] Verify Amazon catalogue feature behavior rather than static contracts only.
 - [x] The historical Admin workflow test used fixed, client-like `forceps-test` fixture names and could pre-clean them. Reworked it to use unique, marker-scoped, auto-cleaned fixtures; an initial over-escaped WP-CLI namespace and an over-broad term lookup were reproduced and corrected before the final E2E pass.

@@ -1,0 +1,150 @@
+/* Owner-approved Batch 1: shell, Home and About refinements. */
+
+.rosa-preview-who__stats strong,
+.rosa-preview-stats[data-preview-stats] strong {
+  font-size: clamp(2.35rem, 4vw, 3.35rem);
+  font-weight: 800;
+  letter-spacing: -.055em;
+}
+
+.rosa-preview-who__stats span,
+.rosa-preview-stats[data-preview-stats] span {
+  font-size: .9rem;
+  font-weight: 650;
+}
+
+.rosa-preview-benefits {
+  display: grid;
+  grid-template-columns: 1fr;
+  align-content: center;
+  padding: 1.1rem 1.25rem;
+}
+
+.rosa-preview-benefits article {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  gap: .85rem;
+  align-items: center;
+  padding: 1.05rem 0;
+  border-block-end: 1px solid var(--preview-border);
+}
+
+.rosa-preview-benefits article:last-child { border-block-end: 0; }
+
+.rosa-preview-benefit-icon,
+.rosa-preview-why__icon {
+  width: 2.65rem;
+  height: 2.65rem;
+  display: grid;
+  place-items: center;
+  border-radius: .55rem;
+  background: rgb(224 8 21 / .08);
+  color: var(--preview-accent);
+}
+
+.rosa-preview-benefit-icon svg,
+.rosa-preview-why__icon svg {
+  width: 1.55rem;
+  height: 1.55rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+
+.rosa-preview-benefits h3 {
+  margin: 0 0 .18rem;
+  font-size: .94rem;
+  font-weight: 750;
+  line-height: 1.25;
+}
+
+.rosa-preview-benefits p {
+  margin: 0;
+  font-size: .76rem;
+  line-height: 1.45;
+}
+
+.rosa-preview-why { height: auto; min-height: 39rem; padding-block: clamp(4rem, 7vw, 6rem); }
+.rosa-preview-why__cards { display: grid; align-content: center; gap: .9rem; }
+.rosa-preview-why__cards article {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  gap: 1rem;
+  align-items: center;
+  padding: 1.05rem 1.2rem;
+  border: 1px solid rgb(25 25 23 / .08);
+  border-radius: .55rem;
+  background: #fff;
+  box-shadow: 0 .7rem 1.6rem rgb(17 24 39 / .065);
+}
+.rosa-preview-why__cards h3 { margin: 0 0 .2rem; font-size: 1rem; }
+.rosa-preview-why__cards p { margin: 0; font-size: .81rem; line-height: 1.5; }
+
+.rosa-preview-proof { padding-block: 2rem; background: #fff; }
+.rosa-preview-proof__track { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1rem; }
+.rosa-preview-logo-placeholder {
+  min-height: 4.6rem;
+  display: grid;
+  place-items: center;
+  border: 1px dashed rgb(25 25 23 / .2);
+  border-radius: .45rem;
+  background: linear-gradient(135deg, #fff, #f7f7f7);
+  color: #8b8e94;
+}
+.rosa-preview-logo-placeholder span { font-size: .72rem; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
+
+.rosa-preview-about-cards[data-preview-about-cards] { height: auto; min-height: 0; padding-block: clamp(4rem, 7vw, 6rem); }
+.rosa-preview-about-cards__grid { height: auto; align-items: stretch; }
+.rosa-preview-about-cards__media { height: clamp(13.5rem, 21vw, 16.5rem); }
+.rosa-preview-about-cards__body { padding: 1.6rem 1.7rem 1.8rem; }
+.rosa-preview-about-cards__body h2 { font-size: 1.42rem; }
+.rosa-preview-about-cards__body p { margin: 0; font-size: .92rem; line-height: 1.65; }
+
+.rosa-preview-why[data-preview-why-us] { height: auto; min-height: 31rem; padding-block: clamp(3.75rem, 6vw, 5.5rem); }
+.rosa-preview-why[data-preview-why-us] > .rosa-preview-about-why__layout { height: auto; }
+.rosa-preview-why[data-preview-why-us] .rosa-preview-why__grid article { padding-block: 1rem; }
+.rosa-preview-why[data-preview-why-us] .rosa-preview-why__grid p { font-size: .9rem; }
+
+.rosa-preview-about-proof-shell { height: auto; }
+.rosa-preview-about-evidence { height: auto; min-height: 46rem; padding-block: clamp(4rem, 8vw, 6rem); }
+.rosa-preview-about-evidence__content { height: auto; }
+.rosa-preview-about-evidence__content > p:not(.rosa-preview-eyebrow) { line-height: 1.65; }
+.rosa-preview-about-evidence__cards article { min-height: 14rem; gap: .55rem; }
+.rosa-preview-about-evidence__cards h3 { margin: 0; color: var(--preview-ink); font-size: 1.08rem; line-height: 1.3; }
+.rosa-preview-about-evidence__cards p { margin: 0; color: var(--preview-muted); font-size: .86rem; line-height: 1.55; }
+.rosa-preview-about-family-band { height: auto; min-height: 9rem; padding-block: 1.75rem; }
+.rosa-preview-about-family-band__items { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+
+@media (max-width: 64rem) {
+  .rosa-preview-who__stats strong, .rosa-preview-stats[data-preview-stats] strong { font-size: clamp(1.8rem, 4.5vw, 2.5rem); }
+  .rosa-preview-who__stats span, .rosa-preview-stats[data-preview-stats] span { font-size: .74rem; }
+  .rosa-preview-why { min-height: 0; }
+  .rosa-preview-about-evidence { min-height: 0; }
+}
+
+@media (max-width: 47.9375rem) {
+  .rosa-preview-announcement__inner { gap: .5rem; }
+  .rosa-preview-announcement__contacts { gap: .7rem; }
+  .rosa-preview-announcement__contacts a { gap: .25rem; }
+  .rosa-preview-announcement svg { width: .875rem; height: .875rem; }
+  .rosa-preview-benefits { padding: .45rem 1rem; }
+  .rosa-preview-benefits article { grid-template-columns: 2.6rem minmax(0, 1fr); padding: .75rem 0; }
+  .rosa-preview-benefit-icon, .rosa-preview-why__icon { width: 2.3rem; height: 2.3rem; }
+  .rosa-preview-benefit-icon svg, .rosa-preview-why__icon svg { width: 1.35rem; height: 1.35rem; }
+  .rosa-preview-why { padding-block: 3.25rem; }
+  .rosa-preview-why__cards article { grid-template-columns: 2.7rem minmax(0, 1fr); padding: .9rem; }
+  .rosa-preview-proof__track, .rosa-preview-about-family-band__items { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rosa-preview-proof__track .rosa-preview-logo-placeholder:last-child { grid-column: 1 / -1; }
+  .rosa-preview-about-cards[data-preview-about-cards] { height: auto; padding-block: 3.5rem; }
+  .rosa-preview-about-cards__grid { height: auto; grid-template-rows: none; }
+  .rosa-preview-about-cards__media { height: 13rem; }
+  .rosa-preview-why[data-preview-why-us] { height: auto; min-height: 0; padding-block: 3.5rem; }
+  .rosa-preview-about-evidence { min-height: 0; padding-block: 3.5rem; }
+  .rosa-preview-about-evidence__cards { grid-template-columns: 1fr; }
+  .rosa-preview-about-evidence__cards article { min-height: 0; padding: 1.15rem 1.25rem; }
+  .rosa-preview-about-family-band__items .rosa-preview-logo-placeholder:nth-child(n + 4) { display: grid; }
+}

@@ -32,12 +32,12 @@ final class HomeWhoWidget extends AbstractRosaSectionWidget
         $this->addText('who_title', 'Heading', 'Expect more than an instrument catalogue.');
         $this->addTextarea('who_body', 'Body', 'Rosa helps professional buyers identify instrument families, confirm catalogue references and prepare a clear quotation request.');
         $this->addText('who_button', 'Button label', 'Discover Rosa');
-        $this->addText('stat_1_value', 'Statistic 1 value', '5');
-        $this->addText('stat_1_label', 'Statistic 1 label', 'Product families');
-        $this->addText('stat_2_value', 'Statistic 2 value', '5');
-        $this->addText('stat_2_label', 'Statistic 2 label', 'Catalogue PDFs');
-        $this->addText('stat_3_value', 'Statistic 3 value', '2');
-        $this->addText('stat_3_label', 'Statistic 3 label', 'Preview languages');
+        $this->addText('stat_1_value', 'Statistic 1 value', '1000+');
+        $this->addText('stat_1_label', 'Statistic 1 label', 'Happy Customers');
+        $this->addText('stat_2_value', 'Statistic 2 value', '10K+');
+        $this->addText('stat_2_label', 'Statistic 2 label', 'Products Sold');
+        $this->addText('stat_3_value', 'Statistic 3 value', '8+');
+        $this->addText('stat_3_label', 'Statistic 3 label', 'Years Experience');
         $this->addMedia('image', 'Section image');
         $this->end_controls_section();
     }
@@ -52,12 +52,12 @@ final class HomeFeaturedWidget extends AbstractRosaSectionWidget
     {
         $this->beginContentSection('Featured Products Support');
         $this->addText('featured_title', 'Section heading', 'Featured Products');
-        $this->addText('benefit_1_title', 'Benefit 1 heading', 'Catalogue support');
-        $this->addText('benefit_1_body', 'Benefit 1 text', 'Identify the right reference');
-        $this->addText('benefit_2_title', 'Benefit 2 heading', 'Quotation route');
-        $this->addText('benefit_2_body', 'Benefit 2 text', 'Ask about price and supply');
-        $this->addText('benefit_3_title', 'Benefit 3 heading', 'Five families');
-        $this->addText('benefit_3_body', 'Benefit 3 text', 'Browse instrument ranges');
+        $this->addText('benefit_1_title', 'Benefit 1 heading', 'Catalogue references');
+        $this->addText('benefit_1_body', 'Benefit 1 text', 'Find the right family and reference.');
+        $this->addText('benefit_2_title', 'Benefit 2 heading', 'Configuration clarity');
+        $this->addText('benefit_2_body', 'Benefit 2 text', 'Review available instrument options before you request a quote.');
+        $this->addText('benefit_3_title', 'Benefit 3 heading', 'Quotation support');
+        $this->addText('benefit_3_body', 'Benefit 3 text', 'Share your requirement for a clear procurement conversation.');
         $this->end_controls_section();
     }
     protected function render(): void { $this->renderSection('home-featured'); }
@@ -78,19 +78,6 @@ final class HomeFeatureBannerWidget extends AbstractRosaSectionWidget
         $this->end_controls_section();
     }
     protected function render(): void { $this->renderSection('home-feature', ['image']); }
-}
-
-final class HomeLatestWidget extends AbstractRosaSectionWidget
-{
-    public function get_name(): string { return 'rosa-home-latest'; }
-    public function get_title(): string { return 'Rosa Home — Latest Products'; }
-    protected function register_controls(): void
-    {
-        $this->beginContentSection('Latest Products');
-        $this->addText('latest_title', 'Section heading', 'Latest Products');
-        $this->end_controls_section();
-    }
-    protected function render(): void { $this->renderSection('home-latest'); }
 }
 
 final class HomePromotionsWidget extends AbstractRosaSectionWidget
@@ -145,35 +132,12 @@ final class HomeProofWidget extends AbstractRosaSectionWidget
     protected function register_controls(): void
     {
         $this->beginContentSection('Catalogue Strip');
-        $this->addText('proof_1', 'Label 1', 'Knives');
-        $this->addText('proof_2', 'Label 2', 'Scissors');
-        $this->addText('proof_3', 'Label 3', 'Punches');
-        $this->addText('proof_4', 'Label 4', 'Chisels');
-        $this->addText('proof_5', 'Label 5', 'Cutters');
-        $this->addText('proof_6', 'Label 6', 'Catalogues');
+        $this->addText('proof_1', 'Placeholder 1 label', 'Logo 1');
+        $this->addText('proof_2', 'Placeholder 2 label', 'Logo 2');
+        $this->addText('proof_3', 'Placeholder 3 label', 'Logo 3');
+        $this->addText('proof_4', 'Placeholder 4 label', 'Logo 4');
+        $this->addText('proof_5', 'Placeholder 5 label', 'Logo 5');
         $this->end_controls_section();
     }
     protected function render(): void { $this->renderSection('home-proof'); }
-}
-
-final class HomeEvidenceWidget extends AbstractRosaSectionWidget
-{
-    public function get_name(): string { return 'rosa-home-evidence'; }
-    public function get_title(): string { return 'Rosa Home — Workflow'; }
-    protected function register_controls(): void
-    {
-        $this->beginContentSection('Workflow');
-        $this->addText('evidence_eyebrow', 'Eyebrow', 'A clear workflow');
-        $this->addText('evidence_title', 'Heading', 'Turn an instrument need into a clear procurement request.');
-        $this->addTextarea('evidence_body', 'Body', 'Three simple steps help our team understand exactly what you need.');
-        $this->addText('evidence_1_title', 'Step 1 heading', 'Identify the family');
-        $this->addTextarea('evidence_1_body', 'Step 1 text', 'Start with the instrument type you need.');
-        $this->addText('evidence_2_title', 'Step 2 heading', 'Share the reference');
-        $this->addTextarea('evidence_2_body', 'Step 2 text', 'Send the available code or configuration.');
-        $this->addText('evidence_3_title', 'Step 3 heading', 'Request a quotation');
-        $this->addTextarea('evidence_3_body', 'Step 3 text', 'Contact Rosa for procurement support.');
-        $this->addMedia('image', 'Workflow image');
-        $this->end_controls_section();
-    }
-    protected function render(): void { $this->renderSection('home-evidence', ['image']); }
 }

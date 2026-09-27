@@ -75,7 +75,7 @@ namespace {
     if (($GLOBALS['rosa_meta'][101][ElementorPageSeeder::HOME_PARITY_META] ?? '') !== '2') fail_test('Home parity metadata did not advance to version 2');
     $widgets = $docs->documents[101]->elements[0]['elements'] ?? [];
     $names = array_map(static fn(array $widget): string => (string)($widget['widgetType'] ?? ''), is_array($widgets) ? $widgets : []);
-    $expected = ['rosa-home-hero','rosa-home-who','rosa-home-featured','rosa-home-feature-banner','rosa-home-latest','rosa-home-promotions','rosa-home-why','rosa-home-proof','rosa-home-evidence'];
+    $expected = ['rosa-home-hero','rosa-home-who','rosa-home-featured','rosa-home-feature-banner','rosa-home-promotions','rosa-home-why','rosa-home-proof'];
     if ($names !== $expected) fail_test('automatic Home migration did not restore finished-template topology');
     if (($docs->documents[101]->elements[0]['settings']['css_classes'] ?? '') !== 'rosa-elementor-root') fail_test('finished-template Home root class drifted during migration');
     if (($GLOBALS['rosa_meta'][101][ElementorPageSeeder::HASH_META] ?? '') !== document_hash($docs->documents[101]->elements)) fail_test('Home parity migration did not advance baseline hash');

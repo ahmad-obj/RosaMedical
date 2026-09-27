@@ -21,7 +21,6 @@ final class MediaField
                 'home-promo-03' => 'Promo 3 image',
                 'home-promo-04' => 'Promo 4 image',
                 'home-why-01' => 'Why Rosa image',
-                'home-evidence-01' => 'Workflow image',
             ],
             'about' => [
                 'about_procurement' => 'Who We Are image',

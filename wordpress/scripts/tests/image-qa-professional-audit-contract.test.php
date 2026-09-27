@@ -221,7 +221,6 @@ foreach ([
     '[data-media-slot="home-who-01"]',
     '[data-media-slot="home-feature-01"]',
     '[data-media-slot="home-why-01"]',
-    '[data-media-slot="home-evidence-01"]',
     '[data-media-slot="about-catalogue-support"]',
 ] as $selector) {
     if (strpos($source['css'], $selector) === false) {

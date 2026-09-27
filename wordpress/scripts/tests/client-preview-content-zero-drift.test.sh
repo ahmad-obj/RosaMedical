@@ -33,7 +33,7 @@ if(!is_array($media)) $media=[];
 foreach([
  "home-hero-01","home-who-01","home-feature-01",
  "home-promo-01","home-promo-02","home-promo-03","home-promo-04",
- "home-why-01","home-evidence-01","prefooter-person-01"
+ "home-why-01","prefooter-person-01"
 ] as $key){ unset($media[$key]); }
 update_option("rosa_preview_media",$media);
 ' >/dev/null

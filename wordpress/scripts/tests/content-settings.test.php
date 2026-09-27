@@ -41,12 +41,13 @@ expectSame('Surgical instruments for professional procurement.', ContentSettings
 expectSame('أدوات جراحية مخصصة لاحتياجات التوريد المهني.', ContentSettings::get('home', 'hero_title', 'ar'), 'target Arabic Home hero title missing');
 expectSame('Expect more than an instrument catalogue.', ContentSettings::get('home', 'who_title', 'en'), 'target Home who title missing');
 expectSame('Featured Products', ContentSettings::get('home', 'featured_title', 'en'), 'target Home featured title missing');
-expectSame('Latest Products', ContentSettings::get('home', 'latest_title', 'en'), 'target Home latest title missing');
 expectSame('From catalogue reference to a clear quotation request.', ContentSettings::get('home', 'feature_title', 'en'), 'target Home feature title missing');
 expectSame('Surgical knives', ContentSettings::get('home', 'promo_1_title', 'en'), 'target Home promo copy missing');
 expectSame('Support built around instrument procurement', ContentSettings::get('home', 'why_title', 'en'), 'target Home why title missing');
-expectSame('Catalogues', ContentSettings::get('home', 'proof_6', 'en'), 'target Home proof labels missing');
-expectSame('Turn an instrument need into a clear procurement request.', ContentSettings::get('home', 'evidence_title', 'en'), 'target Home evidence title missing');
+expectSame('1000+', ContentSettings::get('home', 'stat_1_value', 'en'), 'confirmed Home statistic missing');
+expectSame('Logo 5', ContentSettings::get('home', 'proof_5', 'en'), 'target Home logo placeholder missing');
+expectSame('Details matter here', ContentSettings::get('about', 'feature_title', 'en'), 'target About feature title missing');
+expectSame('Attention to Detail', ContentSettings::get('about', 'proof_1_title', 'en'), 'target About proof point missing');
 
 $GLOBALS['rosa_test_options']['rosa_home_content'] = [
     'en' => [
@@ -63,13 +64,13 @@ expectSame('fallback', ContentSettings::get('missing', 'hero_title', 'en', 'fall
 $clean = ContentSettings::sanitizeSection('home', [
     'en' => [
         'hero_title' => ' <b>Clean title</b> ',
-        'evidence_body' => "  Line one\nLine two  ",
+        'why_1_body' => "  Line one\nLine two  ",
         'not_allowed' => 'drop',
     ],
     'ar' => ['hero_title' => ' عنوان '],
 ]);
 expectSame('Clean title', $clean['en']['hero_title'], 'text fields are sanitized');
-expectSame("Line one\nLine two", $clean['en']['evidence_body'], 'textarea fields preserve line breaks');
+expectSame("Line one\nLine two", $clean['en']['why_1_body'], 'textarea fields preserve line breaks');
 expectSame('Preserved superseded range title', $clean['en']['family_title'] ?? null, 'stored superseded fields survive current settings saves');
 expectSame(false, isset($clean['en']['not_allowed']), 'new unknown submitted keys are discarded');
 expectSame('عنوان', $clean['ar']['hero_title'], 'Arabic is sanitized independently');
