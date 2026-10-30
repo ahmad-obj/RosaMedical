@@ -14,6 +14,7 @@ import {
   getAdminCatalogueProducts,
   getProductByPublicRoute
 } from "@/features/catalogue-live";
+import { AdminMediaPage } from "@/features/admin-media";
 import {
   AdminProductCreatePage,
   AdminProductEditorPage,
@@ -55,6 +56,8 @@ export async function AdminManagementRouteView({
     }
     case "catalogues":
       return <AdminCataloguesPage />;
+    case "media":
+      return <AdminMediaPage />;
     case "catalogue": {
       const model = getAdminCatalogueEditor(result.family.slug);
       if (!model) notFound();

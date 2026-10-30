@@ -40,9 +40,8 @@ describe("F3E-B management routing", () => {
     expect(resolveAdminManagementRoute(["products", "cutters", "not-a-real-product"]).kind).toBe("product");
   });
 
-  it("identifies only the three retained management roots", () => {
-    expect(["products", "families", "catalogues"].every(isAdminManagementRoot)).toBe(true);
-    expect(isAdminManagementRoot("media")).toBe(false);
+  it("identifies only the four F3E-B roots", () => {
+    expect(["products", "families", "catalogues", "media"].every(isAdminManagementRoot)).toBe(true);
     expect(isAdminManagementRoot("inquiries")).toBe(false);
   });
 

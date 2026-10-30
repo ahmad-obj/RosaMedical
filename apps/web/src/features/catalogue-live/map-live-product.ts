@@ -41,6 +41,23 @@ function categoryFor(
   return category;
 }
 
+function validateIdentity(
+  product: LiveProductRow,
+  category: LiveCategoryRow,
+  manifest: CatalogueMetadataManifestEntry
+): void {
+  if (
+    product.slug !== manifest.dbSlug ||
+    category.slug !== manifest.familySlug ||
+    product.item_code !== manifest.expectedCode ||
+    product.name_en !== manifest.expectedName
+  ) {
+    throw new Error(
+      `[catalogue-migration] identity mismatch for ${manifest.dbSlug}: expected ${manifest.expectedCode} / ${manifest.expectedName}`
+    );
+  }
+}
+
 function primaryImageFor(
   product: LiveProductRow,
   images: readonly LiveImageRow[]
@@ -64,6 +81,11 @@ function primaryImageFor(
   return path;
 }
 
+/**
+ * Same lookup, but tolerant of zero images — used only for admin/inactive
+ * products, where a freshly created draft has no image yet. Still throws on
+ * more than one primary image (genuinely ambiguous state).
+ */
 function primaryImageForOptional(
   product: LiveProductRow,
   images: readonly LiveImageRow[]
@@ -99,7 +121,6 @@ function configurationsFor(
       priceOverrideSar: normalizeSarAmount(variant.price_override)
     }));
 }
-
 function liveCatalogueCodesFor(
   productId: string,
   variants: readonly LiveVariantRow[]
@@ -157,10 +178,14 @@ function mapManifestProduct(
   snapshot: LiveCatalogueSnapshot
 ): CatalogueProductRecord {
   const category = categoryFor(product, categoriesById);
+  validateIdentity(product, category, entry);
 
   const description = product.description_en?.trim();
   const descriptionAr = product.description_ar?.trim();
   const nameAr = product.name_ar?.trim();
+  validateIdentity(product, category, entry);
+
+  const description = product.description_en?.trim();
   const mediaPath = primaryImageFor(product, snapshot.images);
   const catalogueCodes = catalogueCodesFor(product, snapshot.variants, entry);
 
@@ -193,7 +218,6 @@ function mapManifestProduct(
     configurations: configurationsFor(product.id, snapshot.variants)
   };
 }
-
 function mapLiveOnlyProduct(
   product: LiveProductRow,
   categoriesById: ReadonlyMap<string, LiveCategoryRow>,
@@ -277,7 +301,8 @@ export function mapLiveCatalogue(
     const product = productsBySlug.get(entry.dbSlug);
     return product ? [mapManifestProduct(product, entry, categoriesById, snapshot)] : [];
   });
-
+  // Live-only path: active (or, in admin mode, any eligible) products with no
+  // manifest entry are built from their own Supabase data instead.
   const liveOnlyResults = eligibleProducts
     .filter((product) => !manifestBySlug.has(product.slug))
     .map((product) => mapLiveOnlyProduct(product, categoriesById, snapshot, includeInactive))
