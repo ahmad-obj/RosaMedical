@@ -1,6 +1,4 @@
-/* Rosa quotation surfaces plus compact catalogue-card presentation.
- * Listing cards navigate to Product Detail; quote configuration lives there only.
- */
+/* Rosa quotation surfaces plus the shared catalogue-card quick-selection flow. */
 
 .rosa-preview-product {
   align-self: start;
@@ -90,20 +88,19 @@
   inset-inline-end: clamp(1rem, 3vw, 2rem);
   bottom: clamp(1rem, 3vw, 2rem);
   display: inline-flex;
-  min-width: 44px;
-  min-height: 48px;
+  width: 56px;
+  height: 56px;
+  min-width: 56px;
+  min-height: 56px;
   align-items: center;
   justify-content: center;
-  gap: .65rem;
   border: 1px solid var(--preview-accent);
-  border-radius: .7rem;
+  border-radius: 50%;
   background: var(--preview-accent);
   color: #fff;
-  padding: .65rem .75rem .65rem 1rem;
-  box-shadow: 0 14px 34px rgb(17 24 39 / .24);
+  padding: 0;
+  box-shadow: 0 10px 24px rgb(17 24 39 / .2);
   font: inherit;
-  font-size: .8125rem;
-  font-weight: 700;
   cursor: pointer;
 }
 
@@ -121,18 +118,51 @@
   outline-offset: 3px;
 }
 
+.rosa-preview-quote-review-trigger__icon,
+.rosa-preview-quote-review-trigger__icon svg {
+  display: block;
+  width: 25px;
+  height: 25px;
+}
+
+.rosa-preview-quote-review-trigger__icon svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.rosa-preview-quote-review-trigger__label {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
 .rosa-preview-quote-review-trigger__count {
+  position: absolute;
+  top: -4px;
+  inset-inline-end: -4px;
   display: inline-flex;
-  min-width: 28px;
-  min-height: 28px;
+  min-width: 25px;
+  min-height: 25px;
   align-items: center;
   justify-content: center;
   border-radius: 999px;
   background: #fff;
   color: var(--preview-accent-dark);
-  padding-inline: .4rem;
+  border: 2px solid #fff;
+  padding-inline: .3rem;
   font-size: .75rem;
+  font-weight: 700;
   line-height: 1;
+  box-shadow: 0 2px 5px rgb(17 24 39 / .22);
 }
 
 .rosa-preview-quote-drawer-backdrop {
@@ -225,6 +255,44 @@ body[data-rosa-preview-shell] .rosa-preview-quote-drawer__header h2 {
   padding: clamp(1rem, 3vw, 1.5rem);
 }
 
+.rosa-preview-quote-drawer__footer {
+  flex: 0 0 auto;
+  border-top: 1px solid var(--preview-line);
+  background: #fff;
+  padding: 1rem clamp(1rem, 3vw, 1.5rem) 1.15rem;
+}
+
+.rosa-preview-quote-drawer__request {
+  display: flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--preview-accent);
+  border-radius: .35rem;
+  background: var(--preview-accent);
+  color: #fff;
+  padding: .65rem 1rem;
+  font: inherit;
+  font-size: .88rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+}
+
+.rosa-preview-quote-drawer__request:hover,
+.rosa-preview-quote-drawer__request:focus-visible {
+  border-color: var(--preview-accent-dark);
+  background: #fff;
+  color: var(--preview-accent-dark);
+}
+
+.rosa-preview-quote-drawer__request:focus-visible {
+  outline: 3px solid rgb(224 8 21 / .28);
+  outline-offset: 3px;
+}
+
 .rosa-preview-quote-drawer__items {
   display: grid;
   gap: .9rem;
@@ -291,6 +359,215 @@ body[data-rosa-preview-shell] .rosa-preview-quote-drawer__item h3 {
   display: none;
 }
 
+.rosa-preview-quote-quick-dialog[hidden] {
+  display: none !important;
+}
+
+.rosa-preview-quote-quick-dialog {
+  position: fixed;
+  z-index: 10002;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+}
+
+.rosa-preview-quote-quick-dialog__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgb(10 14 20 / .52);
+  backdrop-filter: blur(2px);
+}
+
+.rosa-preview-quote-quick-dialog__panel {
+  position: relative;
+  width: min(34rem, calc(100vw - 2rem));
+  max-height: min(38rem, calc(100dvh - 2rem));
+  overflow-y: auto;
+  border: 1px solid var(--preview-line);
+  border-radius: .8rem;
+  background: #fff;
+  color: var(--preview-ink);
+  box-shadow: 0 24px 70px rgb(17 24 39 / .24);
+}
+
+body.rosa-quote-quick-dialog-open {
+  overflow: hidden;
+}
+
+/* Elementor's empty Woo live region is clipped but positioned one pixel past
+ * the RTL viewport. Keep it clipped in-flow so it remains accessible without
+ * creating horizontal scroll on narrow catalogue screens. */
+body[data-rosa-preview-shell] .widget_shopping_cart_live_region {
+  left: 0 !important;
+}
+
+.rosa-preview-quote-quick-dialog__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 1px solid var(--preview-line);
+  padding: 1.15rem 1.25rem 1rem;
+}
+
+.rosa-preview-quote-quick-dialog__eyebrow {
+  margin: 0 0 .3rem;
+  color: var(--preview-accent);
+  font-size: .68rem;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+
+.rosa-preview-quote-quick-dialog__header h2 {
+  margin: 0;
+  color: var(--preview-ink);
+  font-size: clamp(1.25rem, 3vw, 1.55rem);
+  line-height: 1.2;
+}
+
+.rosa-preview-quote-quick-dialog__close {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--preview-line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--preview-ink);
+  font: inherit;
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.rosa-preview-quote-quick-dialog__body {
+  display: grid;
+  gap: 1rem;
+  padding: 1.25rem;
+}
+
+.rosa-preview-quote-quick-dialog__product {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr);
+  align-items: center;
+  gap: .9rem;
+}
+
+.rosa-preview-quote-quick-dialog__media {
+  width: 5rem;
+  height: 5rem;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid var(--preview-line);
+  border-radius: .45rem;
+  background: #fafafa;
+}
+
+.rosa-preview-quote-quick-dialog__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.rosa-preview-quote-quick-dialog__copy {
+  min-width: 0;
+}
+
+.rosa-preview-quote-quick-dialog__reference,
+.rosa-preview-quote-quick-dialog__description {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.rosa-preview-quote-quick-dialog__reference {
+  color: var(--preview-muted);
+  font-size: .78rem;
+  font-weight: 700;
+}
+
+.rosa-preview-quote-quick-dialog__description {
+  margin-top: .35rem;
+  color: var(--preview-muted);
+  font-size: .85rem;
+  line-height: 1.5;
+}
+
+.rosa-preview-quote-quick-dialog__field {
+  display: grid;
+  gap: .4rem;
+  color: var(--preview-ink);
+  font-size: .82rem;
+  font-weight: 700;
+}
+
+.rosa-preview-quote-quick-dialog__field select,
+.rosa-preview-quote-quick-dialog__field input {
+  width: 100%;
+  min-height: 44px;
+  box-sizing: border-box;
+  border: 1px solid var(--preview-line);
+  border-radius: .35rem;
+  background: #fff;
+  color: var(--preview-ink);
+  padding: .6rem .7rem;
+  font: inherit;
+  font-size: .88rem;
+}
+
+.rosa-preview-quote-quick-dialog__hint {
+  margin: -.45rem 0 0;
+  color: var(--preview-muted);
+  font-size: .77rem;
+  line-height: 1.4;
+}
+
+.rosa-preview-quote-quick-dialog__confirm {
+  width: 100%;
+  min-height: 46px;
+  margin-top: .1rem;
+  border: 1px solid var(--preview-accent) !important;
+  background: var(--preview-accent) !important;
+  color: #fff !important;
+}
+
+.rosa-preview-quote-quick-dialog__confirm:hover,
+.rosa-preview-quote-quick-dialog__confirm:focus-visible {
+  border-color: var(--preview-accent-dark) !important;
+  background: var(--preview-accent-dark) !important;
+  color: #fff !important;
+}
+
+.rosa-preview-quote-quick-dialog__confirm[disabled] {
+  cursor: not-allowed;
+  opacity: .5;
+}
+
+html[dir="rtl"] .rosa-preview-quote-quick-dialog {
+  text-align: right;
+}
+
+@media (max-width: 26.875rem) {
+  .rosa-preview-quote-quick-dialog {
+    padding: .6rem;
+  }
+
+  .rosa-preview-quote-quick-dialog__panel {
+    width: min(100%, calc(100vw - 1.2rem));
+    max-height: calc(100dvh - 1.2rem);
+  }
+
+  .rosa-preview-quote-quick-dialog__header,
+  .rosa-preview-quote-quick-dialog__body {
+    padding-inline: .9rem;
+  }
+}
+
 @media (max-width: 47.9375rem) {
   .rosa-preview-quote-count {
     min-width: 44px;
@@ -306,8 +583,9 @@ body[data-rosa-preview-shell] .rosa-preview-quote-drawer__item h3 {
   }
 
   .rosa-preview-quote-review-trigger {
-    max-width: calc(100vw - 2rem);
-    min-height: 52px;
+    width: 56px;
+    height: 56px;
+    min-height: 56px;
   }
 
   .rosa-preview-quote-drawer {
@@ -315,20 +593,57 @@ body[data-rosa-preview-shell] .rosa-preview-quote-drawer__item h3 {
   }
 
   .rosa-preview-quote-drawer__header,
-  .rosa-preview-quote-drawer__body {
+  .rosa-preview-quote-drawer__body,
+  .rosa-preview-quote-drawer__footer {
     padding-inline: 1rem;
   }
 }
 
 @media (max-width: 26.875rem) {
-  .rosa-preview-quote-review-trigger__label {
-    max-width: 9rem;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
   .rosa-preview-quote-drawer__item-actions {
     justify-content: space-between;
   }
 }
+
+.rosa-preview-quote-review-trigger[data-rosa-inline-review] {
+  position: static;
+  inset: auto;
+  z-index: auto;
+  width: 100%;
+  height: auto;
+  min-width: 0;
+  min-height: 48px;
+  margin-block-start: .85rem;
+  padding: .65rem 1rem;
+  border-radius: 8px;
+  gap: .65rem;
+}
+
+.rosa-preview-quote-review-trigger[data-rosa-inline-review] .rosa-preview-quote-review-trigger__label {
+  position: static !important;
+  width: auto !important;
+  height: auto !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: visible !important;
+  clip: auto !important;
+  white-space: normal !important;
+}
+
+.rosa-preview-quote-review-trigger[data-rosa-inline-review] .rosa-preview-quote-review-trigger__count {
+  position: static;
+  min-width: 25px;
+  min-height: 25px;
+  border: 1px solid rgb(255 255 255 / .72);
+  box-shadow: none;
+}
+
+/* Selected instruments retain a recognizable thumbnail alongside their identity. */
+.rosa-preview-quote-drawer__item { grid-template-columns:56px minmax(0,1fr); gap:10px 12px; }
+.rosa-preview-quote-drawer__item-media { grid-column:1; grid-row:1/span 2; width:56px; height:56px; background:#fff; border:1px solid var(--preview-line); border-radius:5px; overflow:hidden; }
+.rosa-preview-quote-drawer__item-media img { width:100%; height:100%; object-fit:contain; }
+.rosa-preview-quote-drawer__item-copy, .rosa-preview-quote-drawer__item-actions { grid-column:2; }
+
+.rosa-quantity-error { color:#a01820; font-size:12px; line-height:1.4; font-weight:400; }
+.rosa-quantity-error[hidden] { display:none; }
+input[aria-invalid="true"] { border-color:#a01820; }

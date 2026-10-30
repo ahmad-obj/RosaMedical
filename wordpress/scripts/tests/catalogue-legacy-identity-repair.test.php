@@ -28,6 +28,35 @@ if ($targetIds === []) {
 }
 $targetId = (int) $targetIds[0];
 
+$legacyIds = get_posts([
+    'post_type' => 'product',
+    'post_status' => 'any',
+    'post_parent' => 0,
+    'posts_per_page' => 2,
+    'fields' => 'ids',
+    'meta_key' => CatalogueImporter::PRODUCT_ID_META,
+    'meta_value' => 'product-cutters-liston-straight',
+]);
+if (count($legacyIds) !== 1) {
+    rosa_legacy_repair_fail('The isolated Liston Cutter source parent must exist exactly once for the legacy identity fixture.');
+}
+$legacyId = (int) $legacyIds[0];
+
+// Recreate the documented pre-repair state in this disposable database so the
+// test is deterministic even after an earlier run already repaired its seed.
+foreach (['18-0401', '18-0402', '18-0403', '18-0404'] as $sku) {
+    $variationId = (int) wc_get_product_id_by_sku($sku);
+    $variation = $variationId > 0 ? wc_get_product($variationId) : null;
+    if (! $variation instanceof WC_Product_Variation
+        || ! in_array((int) $variation->get_parent_id(), [$targetId, $legacyId], true)) {
+        rosa_legacy_repair_fail("The isolated fixture cannot safely prepare {$sku}; its current parent is not one of the two audited identities.");
+    }
+    $variation->set_parent_id($legacyId);
+    $variation->save();
+}
+WC_Product_Variable::sync($targetId);
+WC_Product_Variable::sync($legacyId);
+
 $stats = CatalogueImporter::repairKnownLegacyIdentities();
 if (($stats['movedVariations'] ?? 0) !== 4) {
     rosa_legacy_repair_fail('The repair must move exactly the four source-verified Liston Knife variations.');

@@ -15,7 +15,7 @@ $proof = [
     <div class="rosa-preview-about-evidence__media" aria-hidden="true">
       <?php get_template_part('template-parts/client-preview/media-slot', null, [
         'slot' => 'about-proof-instruments',
-        'label' => $locale === 'ar' ? 'دعم التوريد من روزا' : 'Rosa procurement support',
+        'label' => $locale === 'ar' ? 'دعم التوريد من روسا' : 'Rosa procurement support',
         'image_id' => $imageId,
       ]); ?>
     </div>
@@ -35,11 +35,4 @@ $proof = [
     </div>
   </div>
 
-  <div class="rosa-preview-about-family-band">
-    <div class="rosa-preview-rail rosa-preview-about-family-band__items">
-      <?php foreach(range(1, 5) as $index): ?>
-        <div class="rosa-preview-logo-placeholder" data-rosa-logo-placeholder="<?php echo esc_attr((string) $index); ?>"><span><?php echo esc_html($locale === 'ar' ? 'الشعار ' . $index : 'Logo ' . $index); ?></span></div>
-      <?php endforeach; ?>
-    </div>
-  </div>
 </section>

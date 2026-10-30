@@ -9,9 +9,10 @@ $isWooCatalogue = function_exists('is_shop') && (
     || (function_exists('is_product') && is_product())
 );
 $isQuoteRequest = function_exists('rosa_is_quote_request_route') && rosa_is_quote_request_route();
+$isNewsAnnouncement = function_exists('is_singular') && is_singular('rosa_announcement');
 $previewPostId = $isWooShop ? (int) get_option('woocommerce_shop_page_id', 0) : get_the_ID();
 $rawPreviewLocale = (string) get_post_meta($previewPostId, ROSA_PREVIEW_LOCALE_META, true);
-$isPreviewPage = in_array($rawPreviewLocale, ['en', 'ar'], true) || $isWooCatalogue || $isQuoteRequest;
+$isPreviewPage = in_array($rawPreviewLocale, ['en', 'ar'], true) || $isWooCatalogue || $isQuoteRequest || $isNewsAnnouncement;
 $previewLocale = $isQuoteRequest && function_exists('rosa_quote_request_route_locale')
     ? (rosa_quote_request_route_locale() === 'ar' ? 'ar' : 'en')
     : (function_exists('rosa_preview_locale')
@@ -24,6 +25,7 @@ $pairUrl = $isQuoteRequest
 $email = rosa_theme_business_value('email');
 $phone = rosa_theme_business_value('phone');
 $logoId = function_exists('rosa_preview_media_id') ? rosa_preview_media_id('logo') : 0;
+$brandLabel = $previewLocale === 'ar' ? 'روسا الطبية' : 'ROSA Medical';
 $announcement = rosa_preview_content(
     'site',
     'announcement_text',
@@ -60,16 +62,35 @@ $announcement = rosa_preview_content(
             <span class="rosa-preview-menu-trigger__icon" aria-hidden="true"></span>
             <span class="screen-reader-text"><?php echo esc_html($previewLocale === 'ar' ? 'القائمة' : 'Menu'); ?></span>
         </button>
-        <a class="rosa-preview-brand" href="<?php echo esc_url(home_url($previewLocale === 'ar' ? '/ar/' : '/')); ?>" aria-label="ROSA">
+        <a class="rosa-preview-brand" href="<?php echo esc_url(home_url($previewLocale === 'ar' ? '/ar/' : '/')); ?>" aria-label="<?php echo esc_attr($brandLabel); ?>">
             <?php if ($logoId > 0) : ?>
-                <?php echo wp_get_attachment_image($logoId, 'full', false, ['class' => 'rosa-preview-brand__image', 'alt' => 'ROSA']); ?>
+                <?php echo wp_get_attachment_image($logoId, 'full', false, ['class' => 'rosa-preview-brand__image', 'alt' => $brandLabel]); ?>
             <?php else : ?>
-                <span class="rosa-preview-brand__wordmark">ROSA</span>
+                <span class="rosa-preview-brand__wordmark"><?php echo esc_html($brandLabel); ?></span>
             <?php endif; ?>
         </a>
         <nav class="rosa-preview-nav" aria-label="<?php echo esc_attr($previewLocale === 'ar' ? 'التنقل الرئيسي' : 'Primary navigation'); ?>">
-            <?php foreach ($navItems as $item) : ?>
-                <a href="<?php echo esc_url($item['url']); ?>"<?php echo ! empty($item['current']) ? ' class="is-current" aria-current="page"' : ''; ?>><?php echo esc_html($item['label']); ?></a>
+            <?php foreach ($navItems as $item) :
+                $children = is_array($item['children'] ?? null) ? $item['children'] : [];
+                $itemClasses = 'rosa-preview-nav__item' . ($item['key'] === 'shop' ? ' rosa-preview-nav__item--shop' : '') . ($children !== [] ? ' rosa-preview-nav__item--has-submenu' : '') . (! empty($item['has_current_child']) ? ' has-current-child' : '');
+            ?>
+                <div class="<?php echo esc_attr($itemClasses); ?>">
+                    <div class="rosa-preview-nav__link-row">
+                        <a href="<?php echo esc_url($item['url']); ?>"<?php echo ! empty($item['current']) ? ' class="is-current" aria-current="page"' : ''; ?>><?php echo esc_html($item['label']); ?></a>
+                        <?php if ($children !== []) : ?>
+                            <button type="button" class="rosa-preview-nav__submenu-trigger" data-rosa-nav-submenu-trigger aria-expanded="false" aria-haspopup="true" aria-controls="rosa-preview-submenu-<?php echo esc_attr((string) $item['key']); ?>" aria-label="<?php echo esc_attr($previewLocale === 'ar' ? 'فتح قائمة ' . $item['label'] : 'Open ' . $item['label'] . ' submenu'); ?>">
+                                <svg aria-hidden="true" viewBox="0 0 12 8" focusable="false"><path d="m1 1 5 5 5-5"/></svg>
+                            </button>
+                        <?php endif; ?>
+                    </div>
+                    <?php if ($children !== []) : ?>
+                        <ul id="rosa-preview-submenu-<?php echo esc_attr((string) $item['key']); ?>" class="rosa-preview-nav__submenu" data-rosa-nav-submenu aria-hidden="true">
+                            <?php foreach ($children as $child) : ?>
+                                <li><a href="<?php echo esc_url($child['url']); ?>"<?php echo ! empty($child['current']) ? ' class="is-current" aria-current="page"' : ''; ?>><?php echo esc_html($child['label']); ?></a></li>
+                            <?php endforeach; ?>
+                        </ul>
+                    <?php endif; ?>
+                </div>
             <?php endforeach; ?>
         </nav>
         <div class="rosa-preview-header__actions">
@@ -81,7 +102,20 @@ $announcement = rosa_preview_content(
     <aside class="rosa-preview-menu" id="rosa-preview-menu" hidden data-rosa-preview-menu-drawer aria-label="<?php echo esc_attr($previewLocale === 'ar' ? 'قائمة الجوال' : 'Mobile menu'); ?>">
         <button type="button" class="rosa-preview-menu__close" data-rosa-preview-menu-close><span aria-hidden="true">×</span><span class="screen-reader-text"><?php echo esc_html($previewLocale === 'ar' ? 'إغلاق' : 'Close'); ?></span></button>
         <nav>
-            <?php foreach ($navItems as $item) : ?><a href="<?php echo esc_url($item['url']); ?>"<?php echo ! empty($item['current']) ? ' class="is-current" aria-current="page"' : ''; ?>><?php echo esc_html($item['label']); ?></a><?php endforeach; ?>
+            <?php foreach ($navItems as $item) :
+                $children = is_array($item['children'] ?? null) ? $item['children'] : [];
+            ?>
+                <div class="rosa-preview-menu__item<?php echo $children !== [] ? ' rosa-preview-menu__item--has-submenu' : ''; ?>">
+                    <a href="<?php echo esc_url($item['url']); ?>"<?php echo ! empty($item['current']) ? ' class="is-current" aria-current="page"' : ''; ?>><?php echo esc_html($item['label']); ?></a>
+                    <?php if ($children !== []) : ?>
+                        <ul class="rosa-preview-menu__submenu">
+                            <?php foreach ($children as $child) : ?>
+                                <li><a href="<?php echo esc_url($child['url']); ?>"<?php echo ! empty($child['current']) ? ' class="is-current" aria-current="page"' : ''; ?>><?php echo esc_html($child['label']); ?></a></li>
+                            <?php endforeach; ?>
+                        </ul>
+                    <?php endif; ?>
+                </div>
+            <?php endforeach; ?>
         </nav>
     </aside>
 </header>

@@ -12,7 +12,7 @@ namespace RosaMedical\Core\Migration;
 final class FinalizationBatchOne
 {
     public const OPTION = 'rosa_finalization_batch_one_version';
-    public const VERSION = '1';
+    public const VERSION = '2';
 
     public static function register(): void
     {
@@ -33,7 +33,17 @@ final class FinalizationBatchOne
     private static function migrateContentOptions(): void
     {
         foreach (self::replacements() as $section => $locales) {
-            $option = $section === 'home' ? 'rosa_home_content' : 'rosa_about_content';
+            $option = match ($section) {
+                'site' => 'rosa_site_content',
+                'home' => 'rosa_home_content',
+                'about' => 'rosa_about_content',
+                'contact' => 'rosa_contact_content',
+                'shop' => 'rosa_shop_content',
+                default => '',
+            };
+            if ($option === '') {
+                continue;
+            }
             $stored = get_option($option, []);
             if (! is_array($stored)) {
                 continue;
@@ -157,6 +167,15 @@ final class FinalizationBatchOne
             }
         }
 
+        if ($locale === 'ar' && str_starts_with($widget, 'rosa-')) {
+            foreach ($settings as $key => $value) {
+                if ($value === 'ROSA') {
+                    $settings[$key] = 'روسا';
+                    $changed = true;
+                }
+            }
+        }
+
         if ($widget === 'rosa-about-proof') {
             foreach (self::aboutProofDefaults($locale) as $key => $value) {
                 if (! array_key_exists($key, $settings)) {
@@ -183,6 +202,12 @@ final class FinalizationBatchOne
     private static function replacements(): array
     {
         return [
+            'site' => [
+                'en' => [
+                    'nav_shop' => ['Shop', 'Products'],
+                ],
+                'ar' => [],
+            ],
             'home' => [
                 'en' => [
                     'stat_1_value' => ['5', '1000+'], 'stat_1_label' => ['Product families', 'Happy Customers'],
@@ -195,6 +220,7 @@ final class FinalizationBatchOne
                     'proof_4' => ['Chisels', 'Logo 4'], 'proof_5' => ['Cutters', 'Logo 5'],
                 ],
                 'ar' => [
+                    'why_eyebrow' => ['ROSA', 'روسا'],
                     'stat_1_value' => ['5', '1000+'], 'stat_1_label' => ['فئات منتجات', 'عملاء سعداء'],
                     'stat_2_value' => ['5', '10K+'], 'stat_2_label' => ['كتالوجات', 'منتجات مباعة'],
                     'stat_3_value' => ['2', '8+'], 'stat_3_label' => ['لغات للمعاينة', 'سنوات من الخبرة'],
@@ -214,17 +240,33 @@ final class FinalizationBatchOne
                     'card_2_title' => ['Catalogue Support', 'Trusted Quality'], 'card_2_body' => ['Use family catalogues and product references to identify requirements.', 'We value consistency, precision, and dependable product standards across the Rosa Medical range.'],
                     'card_3_title' => ['Quotation Support', 'Client Commitment'], 'card_3_body' => ['Contact Rosa with the required instrument/reference for procurement assistance.', 'We believe in clear communication, responsive service, and building dependable long-term relationships with our customers.'],
                     'feature_title' => ['Clear support for procurement requirements', 'Details matter here'],
-                    'feature_body' => ['Start with a family or product reference, then contact us with what you need.', 'A few millimetres, a different curve, or a different edge can completely change an instrument. That is why precision sits at the centre of how Rosa Medical presents and supplies its range.'],
+                    'feature_body' => ['Start with a family or product reference, then contact us with what you need.', 'Small differences in curve or edge can change an instrument. Precision guides every product we present and supply.'],
                 ],
                 'ar' => [
+                    'page_eyebrow' => ['ROSA', 'روسا'],
+                    'feature_eyebrow' => ['ROSA', 'روسا'],
                     'stat_1_value' => ['5', '1000+'], 'stat_1_label' => ['فئات منتجات', 'عملاء سعداء'],
                     'stat_2_value' => ['5', '10K+'], 'stat_2_label' => ['كتالوجات', 'منتجات مباعة'],
                     'stat_3_value' => ['2', '8+'], 'stat_3_label' => ['لغات للمعاينة', 'سنوات من الخبرة'],
                     'card_1_title' => ['فئات المنتجات', 'خبرة متخصصة'], 'card_1_body' => ['خمس فئات كتالوج رئيسية لاكتشاف الأدوات.', 'يركز عملنا على الأدوات الجراحية وأدوات طب الأسنان، مع اهتمام دقيق بنوع المنتج ومواصفاته والاستخدام المقصود منه.'],
-                    'card_2_title' => ['دعم الكتالوج', 'جودة موثوقة'], 'card_2_body' => ['استخدم الكتالوجات والمراجع لتحديد المتطلبات.', 'نقدّر الثبات والدقة ومعايير المنتج الموثوقة في مجموعة روزا ميديكال.'],
-                    'card_3_title' => ['دعم عروض الأسعار', 'التزام تجاه العملاء'], 'card_3_body' => ['تواصل مع روزا بالمراجع المطلوبة للحصول على مساعدة التوريد.', 'نؤمن بالتواصل الواضح والخدمة المتجاوبة وبناء علاقات موثوقة وطويلة الأمد مع عملائنا.'],
+                    'card_2_title' => ['دعم الكتالوج', 'جودة موثوقة'], 'card_2_body' => ['استخدم الكتالوجات والمراجع لتحديد المتطلبات.', 'نقدّر الثبات والدقة ومعايير المنتج الموثوقة في مجموعة روسا الطبية.'],
+                    'card_3_title' => ['دعم عروض الأسعار', 'التزام تجاه العملاء'], 'card_3_body' => ['تواصل مع روسا بالمراجع المطلوبة للحصول على مساعدة التوريد.', 'نؤمن بالتواصل الواضح والخدمة المتجاوبة وبناء علاقات موثوقة وطويلة الأمد مع عملائنا.'],
                     'feature_title' => ['دعم واضح لاحتياجات التوريد', 'التفاصيل مهمة هنا'],
-                    'feature_body' => ['ابدأ بالفئة أو مرجع المنتج ثم تواصل معنا بالمطلوب.', 'بضعة مليمترات أو انحناءة مختلفة أو حافة مختلفة يمكن أن تغيّر الأداة تمامًا. لذلك تحتل الدقة مكانًا أساسيًا في طريقة عرض روزا ميديكال لمجموعتها وتوريدها.'],
+                    'feature_body' => ['ابدأ بالفئة أو مرجع المنتج ثم تواصل معنا بالمطلوب.', 'قد تغيّر الفروق البسيطة في الانحناء أو الحافة الأداة. وتوجّه الدقة كل منتج نعرضه ونورّده.'],
+                ],
+            ],
+            'contact' => [
+                'en' => [],
+                'ar' => [
+                    'page_eyebrow' => ['ROSA', 'روسا'],
+                ],
+            ],
+            'shop' => [
+                'en' => [
+                    'hero_title' => ['Shop', 'Products'],
+                ],
+                'ar' => [
+                    'hero_eyebrow' => ['ROSA', 'روسا'],
                 ],
             ],
         ];

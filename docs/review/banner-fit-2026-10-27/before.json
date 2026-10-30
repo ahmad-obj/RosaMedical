@@ -1,0 +1,198 @@
+[
+  {
+    "path": "/",
+    "w": 390,
+    "h": 544,
+    "bg": "none",
+    "bgSize": "auto",
+    "bgPosition": "0% 0%",
+    "images": [
+      {
+        "src": "http://localhost:8088/wp-content/themes/rosa-medical-child/assets/media/home-hero/client-v5/hero-01-mobile.webp",
+        "natural": [
+          474,
+          592
+        ],
+        "box": [
+          390,
+          544
+        ],
+        "fit": "cover",
+        "pos": "50% 46%"
+      },
+      {
+        "src": "http://localhost:8088/wp-content/themes/rosa-medical-child/assets/media/home-hero/client-v5/hero-02-mobile.webp",
+        "natural": [
+          474,
+          592
+        ],
+        "box": [
+          390,
+          544
+        ],
+        "fit": "cover",
+        "pos": "50% 48%"
+      },
+      {
+        "src": "http://localhost:8088/wp-content/themes/rosa-medical-child/assets/media/curated/about-instrument-still-life-generated.webp",
+        "natural": [
+          1254,
+          1254
+        ],
+        "box": [
+          390,
+          544
+        ],
+        "fit": "cover",
+        "pos": "50% 67%"
+      },
+      {
+        "src": "http://localhost:8088/wp-content/themes/rosa-medical-child/assets/media/curated/about-catalogue-reference-generated.webp",
+        "natural": [
+          1536,
+          1024
+        ],
+        "box": [
+          390,
+          544
+        ],
+        "fit": "cover",
+        "pos": "54% 52%"
+      }
+    ]
+  },
+  {
+    "path": "/about/",
+    "w": 390,
+    "h": 241,
+    "bg": "none",
+    "bgSize": "auto",
+    "bgPosition": "0% 0%",
+    "images": [
+      {
+        "src": "http://localhost:8088/wp-content/themes/rosa-medical-child/assets/media/home-hero/client-v5/hero-02-mobile.webp",
+        "natural": [
+          474,
+          592
+        ],
+        "box": [
+          390,
+          241
+        ],
+        "fit": "cover",
+        "pos": "50% 48%"
+      }
+    ]
+  },
+  {
+    "path": "/contact/",
+    "w": 390,
+    "h": 206.09375,
+    "bg": "none",
+    "bgSize": "auto",
+    "bgPosition": "0% 0%",
+    "images": [
+      {
+        "src": "http://localhost:8088/wp-content/themes/rosa-medical-child/assets/media/curated/about-catalogue-reference-generated.webp",
+        "natural": [
+          1536,
+          1024
+        ],
+        "box": [
+          390,
+          206
+        ],
+        "fit": "cover",
+        "pos": "50% 52%"
+      }
+    ]
+  },
+  {
+    "path": "/shop/",
+    "w": 390,
+    "h": 379.53125,
+    "bg": "radial-gradient(circle at 82% 15%, rgba(145, 42, 53, 0.38), rgba(0, 0, 0, 0) 48%), linear-gradient(125deg, rgb(37, 42, 49) 0%, rgb(58, 62, 69) 54%, rgb(89, 39, 47) 100%)",
+    "bgSize": "auto, auto",
+    "bgPosition": "0% 0%, 0% 0%",
+    "images": [
+      {
+        "src": "http://localhost:8088/wp-content/themes/rosa-medical-child/assets/media/home-hero/v1/home-hero-03-mobile.webp",
+        "natural": [
+          960,
+          640
+        ],
+        "box": [
+          390,
+          380
+        ],
+        "fit": "cover",
+        "pos": "56% 50%"
+      },
+      {
+        "src": "",
+        "natural": [
+          0,
+          0
+        ],
+        "box": [
+          0,
+          0
+        ],
+        "fit": "contain",
+        "pos": "50% 50%"
+      },
+      {
+        "src": "",
+        "natural": [
+          0,
+          0
+        ],
+        "box": [
+          0,
+          0
+        ],
+        "fit": "contain",
+        "pos": "50% 50%"
+      },
+      {
+        "src": "http://localhost:8088/wp-content/uploads/2026/09/punches-family-cover.webp",
+        "natural": [
+          389,
+          547
+        ],
+        "box": [
+          0,
+          0
+        ],
+        "fit": "cover",
+        "pos": "50% 50%"
+      },
+      {
+        "src": "",
+        "natural": [
+          0,
+          0
+        ],
+        "box": [
+          0,
+          0
+        ],
+        "fit": "contain",
+        "pos": "50% 50%"
+      },
+      {
+        "src": "",
+        "natural": [
+          0,
+          0
+        ],
+        "box": [
+          0,
+          0
+        ],
+        "fit": "contain",
+        "pos": "50% 50%"
+      }
+    ]
+  }
+]

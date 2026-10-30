@@ -98,10 +98,10 @@ async function assertContact(page, path, desktop) {
   assert.equal(await page.locator('[data-preview-page-hero]').count(), 1, `${path} must render one Contact hero`);
   assert.equal(await page.locator('[data-preview-contact-layout]').count(), 1, `${path} must render one Contact composition`);
 
-  // Contact was recovered against the frozen live baseline after this combined
-  // authoring test was first written. The approved composition intentionally
-  // removes the historical standalone map/location band and uses two cards.
-  assert.equal(await page.locator('[data-preview-map-role]').count(), 0, `${path} must not restore the obsolete separate map/location band`);
+  // Contact keeps the integrated two-card composition and now includes the
+  // requested map directly below the form.
+  assert.equal(await page.locator('[data-preview-map-role]').count(), 1, `${path} must render the requested map section`);
+  assert.equal(await page.locator('[data-preview-map-role] iframe[data-rosa-map-frame]').count(), 1, `${path} must render one Google Maps frame`);
   assert.equal(await page.locator('.rosa-preview-contact__conversation-card').count(), 1, `${path} must render the conversation/details card`);
   assert.equal(await page.locator('.rosa-preview-contact__message-card').count(), 1, `${path} must render the message card`);
   assert.equal(await page.locator('.rosa-preview-contact__channel').count(), 3, `${path} must render three contact channels`);

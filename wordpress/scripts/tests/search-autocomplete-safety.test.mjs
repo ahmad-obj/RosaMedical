@@ -17,7 +17,8 @@ try {
     }
     await route.fulfill({ contentType: 'application/json', body: JSON.stringify([{
       name: '<img src=x onerror=window.__rosaXss=1>Fresh instrument',
-      sku: 'NEW',
+      sku: 'PARENT-1',
+      matchedSku: '<img src=x onerror=window.__rosaXss=2>',
       family: '<b>Family</b>',
       thumbnail: '',
       url: 'https://example.invalid/not-a-rosa-product',
@@ -33,6 +34,9 @@ try {
   await page.waitForTimeout(550);
 
   assert.match((await dropdown.textContent()) || '', /Fresh instrument/, 'Latest autocomplete response must render.');
+  assert.match((await dropdown.locator('.rosa-search-autocomplete__sku').textContent()) || '', /REF: <img src=x onerror=window\.__rosaXss=2>/, 'An exact variation reference must be visible as literal text, never executable markup.');
+  assert.doesNotMatch((await dropdown.locator('.rosa-search-autocomplete__sku').textContent()) || '', /PARENT-1/, 'The variation result must display its matched reference instead of the parent primary code.');
+  assert.equal(await dropdown.locator('.rosa-search-autocomplete__sku img').count(), 0, 'Matched variation codes must not create injected elements.');
   assert.doesNotMatch((await dropdown.textContent()) || '', /stale result/, 'A stale autocomplete response must not overwrite the newest query.');
   assert.equal(await page.evaluate(() => window.__rosaXss), undefined, 'Autocomplete API text must not execute as HTML.');
   assert.equal(await dropdown.locator('img[onerror]').count(), 0, 'Autocomplete API text must not create injected elements.');

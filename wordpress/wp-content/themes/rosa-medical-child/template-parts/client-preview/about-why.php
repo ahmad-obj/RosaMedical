@@ -12,7 +12,7 @@ $items = [
 <section class="rosa-preview-why" data-preview-why-us>
   <div class="rosa-preview-rail rosa-preview-about-why__layout">
     <div class="rosa-preview-about-why__intro">
-      <p class="rosa-preview-eyebrow"><?php echo esc_html($locale === 'ar' ? 'لماذا روزا' : 'Why Rosa'); ?></p>
+      <p class="rosa-preview-eyebrow"><?php echo esc_html($locale === 'ar' ? 'لماذا روسا' : 'Why Rosa'); ?></p>
       <h2><?php echo esc_html($c('why_title','Support built around instrument procurement','دعم يركز على احتياجات توريد الأدوات')); ?></h2>
     </div>
     <div class="rosa-preview-why__grid">

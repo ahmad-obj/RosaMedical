@@ -53,7 +53,7 @@ namespace RosaMedical\Tests {
 
     // Verify Products
     assert(isset($dataset['products']) && is_array($dataset['products']), 'Products array must exist');
-    assert(count($dataset['products']) === 111, 'Corrected source manifest must contain 111 canonical logical products');
+    assert(count($dataset['products']) >= 111, 'Canonical products must include the baseline catalogue and verified additions');
 
     $slugs = [];
     foreach ($dataset['products'] as $product) {
@@ -70,27 +70,33 @@ namespace RosaMedical\Tests {
         $slugs[$slug] = true;
     }
 
-    // The rendered Scissors catalogue was reviewed after its flattened text
-    // incorrectly associated these two references with Iris Scissors. They are
-    // owned by the separately verified Stevens foundation fixture instead.
-    $misassociatedIrisCodes = ['04-0901', '04-0911'];
+    $sourceVerifiedProducts = [];
     foreach ($dataset['products'] as $product) {
-        if (($product['name'] ?? '') !== 'Iris Scissors') {
-            continue;
+        foreach (($product['catalogueCodes'] ?? []) as $reference) {
+            $sourceVerifiedProducts[(string) ($reference['code'] ?? '')][] = $product;
         }
+    }
 
-        $productCodes = array_filter([
-            (string) ($product['code'] ?? ''),
-            ...array_map(
-                static fn (array $entry): string => (string) ($entry['code'] ?? ''),
-                is_array($product['catalogueCodes'] ?? null) ? $product['catalogueCodes'] : []
-            ),
-        ]);
-        foreach ($misassociatedIrisCodes as $code) {
-            if (in_array($code, $productCodes, true)) {
-                fwrite(STDERR, "FAIL: {$code} must not be represented as an Iris Scissors reference\n");
-                exit(1);
-            }
+    $sourceContractErrors = [];
+    $pageOneSource = json_decode((string) file_get_contents(__DIR__ . '/fixtures/catalogue-pdf-coverage-known-gaps.json'), true);
+    foreach (($pageOneSource['references'] ?? []) as $reference) {
+        $code = (string) ($reference['code'] ?? '');
+        $matches = $sourceVerifiedProducts[$code] ?? [];
+        $expectedName = (string) ($reference['expectedName'] ?? '');
+        $expectedVariant = (string) ($reference['variant'] ?? '');
+        $expectedDirection = (string) ($reference['direction'] ?? '');
+        $expectedSize = (string) ($reference['size'] ?? '');
+        $codeRows = count($matches) === 1
+            ? array_values(array_filter($matches[0]['catalogueCodes'] ?? [], static fn (array $row): bool => (string) ($row['code'] ?? '') === $code))
+            : [];
+
+        if (count($matches) !== 1
+            || ($matches[0]['familySlug'] ?? '') !== 'scissors'
+            || ($matches[0]['name'] ?? '') !== $expectedName
+            || ($expectedVariant !== '' && ! in_array($expectedVariant, $matches[0]['variants'] ?? [], true))
+            || ($expectedDirection !== '' && ! in_array($expectedDirection, $matches[0]['directions'] ?? [], true))
+            || ($expectedSize !== '' && (count($codeRows) !== 1 || (string) ($codeRows[0]['size'] ?? '') !== $expectedSize))) {
+            $sourceContractErrors[] = "Scissors printed page 1 reference {$code} must map to {$expectedName} ({$expectedVariant}, {$expectedDirection}, {$expectedSize})";
         }
     }
 
@@ -98,8 +104,41 @@ namespace RosaMedical\Tests {
         $dataset['products'],
         static fn (array $product): bool => (string) ($product['code'] ?? '') === '18-0644'
     ));
-    if (count($duplicateReferenceProducts) !== 2) {
-        fwrite(STDERR, "FAIL: intentional public reference 18-0644 must remain represented by both source-backed products\n");
+    if (count($duplicateReferenceProducts) !== 1
+        || ($duplicateReferenceProducts[0]['id'] ?? '') !== 'product-knives-round-straight'
+        || ($duplicateReferenceProducts[0]['name'] ?? '') !== 'Round Scalpel Handle') {
+        $sourceContractErrors[] = 'Knives printed page 2 reference 18-0644 must map only to Round Scalpel Handle — Straight';
+    }
+
+    $numberThree = array_values(array_filter(
+        $dataset['products'],
+        static fn (array $product): bool => ($product['id'] ?? '') === 'product-knives-number-3'
+    ));
+    if (count($numberThree) !== 1
+        || ! in_array('18-0103', array_map(static fn (array $reference): string => (string) ($reference['code'] ?? ''), $numberThree[0]['catalogueCodes'] ?? []), true)
+        || ! in_array('18-0103S', array_map(static fn (array $reference): string => (string) ($reference['code'] ?? ''), $numberThree[0]['catalogueCodes'] ?? []), true)) {
+        $sourceContractErrors[] = 'Scalpel Handle No. 3 must retain its verified 18-0103 and 18-0103S references';
+    }
+
+    $stevensRegular = array_values(array_filter(
+        $dataset['products'],
+        static fn (array $product): bool => ($product['id'] ?? '') === 'product-scissors-stevens-regular'
+    ));
+    $stevensCodes = [];
+    foreach (($stevensRegular[0]['catalogueCodes'] ?? []) as $reference) {
+        $stevensCodes[(string) ($reference['code'] ?? '')] = $reference;
+    }
+    if (count($stevensRegular) !== 1
+        || array_keys($stevensCodes) !== ['04-0901', '04-0911']
+        || ($stevensCodes['04-0901']['direction'] ?? '') !== 'Straight'
+        || ($stevensCodes['04-0911']['direction'] ?? '') !== 'Curved'
+        || empty($stevensCodes['04-0901']['mediaPath'])
+        || empty($stevensCodes['04-0911']['mediaPath'])) {
+        $sourceContractErrors[] = 'Stevens Regular must retain both direction-specific references and reviewed per-variation image paths';
+    }
+
+    if ($sourceContractErrors !== []) {
+        fwrite(STDERR, "FAIL: Source-verified identity assertions failed:\n - " . implode("\n - ", $sourceContractErrors) . "\n");
         exit(1);
     }
 

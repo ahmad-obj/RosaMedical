@@ -72,13 +72,22 @@ wp_enqueue_style('rosa-live-visual-recovery', get_stylesheet_directory_uri() . '
 if ($isArabic && file_exists(get_stylesheet_directory() . '/assets/css/client-preview-rtl.css')) {
     wp_enqueue_style('rosa-client-preview-rtl', get_stylesheet_directory_uri() . '/assets/css/client-preview-rtl.css', ['rosa-client-preview'], $version);
 }
-wp_enqueue_style('rosa-newsletter-banner', get_stylesheet_directory_uri() . '/assets/css/newsletter-banner.css', ['rosa-live-visual-recovery'], $version);
 wp_enqueue_style('rosa-quote-selection', get_stylesheet_directory_uri() . '/assets/css/quote-selection.css', ['rosa-live-visual-recovery'], $version);
 wp_enqueue_style('rosa-quote-request', get_stylesheet_directory_uri() . '/assets/css/quote-request.css', ['rosa-quote-selection'], $version);
 
 wp_enqueue_script('rosa-quote-basket', get_stylesheet_directory_uri() . '/assets/js/quote-basket.js', [], $version, true);
+if (function_exists('rosa_quote_request_legacy_alias_payload')) {
+    wp_add_inline_script(
+        'rosa-quote-basket',
+        'window.RosaQuoteBasketConfig = ' . wp_json_encode(
+            ['legacyAliases' => rosa_quote_request_legacy_alias_payload()],
+            JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
+        ) . ';',
+        'before'
+    );
+}
 wp_enqueue_script('rosa-quote-selection', get_stylesheet_directory_uri() . '/assets/js/quote-selection.js', ['rosa-quote-basket'], $version, true);
-wp_enqueue_script('rosa-quote-request', get_stylesheet_directory_uri() . '/assets/js/quote-request.js', ['rosa-quote-basket'], $version, true);
+wp_enqueue_script('rosa-quote-request', get_stylesheet_directory_uri() . '/assets/js/quote-request.js', ['rosa-quote-basket'], (string) filemtime(get_stylesheet_directory() . '/assets/js/quote-request.js'), true);
 wp_enqueue_script('rosa-client-preview', get_stylesheet_directory_uri() . '/assets/js/client-preview.js', [], $version, true);
 
 get_header();

@@ -18,6 +18,8 @@
 }
 
 .rosa-preview-page-hero--contact .rosa-preview-page-hero__media img {
+  object-fit: cover;
+  object-position: var(--page-hero-desktop-focal, 50% 52%);
   height: 100% !important;
   filter: saturate(.48) contrast(1.04);
 }
@@ -234,6 +236,10 @@
     padding-block: clamp(4.9rem, 7.2vw, 6.7rem);
   }
 
+  .rosa-preview-page-hero--contact .rosa-preview-page-hero__media img {
+    object-position: var(--page-hero-desktop-focal, 50% 52%);
+  }
+
   .rosa-preview-contact {
     padding-block-start: clamp(4.9rem, 5.6vw, 5.75rem);
   }
@@ -276,6 +282,10 @@
 @media (max-width: 47.9375rem) {
   .rosa-preview-page-hero--contact {
     padding-block: 4.45rem;
+  }
+
+  .rosa-preview-page-hero--contact .rosa-preview-page-hero__media img {
+    object-position: var(--page-hero-mobile-focal, 50% 52%);
   }
 
   .rosa-preview-page-hero--contact h1 {

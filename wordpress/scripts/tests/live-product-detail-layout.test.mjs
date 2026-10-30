@@ -29,16 +29,6 @@ async function assertNoHorizontalOverflow(page, path = productPath) {
   assert.ok(size.scroll <= size.client + 1, `${path} overflows horizontally: ${size.scroll} > ${size.client}`);
 }
 
-async function assertSectionOrder(page, path = productPath) {
-  const ordered = await page.evaluate(() => {
-    const selectors = ['[data-preview-product-details]', '[data-preview-product-configurations]', '[data-preview-product-support]', '[data-preview-product-related]'];
-    const nodes = selectors.map((selector) => document.querySelector(selector));
-    if (nodes.some((node) => !node)) return false;
-    return nodes.slice(0, -1).every((node, index) => Boolean(node.compareDocumentPosition(nodes[index + 1]) & Node.DOCUMENT_POSITION_FOLLOWING));
-  });
-  assert.equal(ordered, true, `${path} must flow details → configurations → procurement support → related instruments`);
-}
-
 async function assertWideHero(page, viewport, rtl = false) {
   const heroDisplay = await page.locator('.rosa-product-elementor-hero').evaluate((element) => getComputedStyle(element).display);
   assert.equal(heroDisplay, 'grid', `${viewport.width}px Product Detail hero must use the Elementor grid composition`);
@@ -73,11 +63,8 @@ try {
     if (viewport.width >= 1024) await assertWideHero(page, viewport);
     else await assertMobileHero(page, viewport);
 
-    const configurations = await box(page, '[data-preview-product-configurations]');
-    const support = await box(page, '[data-preview-product-support]');
-    assert.ok(support.y >= configurations.y + configurations.height - 4,
-      `${viewport.width}px procurement support must follow the configuration catalogue, not compete with the hero`);
-    await assertSectionOrder(page);
+    assert.equal(await page.locator('[data-preview-product-details], [data-preview-product-configurations], [data-preview-product-support], [data-preview-product-related], .rosa-product-detail__tabs').count(), 0,
+      `${viewport.width}px Product Detail must omit redundant lower sections`);
     await assertNoHorizontalOverflow(page);
     await page.close();
   }
@@ -86,7 +73,8 @@ try {
   const rtlDesktop = await load({ width: 1440, height: 900 }, rtlPath);
   assert.equal(await rtlDesktop.locator('html').getAttribute('dir'), 'rtl', 'Arabic Product Detail must retain RTL document direction');
   await assertWideHero(rtlDesktop, { width: 1440, height: 900 }, true);
-  await assertSectionOrder(rtlDesktop, rtlPath);
+  assert.equal(await rtlDesktop.locator('[data-preview-product-details], [data-preview-product-configurations], [data-preview-product-support], [data-preview-product-related], .rosa-product-detail__tabs').count(), 0,
+    `${rtlPath} must omit redundant lower sections`);
   await assertNoHorizontalOverflow(rtlDesktop, rtlPath);
   await rtlDesktop.close();
 

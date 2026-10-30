@@ -76,12 +76,19 @@ function rosa_quote_request_catalog_payload(): array
                     continue;
                 }
 
+                $variationImageId = (int) $variation->get_image_id();
+                $imageId = $variationImageId > 0 ? $variationImageId : (int) $product->get_image_id();
+                $imageUrl = $imageId > 0
+                    ? (string) (wp_get_attachment_image_url($imageId, 'medium') ?: '')
+                    : '';
+
                 $rows[] = [
                     'productId' => $productId,
                     'variationId' => (int) $variation->get_id(),
                     'sku' => $sku,
                     'title' => $title,
                     'configuration' => rosa_quote_request_variation_configuration($product, $variation, $sku),
+                    'imageUrl' => $imageUrl,
                 ];
             }
             continue;
@@ -92,12 +99,114 @@ function rosa_quote_request_catalog_payload(): array
             continue;
         }
 
+        $imageUrl = $product->get_image_id() > 0
+            ? (string) (wp_get_attachment_image_url($product->get_image_id(), 'medium') ?: '')
+            : '';
+
         $rows[] = [
             'productId' => $productId,
             'variationId' => 0,
             'sku' => $sku,
             'title' => $title,
             'configuration' => $sku,
+            'imageUrl' => $imageUrl,
+        ];
+    }
+
+    return $rows;
+}
+
+/**
+ * Publish only the narrow identity/display mapping needed to rehydrate old
+ * persisted quote lines after a source-verified duplicate is archived.
+ * These values are presentation hints; the submission endpoint validates the
+ * alias and target against WooCommerce again before preparing a request.
+ *
+ * @return list<array<string, mixed>>
+ */
+function rosa_quote_request_legacy_alias_payload(): array
+{
+    if (! function_exists('get_posts') || ! function_exists('wc_get_product')) {
+        return [];
+    }
+
+    $aliases = get_posts([
+        'post_type' => 'product',
+        'post_status' => 'any',
+        'post_parent' => 0,
+        'posts_per_page' => -1,
+        'fields' => 'ids',
+        'meta_query' => [
+            [
+                'key' => '_rosa_legacy_alias_to_product_id',
+                'compare' => 'EXISTS',
+            ],
+            [
+                'relation' => 'OR',
+                [
+                    'key' => '_rosa_legacy_alias_reference',
+                    'compare' => 'EXISTS',
+                ],
+                [
+                    'key' => '_rosa_legacy_alias_variations',
+                    'compare' => 'EXISTS',
+                ],
+            ],
+        ],
+    ]);
+
+    $rows = [];
+    foreach (is_array($aliases) ? $aliases : [] as $aliasId) {
+        $aliasId = (int) $aliasId;
+        $targetId = (int) get_post_meta($aliasId, '_rosa_legacy_alias_to_product_id', true);
+        $reference = trim((string) get_post_meta($aliasId, '_rosa_legacy_alias_reference', true));
+        $legacyVariations = get_post_meta($aliasId, '_rosa_legacy_alias_variations', true);
+        $target = $targetId > 0 ? wc_get_product($targetId) : null;
+        if ($aliasId <= 0 || ! ($target instanceof WC_Product) || $target->get_status() !== 'publish') {
+            continue;
+        }
+
+        if ($target instanceof WC_Product_Variable && is_array($legacyVariations)) {
+            foreach ($legacyVariations as $legacyVariation) {
+                $variationId = (int) ($legacyVariation['variationId'] ?? 0);
+                $sku = trim((string) ($legacyVariation['sku'] ?? ''));
+                $variation = $variationId > 0 ? wc_get_product($variationId) : null;
+                if ($variationId <= 0 || $sku === '' || ! ($variation instanceof WC_Product_Variation)
+                    || $variation->get_status() !== 'publish'
+                    || (int) $variation->get_parent_id() !== $targetId
+                    || trim((string) $variation->get_sku()) !== $sku) {
+                    continue;
+                }
+
+                $variationImageId = (int) $variation->get_image_id();
+                $imageId = $variationImageId > 0 ? $variationImageId : (int) $target->get_image_id();
+                $configuration = rosa_quote_request_variation_configuration($target, $variation, '');
+                $rows[] = [
+                    'source' => ['productId' => $aliasId, 'variationId' => $variationId, 'sku' => $sku],
+                    'target' => ['productId' => $targetId, 'variationId' => $variationId, 'sku' => $sku],
+                    'title' => trim((string) $target->get_name()),
+                    'configuration' => $configuration === $sku ? '' : $configuration,
+                    'imageUrl' => $imageId > 0
+                        ? (string) (wp_get_attachment_image_url($imageId, 'medium') ?: '')
+                        : '',
+                ];
+            }
+            continue;
+        }
+
+        if ($reference === '' || $target instanceof WC_Product_Variable
+            || rosa_preview_product_reference($target) !== $reference) {
+            continue;
+        }
+        $imageId = (int) $target->get_image_id();
+        $rows[] = [
+            'source' => ['productId' => $aliasId, 'variationId' => 0, 'sku' => $reference],
+            'target' => ['productId' => $targetId, 'variationId' => 0, 'sku' => $reference],
+            'title' => trim((string) $target->get_name()),
+            'configuration' => '',
+            'imageUrl' => $imageId > 0
+                ? (string) (wp_get_attachment_image_url($imageId, 'medium') ?: '')
+                : '',
         ];
     }
 
@@ -189,7 +298,42 @@ function rosa_quote_submission_canonical_item(array $candidate): ?array
     }
 
     $product = wc_get_product((int) $productId);
-    if (! ($product instanceof WC_Product) || $product->get_status() !== 'publish') {
+    if (! ($product instanceof WC_Product)) {
+        return null;
+    }
+
+    if ($product->get_status() !== 'publish') {
+        $aliasTargetId = (int) get_post_meta((int) $productId, '_rosa_legacy_alias_to_product_id', true);
+        $aliasReference = trim((string) get_post_meta((int) $productId, '_rosa_legacy_alias_reference', true));
+        $target = $aliasTargetId > 0 ? wc_get_product($aliasTargetId) : null;
+        if (! ($target instanceof WC_Product) || $target->get_status() !== 'publish') {
+            return null;
+        }
+
+        if ((int) $variationId > 0) {
+            $legacyVariations = get_post_meta((int) $productId, '_rosa_legacy_alias_variations', true);
+            $mappedVariation = null;
+            foreach (is_array($legacyVariations) ? $legacyVariations : [] as $legacyVariation) {
+                if ((int) ($legacyVariation['variationId'] ?? 0) === (int) $variationId
+                    && trim((string) ($legacyVariation['sku'] ?? '')) === $sku) {
+                    $mappedVariation = $legacyVariation;
+                    break;
+                }
+            }
+            if (! $target instanceof WC_Product_Variable || ! is_array($mappedVariation)) {
+                return null;
+            }
+        } elseif ($aliasReference === '' || $aliasReference !== $sku
+            || $target instanceof WC_Product_Variable
+            || rosa_preview_product_reference($target) !== $aliasReference) {
+            return null;
+        }
+
+        $product = $target;
+        $productId = $aliasTargetId;
+    }
+
+    if ($product->get_status() !== 'publish') {
         return null;
     }
 
@@ -236,7 +380,7 @@ function rosa_quote_submission_canonical_item(array $candidate): ?array
         'sku' => $canonicalSku,
         'quantity' => (int) $quantity,
         'title' => $title,
-        'configuration' => $canonicalSku,
+        'configuration' => '',
     ];
 }
 
@@ -245,7 +389,7 @@ function rosa_quote_submission_message(array $customer, array $items, string $lo
     $isArabic = $locale === 'ar';
     $labels = $isArabic
         ? [
-            'heading' => 'طلب عرض سعر من ROSA Medical',
+            'heading' => 'طلب عرض سعر من روسا الطبية',
             'name' => 'الاسم',
             'email' => 'البريد الإلكتروني',
             'phone' => 'واتساب / الهاتف',
@@ -302,6 +446,10 @@ function rosa_quote_submission_recipient(): string
         : '';
     if ($configured !== '' && is_email($configured)) {
         return $configured;
+    }
+
+    if (defined('ROSA_QUOTE_RECIPIENT') && is_email((string) ROSA_QUOTE_RECIPIENT)) {
+        return sanitize_email((string) ROSA_QUOTE_RECIPIENT);
     }
 
     return sanitize_email((string) get_option('admin_email', ''));
@@ -379,6 +527,10 @@ function rosa_quote_submission_handle(): void
 
     $message = rosa_quote_submission_message($customer, $canonicalItems, $locale);
     $recipient = rosa_quote_submission_recipient();
+    if ($recipient === '' || ! is_email($recipient)) {
+        rosa_quote_submission_reject('Quotation email recipient is not configured.', 503);
+    }
+
     $subjectInstitution = $customer['institution'] !== '' ? $customer['institution'] : $customer['name'];
     $subject = $locale === 'ar'
         ? 'طلب عرض سعر - ' . $subjectInstitution
@@ -386,7 +538,14 @@ function rosa_quote_submission_handle(): void
     $headers = [
         'Content-Type: text/plain; charset=UTF-8',
         'Reply-To: ' . $customer['name'] . ' <' . $customer['email'] . '>',
+        'X-Rosa-Quote-Locale: ' . $locale,
     ];
+    // Keep Rosa as the primary recipient and give the requester a copy. The
+    // address has already passed sanitize_email()/is_email() validation, and
+    // Reply-To remains pointed at the requester for direct follow-up.
+    if (strcasecmp($customer['email'], $recipient) !== 0) {
+        $headers[] = 'Cc: ' . $customer['email'];
+    }
 
     $mailSent = (bool) wp_mail($recipient, $subject, $message, $headers);
     $whatsappUrl = 'https://wa.me/' . ROSA_QUOTE_WHATSAPP_NUMBER . '?text=' . rawurlencode($message);

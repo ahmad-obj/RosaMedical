@@ -7,8 +7,9 @@ $title = isset($sectionArgs['title']) && is_scalar($sectionArgs['title'])
     : rosa_preview_section_value($sectionArgs, 'home', 'hero_title', $locale, $locale === 'ar' ? 'أدوات جراحية مخصصة لاحتياجات التوريد المهني.' : 'Surgical instruments for professional procurement.');
 $body = isset($sectionArgs['body']) && is_scalar($sectionArgs['body'])
     ? (string) $sectionArgs['body']
-    : rosa_preview_section_value($sectionArgs, 'home', 'hero_body', $locale, $locale === 'ar' ? 'استكشف فئات أدوات روزا وتواصل مع فريقنا للحصول على الكتالوج ودعم عروض الأسعار.' : 'Explore Rosa instrument families and contact our team for catalogue and quotation support.');
-$eyebrow = rosa_preview_section_value($sectionArgs, 'home', 'hero_eyebrow', $locale, $locale === 'ar' ? 'روزا ميديكال' : 'Rosa Medical');
+    : rosa_preview_section_value($sectionArgs, 'home', 'hero_body', $locale, $locale === 'ar' ? 'استكشف فئات أدوات روسا وتواصل مع فريقنا للحصول على الكتالوج ودعم عروض الأسعار.' : 'Explore Rosa instrument families and contact our team for catalogue and quotation support.');
+$eyebrow = rosa_preview_section_value($sectionArgs, 'home', 'hero_eyebrow', $locale, $locale === 'ar' ? 'روسا الطبية' : 'Rosa Medical');
+$showEyebrow = ! rosa_preview_is_brand_label($eyebrow, $locale);
 $button = rosa_preview_section_value($sectionArgs, 'home', 'hero_button', $locale, $locale === 'ar' ? 'تصفح المنتجات' : 'Browse products');
 $imageId = rosa_preview_section_media_id($sectionArgs, 'image', 'home-hero-01');
 $overrideImage = rosa_preview_attachment_image_data($imageId, 'full');
@@ -26,12 +27,13 @@ $slides = [
         $desktopUrl = $hasOverride ? $overrideImage['url'] : rosa_preview_reference_hero_url($index + 1, 'desktop', 'webp');
         $desktopAvifUrl = $hasOverride ? '' : rosa_preview_reference_hero_url($index + 1, 'desktop', 'avif');
         $mobileUrl = $hasOverride ? '' : rosa_preview_reference_hero_url($index + 1, 'mobile', 'webp');
+        $useMobileComposition = ! $hasOverride && $index !== 1 && $mobileUrl !== '';
         $active = $index === 0;
     ?>
     <div class="public-hero-carousel__slide<?php echo $active ? ' is-active' : ''; ?>" data-rosa-hero-slide data-slide-index="<?php echo esc_attr((string)$index); ?>" data-copy-side="<?php echo esc_attr($copySide); ?>" aria-roledescription="slide" aria-label="<?php echo esc_attr(($index + 1) . ' of 4'); ?>" aria-hidden="<?php echo $active ? 'false' : 'true'; ?>" style="--hero-desktop-focal:<?php echo esc_attr($desktopFocal); ?>;--hero-mobile-focal:<?php echo esc_attr($mobileFocal); ?>;">
         <div class="rosa-restored-hero__media">
             <picture>
-                <?php if (! $hasOverride && $mobileUrl !== '') : ?><source media="(max-width: 40rem)" srcset="<?php echo esc_url($mobileUrl); ?>" type="<?php echo in_array($index, [2, 3], true) ? 'image/jpeg' : 'image/webp'; ?>"><?php endif; ?>
+                <?php if ($useMobileComposition) : ?><source media="(max-width: 40rem)" srcset="<?php echo esc_url($mobileUrl); ?>" type="image/webp"><?php endif; ?>
                 <?php if ($desktopAvifUrl !== '') : ?><source srcset="<?php echo esc_url($desktopAvifUrl); ?>" type="image/avif"><?php endif; ?>
                 <img
                     src="<?php echo esc_url($desktopUrl); ?>"
@@ -49,7 +51,7 @@ $slides = [
     <span class="rosa-restored-hero__overlay" aria-hidden="true"></span>
     <div class="rosa-preview-rail rosa-preview-hero__inner">
         <div class="rosa-preview-hero__copy">
-            <p class="rosa-preview-eyebrow rosa-preview-eyebrow--light"><?php echo esc_html($eyebrow); ?></p>
+            <?php if ($showEyebrow) : ?><p class="rosa-preview-eyebrow rosa-preview-eyebrow--light"><?php echo esc_html($eyebrow); ?></p><?php endif; ?>
             <h1><?php echo esc_html($title); ?></h1>
             <p><?php echo esc_html($body); ?></p>
             <a class="rosa-preview-button rosa-preview-button--light" href="<?php echo esc_url(home_url($locale === 'ar' ? '/ar/shop/' : '/shop/')); ?>"><?php echo esc_html($button); ?></a>

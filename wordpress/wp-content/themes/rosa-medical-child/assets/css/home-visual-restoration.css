@@ -125,16 +125,28 @@
   gap: .55rem;
 }
 
-.public-hero-carousel__dot,
-.rosa-restored-hero__dot {
+body[data-rosa-preview-shell] :is(.public-hero-carousel__dot, .rosa-restored-hero__dot) {
   width: 44px;
   min-width: 44px;
   height: 44px;
-  border: 0;
+  border: 0 !important;
   border-radius: 50%;
-  padding: 0;
-  background: transparent;
+  padding: 0 !important;
+  background: transparent !important;
+  box-shadow: none;
+  outline: none;
   cursor: pointer;
+}
+
+body[data-rosa-preview-shell] :is(.public-hero-carousel__dot, .rosa-restored-hero__dot):is(:hover, :active, :focus) {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none;
+}
+
+body[data-rosa-preview-shell] :is(.public-hero-carousel__dot, .rosa-restored-hero__dot):focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -5px;
 }
 
 .public-hero-carousel__dot::before,
@@ -707,6 +719,18 @@
   .rosa-preview-page-hero::after {
     background: linear-gradient(180deg, rgb(10 12 16 / .48), rgb(10 12 16 / .64)) !important;
   }
+}
+
+/* Featured cards now represent several instrument families. Let the family
+ * label wrap before compressing the catalogue reference into broken fragments. */
+.rosa-preview-featured .rosa-preview-product__meta-top {
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+.rosa-preview-featured .rosa-preview-product__sku {
+  flex: 0 0 auto;
+  white-space: nowrap;
 }
 
 @media (prefers-reduced-motion: reduce) {

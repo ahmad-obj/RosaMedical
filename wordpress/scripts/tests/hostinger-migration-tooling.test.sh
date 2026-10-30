@@ -37,12 +37,14 @@ done
 
 grep -Fq 'preflight-report.txt' "$PREFLIGHT" || fail 'preflight report artifact missing'
 grep -Fq 'wp db export -' "$PREFLIGHT" || fail 'preflight must inspect an exported SQL stream without mutating serialized data'
+grep -Fq -- '--meta_key=_rosa_product_id --meta_value=product-scissors-stevens-regular' "$PREFLIGHT" || fail 'preflight must locate the representative Stevens product by canonical identity rather than an obsolete slug'
 grep -Fq 'get_attached_file' "$PREFLIGHT" || fail 'preflight must verify attachment files'
 grep -Fq 'source provenance metadata is allowed' "$PREFLIGHT" || fail 'preflight must explicitly allow imported-media provenance metadata after attachment/runtime checks'
 ! grep -Fq "block 'database contains apps/web/public/media references'" "$PREFLIGHT" || fail 'preflight incorrectly blocks expected imported-media source provenance metadata'
 
 for token in \
   'rosa-medical-wordpress-files.tar.gz' \
+  'rosa-medical-wordpress-files.zip' \
   'rosa-medical-db.sql' \
   'rosa-medical-db.sql.gz' \
   'migration-manifest.txt' \
@@ -68,7 +70,7 @@ for token in \
   '/ar/about/' \
   '/ar/contact/' \
   '/ar/shop/' \
-  '/product/rosa-foundation-stevens-scissors-regular/' \
+  '/product/stevens-scissors-regular/' \
   'localhost' \
   '127.0.0.1' \
   'lang="ar"' \

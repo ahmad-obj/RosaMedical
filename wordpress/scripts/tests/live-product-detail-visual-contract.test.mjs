@@ -31,18 +31,10 @@ try {
     'Product Detail must render through the global Rosa Elementor Product Page');
   assert.equal(await columnCount(desktop, '.rosa-product-elementor-hero'), 2,
     '1440px Product Detail hero must use the approved two-column gallery / summary composition');
-  assert.ok(await desktop.locator('[data-preview-product-thumbnails] > *').count() >= 1,
-    'Product Detail must expose the real Woo gallery thumbnail strip when media exists');
-  assert.equal(await desktop.locator('.rosa-product-detail__tabs a').count(), 3,
-    'Product Detail must render Description / Configurations / Related navigation');
-  assert.equal(await desktop.locator('.rosa-product-detail__spec-card').count(), 1,
-    'Product Detail must expose the catalogue summary card beside the description');
-  assert.equal(await desktop.locator('[data-preview-product-support-step]').count(), 3,
-    'Product Detail must expose three procurement-support steps');
-  assert.ok(await desktop.locator('[data-preview-product-related] .rosa-preview-product').count() >= 4,
-    'Product Detail must render four related/family catalogue cards');
-  assert.ok(await columnCount(desktop, '.rosa-product-detail__related-grid') >= 4,
-    '1440px related catalogue surface must use four columns');
+  assert.ok(await desktop.locator('[data-preview-product-gallery] img, [data-preview-product-gallery] .rosa-preview-media-slot').count() >= 1,
+    'Product Detail must expose the primary Woo product image');
+  assert.equal(await desktop.locator('.rosa-product-detail__tabs, .rosa-product-detail__spec-card, [data-preview-product-support], [data-preview-product-related]').count(), 0,
+    'Product Detail must omit redundant lower catalogue/support surfaces');
   assert.equal(await desktop.locator('.woocommerce-product-rating, .woocommerce-Reviews, .single_add_to_cart_button').count(), 0,
     'Product Detail must not regress to retail ratings/reviews/Add to Cart UI');
   await desktop.close();
@@ -50,10 +42,8 @@ try {
   const mobile = await load(390, 844);
   assert.equal(await columnCount(mobile, '.rosa-product-elementor-hero'), 1,
     '390px Product Detail hero must collapse to one readable column');
-  assert.ok(await mobile.locator('[data-preview-product-related] .rosa-preview-product').count() >= 4,
-    '390px Product Detail must preserve related/family catalogue discovery');
-  assert.equal(await columnCount(mobile, '.rosa-product-detail__related-grid'), 2,
-    '390px related catalogue surface must use the approved two-column layout');
+  assert.equal(await mobile.locator('.rosa-product-detail__tabs, .rosa-product-detail__spec-card, [data-preview-product-support], [data-preview-product-related]').count(), 0,
+    '390px Product Detail must omit redundant lower catalogue/support surfaces');
   await mobile.close();
 
   process.stdout.write('PASS: Elementor Product Detail exposes the approved MedicaShop-inspired Rosa composition\n');

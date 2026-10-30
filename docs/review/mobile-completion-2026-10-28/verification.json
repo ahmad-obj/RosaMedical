@@ -1,0 +1,1913 @@
+{
+  "measurements": [
+    {
+      "path": "/",
+      "width": 320,
+      "overflow": 0,
+      "card": {
+        "x": 12,
+        "y": 929.390625,
+        "w": 144,
+        "h": 278.671875,
+        "font": 15,
+        "display": "flex"
+      },
+      "button": {
+        "x": 21,
+        "y": 1155.0625,
+        "w": 126,
+        "h": 44,
+        "font": 12,
+        "display": "flex"
+      },
+      "label": {
+        "x": 46,
+        "y": 1168.96875,
+        "w": 75.984375,
+        "h": 16.1875,
+        "font": 12,
+        "display": "block"
+      },
+      "buttonCenterDelta": 0.0078125,
+      "hero": {
+        "x": 0,
+        "y": 100,
+        "w": 320,
+        "h": 275,
+        "font": 15,
+        "display": "block"
+      },
+      "heroDescription": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "font": 15,
+        "display": "none"
+      },
+      "procurementDescription": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "font": 15,
+        "display": "none"
+      },
+      "footerDescription": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "font": 13,
+        "display": "none"
+      },
+      "logo": {
+        "x": 12,
+        "y": 2656.890625,
+        "w": 156,
+        "h": 28.328125,
+        "font": 13,
+        "display": "block"
+      },
+      "placeholders": 0,
+      "rowDelta": 0,
+      "aboutTotal": 0
+    },
+    {
+      "path": "/shop/",
+      "width": 356,
+      "overflow": 0,
+      "card": {
+        "x": 12,
+        "y": 552.03125,
+        "w": 144,
+        "h": 278.671875,
+        "font": 15,
+        "display": "flex"
+      },
+      "button": {
+        "x": 21,
+        "y": 777.703125,
+        "w": 126,
+        "h": 44,
+        "font": 12,
+        "display": "flex"
+      },
+      "label": {
+        "x": 46,
+        "y": 791.609375,
+        "w": 75.984375,
+        "h": 16.1875,
+        "font": 12,
+        "display": "block"
+      },
+      "buttonCenterDelta": 0.0078125,
+      "hero": null,
+      "heroDescription": null,
+      "procurementDescription": null,
+      "footerDescription": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "font": 13,
+        "display": "none"
+      },
+      "logo": {
+        "x": 12,
+        "y": 2962.625,
+        "w": 156,
+        "h": 28.328125,
+        "font": 13,
+        "display": "block"
+      },
+      "placeholders": 0,
+      "rowDelta": 0,
+      "aboutTotal": 0
+    },
+    {
+      "path": "/about/",
+      "width": 320,
+      "overflow": 0,
+      "card": null,
+      "button": null,
+      "label": null,
+      "buttonCenterDelta": null,
+      "hero": null,
+      "heroDescription": null,
+      "procurementDescription": null,
+      "footerDescription": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "font": 13,
+        "display": "none"
+      },
+      "logo": {
+        "x": 12,
+        "y": 2713.6875,
+        "w": 156,
+        "h": 28.328125,
+        "font": 13,
+        "display": "block"
+      },
+      "placeholders": 0,
+      "rowDelta": 0,
+      "aboutTotal": 389.28125
+    },
+    {
+      "path": "/ar/",
+      "width": 320,
+      "overflow": 0,
+      "card": {
+        "x": 164,
+        "y": 882.75,
+        "w": 144,
+        "h": 294.421875,
+        "font": 15,
+        "display": "flex"
+      },
+      "button": {
+        "x": 173,
+        "y": 1121.421875,
+        "w": 126,
+        "h": 46.75,
+        "font": 12,
+        "display": "flex"
+      },
+      "label": {
+        "x": 178,
+        "y": 1125.609375,
+        "w": 116,
+        "h": 38.375,
+        "font": 12,
+        "display": "block"
+      },
+      "buttonCenterDelta": 0,
+      "hero": {
+        "x": 0,
+        "y": 100,
+        "w": 320,
+        "h": 275,
+        "font": 15,
+        "display": "block"
+      },
+      "heroDescription": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "font": 15,
+        "display": "none"
+      },
+      "procurementDescription": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "font": 15,
+        "display": "none"
+      },
+      "footerDescription": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "font": 13,
+        "display": "none"
+      },
+      "logo": {
+        "x": 152,
+        "y": 2680.40625,
+        "w": 156,
+        "h": 28.328125,
+        "font": 13,
+        "display": "block"
+      },
+      "placeholders": 0,
+      "rowDelta": 0,
+      "aboutTotal": 0
+    },
+    {
+      "path": "/ar/shop/",
+      "width": 320,
+      "overflow": 0,
+      "card": {
+        "x": 164,
+        "y": 557.59375,
+        "w": 144,
+        "h": 294.421875,
+        "font": 15,
+        "display": "flex"
+      },
+      "button": {
+        "x": 173,
+        "y": 796.265625,
+        "w": 126,
+        "h": 46.75,
+        "font": 12,
+        "display": "flex"
+      },
+      "label": {
+        "x": 178,
+        "y": 800.453125,
+        "w": 116,
+        "h": 38.375,
+        "font": 12,
+        "display": "block"
+      },
+      "buttonCenterDelta": 0,
+      "hero": null,
+      "heroDescription": null,
+      "procurementDescription": null,
+      "footerDescription": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "font": 13,
+        "display": "none"
+      },
+      "logo": {
+        "x": 152,
+        "y": 3094.1875,
+        "w": 156,
+        "h": 28.328125,
+        "font": 13,
+        "display": "block"
+      },
+      "placeholders": 0,
+      "rowDelta": 0,
+      "aboutTotal": 0
+    },
+    {
+      "path": "/ar/about/",
+      "width": 320,
+      "overflow": 0,
+      "card": null,
+      "button": null,
+      "label": null,
+      "buttonCenterDelta": null,
+      "hero": null,
+      "heroDescription": null,
+      "procurementDescription": null,
+      "footerDescription": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "font": 13,
+        "display": "none"
+      },
+      "logo": {
+        "x": 152,
+        "y": 2810.203125,
+        "w": 156,
+        "h": 28.328125,
+        "font": 13,
+        "display": "block"
+      },
+      "placeholders": 0,
+      "rowDelta": 0,
+      "aboutTotal": 382.953125
+    },
+    {
+      "path": "/",
+      "width": 360,
+      "overflow": 0,
+      "card": {
+        "x": 16,
+        "y": 888.359375,
+        "w": 103.984375,
+        "h": 278.671875,
+        "font": 15,
+        "display": "flex"
+      },
+      "button": {
+        "x": 25,
+        "y": 1114.03125,
+        "w": 85.984375,
+        "h": 44,
+        "font": 12,
+        "display": "flex"
+      },
+      "label": {
+        "x": 30,
+        "y": 1127.9375,
+        "w": 75.984375,
+        "h": 16.1875,
+        "font": 12,
+        "display": "block"
+      },
+      "buttonCenterDelta": 0,
+      "hero": {
+        "x": 0,
+        "y": 138,
+        "w": 360,
+        "h": 267,
+        "font": 15,
+        "display": "block"
+      },
+      "heroDescription": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "font": 15,
+        "display": "none"
+      },
+      "procurementDescription": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "font": 15,
+        "display": "none"
+      },
+      "footerDescription": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "font": 13,
+        "display": "none"
+      },
+      "logo": {
+        "x": 16,
+        "y": 2643.6875,
+        "w": 156,
+        "h": 28.328125,
+        "font": 13,
+        "display": "block"
+      },
+      "placeholders": 0,
+      "rowDelta": 0,
+      "aboutTotal": 0
+    },
+    {
+      "path": "/shop/",
+      "width": 360,
+      "overflow": 0,
+      "card": {
+        "x": 16,
+        "y": 590.03125,
+        "w": 104,
+        "h": 278.671875,
+        "font": 15,
+        "display": "flex"
+      },
+      "button": {
+        "x": 25,
+        "y": 815.703125,
+        "w": 86,
+        "h": 44,
+        "font": 12,
+        "display": "flex"
+      },
+      "label": {
+        "x": 30,
+        "y": 829.609375,
+        "w": 75.984375,
+        "h": 16.1875,
+        "font": 12,
+        "display": "block"
+      },
+      "buttonCenterDelta": 0.0078125,
+      "hero": null,
+      "heroDescription": null,
+      "procurementDescription": null,
+      "footerDescription": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "font": 13,
+        "display": "none"
+      },
+      "logo": {
+        "x": 16,
+        "y": 2427.28125,
+        "w": 156,
+        "h": 28.328125,
+        "font": 13,
+        "display": "block"
+      },
+      "placeholders": 0,
+      "rowDelta": 0,
+      "aboutTotal": 0
+    },
+    {
+      "path": "/about/",
+      "width": 360,
+      "overflow": 0,
+      "card": null,
+      "button": null,
+      "label": null,
+      "buttonCenterDelta": null,
+      "hero": null,
+      "heroDescription": null,
+      "procurementDescription": null,
+      "footerDescription": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "font": 13,
+        "display": "none"
+      },
+      "logo": {
+        "x": 16,
+        "y": 2707.859375,
+        "w": 156,
+        "h": 28.328125,
+        "font": 13,
+        "display": "block"
+      },
+      "placeholders": 0,
+      "rowDelta": 0,
+      "aboutTotal": 389.28125
+    },
+    {
+      "path": "/ar/",
+      "width": 360,
+      "overflow": 0,
+      "card": {
+        "x": 240.015625,
+        "y": 878.75,
+        "w": 103.984375,
+        "h": 294.421875,
+        "font": 15,
+        "display": "flex"
+      },
+      "button": {
+        "x": 249.015625,
+        "y": 1117.421875,
+        "w": 85.984375,
+        "h": 46.75,
+        "font": 12,
+        "display": "flex"
+      },
+      "label": {
+        "x": 254.015625,
+        "y": 1121.609375,
+        "w": 75.984375,
+        "h": 38.375,
+        "font": 12,
+        "display": "block"
+      },
+      "buttonCenterDelta": 0,
+      "hero": {
+        "x": 0,
+        "y": 100,
+        "w": 360,
+        "h": 267,
+        "font": 15,
+        "display": "block"
+      },
+      "heroDescription": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "font": 15,
+        "display": "none"
+      },
+      "procurementDescription": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "font": 15,
+        "display": "none"
+      },
+      "footerDescription": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "font": 13,
+        "display": "none"
+      },
+      "logo": {
+        "x": 188,
+        "y": 2687.671875,
+        "w": 156,
+        "h": 28.328125,
+        "font": 13,
+        "display": "block"
+      },
+      "placeholders": 0,
+      "rowDelta": 0,
+      "aboutTotal": 0
+    },
+    {
+      "path": "/ar/shop/",
+      "width": 360,
+      "overflow": 0,
+      "card": {
+        "x": 240,
+        "y": 557.59375,
+        "w": 104,
+        "h": 294.421875,
+        "font": 15,
+        "display": "flex"
+      },
+      "button": {
+        "x": 249,
+        "y": 796.265625,
+        "w": 86,
+        "h": 46.75,
+        "font": 12,
+        "display": "flex"
+      },
+      "label": {
+        "x": 254,
+        "y": 800.453125,
+        "w": 76,
+        "h": 38.375,
+        "font": 12,
+        "display": "block"
+      },
+      "buttonCenterDelta": 0,
+      "hero": null,
+      "heroDescription": null,
+      "procurementDescription": null,
+      "footerDescription": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "font": 13,
+        "display": "none"
+      },
+      "logo": {
+        "x": 188,
+        "y": 2489.34375,
+        "w": 156,
+        "h": 28.328125,
+        "font": 13,
+        "display": "block"
+      },
+      "placeholders": 0,
+      "rowDelta": 0,
+      "aboutTotal": 0
+    },
+    {
+      "path": "/ar/about/",
+      "width": 360,
+      "overflow": 0,
+      "card": null,
+      "button": null,
+      "label": null,
+      "buttonCenterDelta": null,
+      "hero": null,
+      "heroDescription": null,
+      "procurementDescription": null,
+      "footerDescription": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "font": 13,
+        "display": "none"
+      },
+      "logo": {
+        "x": 188,
+        "y": 2682.09375,
+        "w": 156,
+        "h": 28.328125,
+        "font": 13,
+        "display": "block"
+      },
+      "placeholders": 0,
+      "rowDelta": 0,
+      "aboutTotal": 340.953125
+    },
+    {
+      "path": "/",
+      "width": 390,
+      "overflow": 0,
+      "card": {
+        "x": 16,
+        "y": 858.546875,
+        "w": 113.984375,
+        "h": 278.671875,
+        "font": 15,
+        "display": "flex"
+      },
+      "button": {
+        "x": 25,
+        "y": 1084.21875,
+        "w": 95.984375,
+        "h": 44,
+        "font": 12,
+        "display": "flex"
+      },
+      "label": {
+        "x": 35,
+        "y": 1098.125,
+        "w": 75.984375,
+        "h": 16.1875,
+        "font": 12,
+        "display": "block"
+      },
+      "buttonCenterDelta": 0,
+      "hero": {
+        "x": 0,
+        "y": 100,
+        "w": 390,
+        "h": 275.1875,
+        "font": 15,
+        "display": "block"
+      },
+      "heroDescription": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "font": 15,
+        "display": "none"
+      },
+      "procurementDescription": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "font": 15,
+        "display": "none"
+      },
+      "footerDescription": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "font": 13,
+        "display": "none"
+      },
+      "logo": {
+        "x": 16,
+        "y": 2634.640625,
+        "w": 156,
+        "h": 28.328125,
+        "font": 13,
+        "display": "block"
+      },
+      "placeholders": 0,
+      "rowDelta": 0,
+      "aboutTotal": 0
+    },
+    {
+      "path": "/shop/",
+      "width": 390,
+      "overflow": 0,
+      "card": {
+        "x": 16,
+        "y": 528.21875,
+        "w": 114,
+        "h": 278.671875,
+        "font": 15,
+        "display": "flex"
+      },
+      "button": {
+        "x": 25,
+        "y": 753.890625,
+        "w": 96,
+        "h": 44,
+        "font": 12,
+        "display": "flex"
+      },
+      "label": {
+        "x": 35,
+        "y": 767.796875,
+        "w": 75.984375,
+        "h": 16.1875,
+        "font": 12,
+        "display": "block"
+      },
+      "buttonCenterDelta": 0.0078125,
+      "hero": null,
+      "heroDescription": null,
+      "procurementDescription": null,
+      "footerDescription": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "font": 13,
+        "display": "none"
+      },
+      "logo": {
+        "x": 16,
+        "y": 2365.46875,
+        "w": 156,
+        "h": 28.328125,
+        "font": 13,
+        "display": "block"
+      },
+      "placeholders": 0,
+      "rowDelta": 0,
+      "aboutTotal": 0
+    },
+    {
+      "path": "/about/",
+      "width": 390,
+      "overflow": 0,
+      "card": null,
+      "button": null,
+      "label": null,
+      "buttonCenterDelta": null,
+      "hero": null,
+      "heroDescription": null,
+      "procurementDescription": null,
+      "footerDescription": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "font": 13,
+        "display": "none"
+      },
+      "logo": {
+        "x": 16,
+        "y": 2624.859375,
+        "w": 156,
+        "h": 28.328125,
+        "font": 13,
+        "display": "block"
+      },
+      "placeholders": 0,
+      "rowDelta": 0,
+      "aboutTotal": 347.28125
+    },
+    {
+      "path": "/ar/",
+      "width": 390,
+      "overflow": 0,
+      "card": {
+        "x": 260.015625,
+        "y": 886.9375,
+        "w": 113.984375,
+        "h": 294.421875,
+        "font": 15,
+        "display": "flex"
+      },
+      "button": {
+        "x": 269.015625,
+        "y": 1125.609375,
+        "w": 95.984375,
+        "h": 46.75,
+        "font": 12,
+        "display": "flex"
+      },
+      "label": {
+        "x": 274.015625,
+        "y": 1129.796875,
+        "w": 85.984375,
+        "h": 38.375,
+        "font": 12,
+        "display": "block"
+      },
+      "buttonCenterDelta": 0,
+      "hero": {
+        "x": 0,
+        "y": 100,
+        "w": 390,
+        "h": 275.1875,
+        "font": 15,
+        "display": "block"
+      },
+      "heroDescription": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "font": 15,
+        "display": "none"
+      },
+      "procurementDescription": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "font": 15,
+        "display": "none"
+      },
+      "footerDescription": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "font": 13,
+        "display": "none"
+      },
+      "logo": {
+        "x": 218,
+        "y": 2718.390625,
+        "w": 156,
+        "h": 28.328125,
+        "font": 13,
+        "display": "block"
+      },
+      "placeholders": 0,
+      "rowDelta": 0,
+      "aboutTotal": 0
+    },
+    {
+      "path": "/ar/shop/",
+      "width": 390,
+      "overflow": 0,
+      "card": {
+        "x": 260,
+        "y": 557.59375,
+        "w": 114,
+        "h": 294.421875,
+        "font": 15,
+        "display": "flex"
+      },
+      "button": {
+        "x": 269,
+        "y": 796.265625,
+        "w": 96,
+        "h": 46.75,
+        "font": 12,
+        "display": "flex"
+      },
+      "label": {
+        "x": 274,
+        "y": 800.453125,
+        "w": 86,
+        "h": 38.375,
+        "font": 12,
+        "display": "block"
+      },
+      "buttonCenterDelta": 0,
+      "hero": null,
+      "heroDescription": null,
+      "procurementDescription": null,
+      "footerDescription": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "font": 13,
+        "display": "none"
+      },
+      "logo": {
+        "x": 218,
+        "y": 2489.34375,
+        "w": 156,
+        "h": 28.328125,
+        "font": 13,
+        "display": "block"
+      },
+      "placeholders": 0,
+      "rowDelta": 0,
+      "aboutTotal": 0
+    },
+    {
+      "path": "/ar/about/",
+      "width": 390,
+      "overflow": 0,
+      "card": null,
+      "button": null,
+      "label": null,
+      "buttonCenterDelta": null,
+      "hero": null,
+      "heroDescription": null,
+      "procurementDescription": null,
+      "footerDescription": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "font": 13,
+        "display": "none"
+      },
+      "logo": {
+        "x": 218,
+        "y": 2655.84375,
+        "w": 156,
+        "h": 28.328125,
+        "font": 13,
+        "display": "block"
+      },
+      "placeholders": 0,
+      "rowDelta": 0,
+      "aboutTotal": 340.953125
+    },
+    {
+      "path": "/",
+      "width": 430,
+      "overflow": 0,
+      "card": {
+        "x": 16,
+        "y": 869.359375,
+        "w": 127.328125,
+        "h": 278.671875,
+        "font": 15,
+        "display": "flex"
+      },
+      "button": {
+        "x": 25,
+        "y": 1095.03125,
+        "w": 109.328125,
+        "h": 44,
+        "font": 12,
+        "display": "flex"
+      },
+      "label": {
+        "x": 41.671875,
+        "y": 1108.9375,
+        "w": 75.984375,
+        "h": 16.1875,
+        "font": 12,
+        "display": "block"
+      },
+      "buttonCenterDelta": 0,
+      "hero": {
+        "x": 0,
+        "y": 100,
+        "w": 430,
+        "h": 286,
+        "font": 15,
+        "display": "block"
+      },
+      "heroDescription": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "font": 15,
+        "display": "none"
+      },
+      "procurementDescription": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "font": 15,
+        "display": "none"
+      },
+      "footerDescription": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "font": 13,
+        "display": "none"
+      },
+      "logo": {
+        "x": 16,
+        "y": 2606.359375,
+        "w": 156,
+        "h": 28.328125,
+        "font": 13,
+        "display": "block"
+      },
+      "placeholders": 0,
+      "rowDelta": 0,
+      "aboutTotal": 0
+    },
+    {
+      "path": "/shop/",
+      "width": 430,
+      "overflow": 0,
+      "card": {
+        "x": 16,
+        "y": 528.21875,
+        "w": 127.328125,
+        "h": 278.671875,
+        "font": 15,
+        "display": "flex"
+      },
+      "button": {
+        "x": 25,
+        "y": 753.890625,
+        "w": 109.328125,
+        "h": 44,
+        "font": 12,
+        "display": "flex"
+      },
+      "label": {
+        "x": 41.671875,
+        "y": 767.796875,
+        "w": 75.984375,
+        "h": 16.1875,
+        "font": 12,
+        "display": "block"
+      },
+      "buttonCenterDelta": 0,
+      "hero": null,
+      "heroDescription": null,
+      "procurementDescription": null,
+      "footerDescription": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "font": 13,
+        "display": "none"
+      },
+      "logo": {
+        "x": 16,
+        "y": 2365.46875,
+        "w": 156,
+        "h": 28.328125,
+        "font": 13,
+        "display": "block"
+      },
+      "placeholders": 0,
+      "rowDelta": 0,
+      "aboutTotal": 0
+    },
+    {
+      "path": "/about/",
+      "width": 430,
+      "overflow": 0,
+      "card": null,
+      "button": null,
+      "label": null,
+      "buttonCenterDelta": null,
+      "hero": null,
+      "heroDescription": null,
+      "procurementDescription": null,
+      "footerDescription": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "font": 13,
+        "display": "none"
+      },
+      "logo": {
+        "x": 16,
+        "y": 2582.53125,
+        "w": 156,
+        "h": 28.328125,
+        "font": 13,
+        "display": "block"
+      },
+      "placeholders": 0,
+      "rowDelta": 0,
+      "aboutTotal": 326.28125
+    },
+    {
+      "path": "/ar/",
+      "width": 430,
+      "overflow": 0,
+      "card": {
+        "x": 286.671875,
+        "y": 897.75,
+        "w": 127.328125,
+        "h": 294.421875,
+        "font": 15,
+        "display": "flex"
+      },
+      "button": {
+        "x": 295.671875,
+        "y": 1136.421875,
+        "w": 109.328125,
+        "h": 46.75,
+        "font": 12,
+        "display": "flex"
+      },
+      "label": {
+        "x": 300.671875,
+        "y": 1140.609375,
+        "w": 99.328125,
+        "h": 38.375,
+        "font": 12,
+        "display": "block"
+      },
+      "buttonCenterDelta": 0,
+      "hero": {
+        "x": 0,
+        "y": 100,
+        "w": 430,
+        "h": 286,
+        "font": 15,
+        "display": "block"
+      },
+      "heroDescription": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "font": 15,
+        "display": "none"
+      },
+      "procurementDescription": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "font": 15,
+        "display": "none"
+      },
+      "footerDescription": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "font": 13,
+        "display": "none"
+      },
+      "logo": {
+        "x": 258,
+        "y": 2729.765625,
+        "w": 156,
+        "h": 28.328125,
+        "font": 13,
+        "display": "block"
+      },
+      "placeholders": 0,
+      "rowDelta": 0,
+      "aboutTotal": 0
+    },
+    {
+      "path": "/ar/shop/",
+      "width": 430,
+      "overflow": 0,
+      "card": {
+        "x": 286.671875,
+        "y": 557.59375,
+        "w": 127.328125,
+        "h": 294.421875,
+        "font": 15,
+        "display": "flex"
+      },
+      "button": {
+        "x": 295.671875,
+        "y": 796.265625,
+        "w": 109.328125,
+        "h": 46.75,
+        "font": 12,
+        "display": "flex"
+      },
+      "label": {
+        "x": 300.671875,
+        "y": 800.453125,
+        "w": 99.328125,
+        "h": 38.375,
+        "font": 12,
+        "display": "block"
+      },
+      "buttonCenterDelta": 0,
+      "hero": null,
+      "heroDescription": null,
+      "procurementDescription": null,
+      "footerDescription": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "font": 13,
+        "display": "none"
+      },
+      "logo": {
+        "x": 258,
+        "y": 2489.34375,
+        "w": 156,
+        "h": 28.328125,
+        "font": 13,
+        "display": "block"
+      },
+      "placeholders": 0,
+      "rowDelta": 0,
+      "aboutTotal": 0
+    },
+    {
+      "path": "/ar/about/",
+      "width": 430,
+      "overflow": 0,
+      "card": null,
+      "button": null,
+      "label": null,
+      "buttonCenterDelta": null,
+      "hero": null,
+      "heroDescription": null,
+      "procurementDescription": null,
+      "footerDescription": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "font": 13,
+        "display": "none"
+      },
+      "logo": {
+        "x": 258,
+        "y": 2563.21875,
+        "w": 156,
+        "h": 28.328125,
+        "font": 13,
+        "display": "block"
+      },
+      "placeholders": 0,
+      "rowDelta": 0,
+      "aboutTotal": 340.953125
+    },
+    {
+      "path": "/",
+      "width": 768,
+      "overflow": 0,
+      "card": {
+        "x": 24,
+        "y": 913.703125,
+        "w": 172.5,
+        "h": 330.265625,
+        "font": 15,
+        "display": "flex"
+      },
+      "button": {
+        "x": 33,
+        "y": 1190.96875,
+        "w": 154.5,
+        "h": 44,
+        "font": 12,
+        "display": "flex"
+      },
+      "label": {
+        "x": 72.25,
+        "y": 1204.875,
+        "w": 75.984375,
+        "h": 16.1875,
+        "font": 12,
+        "display": "block"
+      },
+      "buttonCenterDelta": 0.0078125,
+      "hero": {
+        "x": 0,
+        "y": 100,
+        "w": 768,
+        "h": 252,
+        "font": 15,
+        "display": "block"
+      },
+      "heroDescription": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "font": 15,
+        "display": "none"
+      },
+      "procurementDescription": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "font": 15,
+        "display": "none"
+      },
+      "footerDescription": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "font": 13,
+        "display": "none"
+      },
+      "logo": {
+        "x": 24,
+        "y": 2577.078125,
+        "w": 156,
+        "h": 28.234375,
+        "font": 13,
+        "display": "block"
+      },
+      "placeholders": 0,
+      "rowDelta": 0,
+      "aboutTotal": 0
+    },
+    {
+      "path": "/shop/",
+      "width": 768,
+      "overflow": 0,
+      "card": {
+        "x": 24,
+        "y": 524.59375,
+        "w": 172.5,
+        "h": 330.265625,
+        "font": 15,
+        "display": "flex"
+      },
+      "button": {
+        "x": 33,
+        "y": 801.859375,
+        "w": 154.5,
+        "h": 44,
+        "font": 12,
+        "display": "flex"
+      },
+      "label": {
+        "x": 72.25,
+        "y": 815.765625,
+        "w": 75.984375,
+        "h": 16.1875,
+        "font": 12,
+        "display": "block"
+      },
+      "buttonCenterDelta": 0.0078125,
+      "hero": null,
+      "heroDescription": null,
+      "procurementDescription": null,
+      "footerDescription": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "font": 13,
+        "display": "none"
+      },
+      "logo": {
+        "x": 24,
+        "y": 2000.921875,
+        "w": 156,
+        "h": 28.234375,
+        "font": 13,
+        "display": "block"
+      },
+      "placeholders": 0,
+      "rowDelta": 0,
+      "aboutTotal": 0
+    },
+    {
+      "path": "/about/",
+      "width": 768,
+      "overflow": 0,
+      "card": null,
+      "button": null,
+      "label": null,
+      "buttonCenterDelta": null,
+      "hero": null,
+      "heroDescription": null,
+      "procurementDescription": null,
+      "footerDescription": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "font": 13,
+        "display": "none"
+      },
+      "logo": {
+        "x": 24,
+        "y": 2036.671875,
+        "w": 156,
+        "h": 28.234375,
+        "font": 13,
+        "display": "block"
+      },
+      "placeholders": 0,
+      "rowDelta": 0,
+      "aboutTotal": 302
+    },
+    {
+      "path": "/ar/",
+      "width": 768,
+      "overflow": 0,
+      "card": {
+        "x": 571.5,
+        "y": 960.40625,
+        "w": 172.5,
+        "h": 343.265625,
+        "font": 15,
+        "display": "flex"
+      },
+      "button": {
+        "x": 580.5,
+        "y": 1250.671875,
+        "w": 154.5,
+        "h": 44,
+        "font": 12,
+        "display": "flex"
+      },
+      "label": {
+        "x": 587.84375,
+        "y": 1263.078125,
+        "w": 139.8125,
+        "h": 19.1875,
+        "font": 12,
+        "display": "block"
+      },
+      "buttonCenterDelta": 0,
+      "hero": {
+        "x": 0,
+        "y": 100,
+        "w": 768,
+        "h": 252,
+        "font": 15,
+        "display": "block"
+      },
+      "heroDescription": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "font": 15,
+        "display": "none"
+      },
+      "procurementDescription": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "font": 15,
+        "display": "none"
+      },
+      "footerDescription": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "font": 13,
+        "display": "none"
+      },
+      "logo": {
+        "x": 588,
+        "y": 2680.84375,
+        "w": 156,
+        "h": 28.234375,
+        "font": 13,
+        "display": "block"
+      },
+      "placeholders": 0,
+      "rowDelta": 0,
+      "aboutTotal": 0
+    },
+    {
+      "path": "/ar/shop/",
+      "width": 768,
+      "overflow": 0,
+      "card": {
+        "x": 571.5,
+        "y": 537.296875,
+        "w": 172.5,
+        "h": 343.265625,
+        "font": 15,
+        "display": "flex"
+      },
+      "button": {
+        "x": 580.5,
+        "y": 827.5625,
+        "w": 154.5,
+        "h": 44,
+        "font": 12,
+        "display": "flex"
+      },
+      "label": {
+        "x": 587.84375,
+        "y": 839.96875,
+        "w": 139.8125,
+        "h": 19.1875,
+        "font": 12,
+        "display": "block"
+      },
+      "buttonCenterDelta": 0,
+      "hero": null,
+      "heroDescription": null,
+      "procurementDescription": null,
+      "footerDescription": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "font": 13,
+        "display": "none"
+      },
+      "logo": {
+        "x": 588,
+        "y": 2065.625,
+        "w": 156,
+        "h": 28.234375,
+        "font": 13,
+        "display": "block"
+      },
+      "placeholders": 0,
+      "rowDelta": 0,
+      "aboutTotal": 0
+    },
+    {
+      "path": "/ar/about/",
+      "width": 768,
+      "overflow": 0,
+      "card": null,
+      "button": null,
+      "label": null,
+      "buttonCenterDelta": null,
+      "hero": null,
+      "heroDescription": null,
+      "procurementDescription": null,
+      "footerDescription": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "font": 13,
+        "display": "none"
+      },
+      "logo": {
+        "x": 588,
+        "y": 2040.5625,
+        "w": 156,
+        "h": 28.234375,
+        "font": 13,
+        "display": "block"
+      },
+      "placeholders": 0,
+      "rowDelta": 0,
+      "aboutTotal": 307.984375
+    },
+    {
+      "path": "/",
+      "width": 834,
+      "overflow": 0,
+      "card": {
+        "x": 24,
+        "y": 890.453125,
+        "w": 149.1875,
+        "h": 311.625,
+        "font": 15,
+        "display": "flex"
+      },
+      "button": {
+        "x": 33,
+        "y": 1149.078125,
+        "w": 131.1875,
+        "h": 44,
+        "font": 12,
+        "display": "flex"
+      },
+      "label": {
+        "x": 60.59375,
+        "y": 1162.984375,
+        "w": 75.984375,
+        "h": 16.1875,
+        "font": 12,
+        "display": "block"
+      },
+      "buttonCenterDelta": 0.0078125,
+      "hero": {
+        "x": 0,
+        "y": 100,
+        "w": 834,
+        "h": 252,
+        "font": 15,
+        "display": "block"
+      },
+      "heroDescription": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "font": 15,
+        "display": "none"
+      },
+      "procurementDescription": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "font": 15,
+        "display": "none"
+      },
+      "footerDescription": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "font": 13,
+        "display": "none"
+      },
+      "logo": {
+        "x": 24,
+        "y": 2515.375,
+        "w": 156,
+        "h": 28.25,
+        "font": 13,
+        "display": "block"
+      },
+      "placeholders": 0,
+      "rowDelta": 0,
+      "aboutTotal": 0
+    },
+    {
+      "path": "/shop/",
+      "width": 834,
+      "overflow": 0,
+      "card": {
+        "x": 24,
+        "y": 524.59375,
+        "w": 149.1875,
+        "h": 311.625,
+        "font": 15,
+        "display": "flex"
+      },
+      "button": {
+        "x": 33,
+        "y": 783.21875,
+        "w": 131.1875,
+        "h": 44,
+        "font": 12,
+        "display": "flex"
+      },
+      "label": {
+        "x": 60.59375,
+        "y": 797.125,
+        "w": 75.984375,
+        "h": 16.1875,
+        "font": 12,
+        "display": "block"
+      },
+      "buttonCenterDelta": 0.0078125,
+      "hero": null,
+      "heroDescription": null,
+      "procurementDescription": null,
+      "footerDescription": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "font": 13,
+        "display": "none"
+      },
+      "logo": {
+        "x": 24,
+        "y": 1932.75,
+        "w": 156,
+        "h": 28.25,
+        "font": 13,
+        "display": "block"
+      },
+      "placeholders": 0,
+      "rowDelta": 0,
+      "aboutTotal": 0
+    },
+    {
+      "path": "/about/",
+      "width": 834,
+      "overflow": 0,
+      "card": null,
+      "button": null,
+      "label": null,
+      "buttonCenterDelta": null,
+      "hero": null,
+      "heroDescription": null,
+      "procurementDescription": null,
+      "footerDescription": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "font": 13,
+        "display": "none"
+      },
+      "logo": {
+        "x": 24,
+        "y": 1968.375,
+        "w": 156,
+        "h": 28.25,
+        "font": 13,
+        "display": "block"
+      },
+      "placeholders": 0,
+      "rowDelta": 0,
+      "aboutTotal": 302
+    },
+    {
+      "path": "/ar/",
+      "width": 834,
+      "overflow": 0,
+      "card": {
+        "x": 660.8125,
+        "y": 960.40625,
+        "w": 149.1875,
+        "h": 327.375,
+        "font": 15,
+        "display": "flex"
+      },
+      "button": {
+        "x": 669.8125,
+        "y": 1232.03125,
+        "w": 131.1875,
+        "h": 46.75,
+        "font": 12,
+        "display": "flex"
+      },
+      "label": {
+        "x": 674.8125,
+        "y": 1236.21875,
+        "w": 121.1875,
+        "h": 38.375,
+        "font": 12,
+        "display": "block"
+      },
+      "buttonCenterDelta": 0,
+      "hero": {
+        "x": 0,
+        "y": 100,
+        "w": 834,
+        "h": 252,
+        "font": 15,
+        "display": "block"
+      },
+      "heroDescription": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "font": 15,
+        "display": "none"
+      },
+      "procurementDescription": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "font": 15,
+        "display": "none"
+      },
+      "footerDescription": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "font": 13,
+        "display": "none"
+      },
+      "logo": {
+        "x": 654,
+        "y": 2682.734375,
+        "w": 156,
+        "h": 28.25,
+        "font": 13,
+        "display": "block"
+      },
+      "placeholders": 0,
+      "rowDelta": 0,
+      "aboutTotal": 0
+    },
+    {
+      "path": "/ar/shop/",
+      "width": 834,
+      "overflow": 0,
+      "card": {
+        "x": 660.8125,
+        "y": 537.296875,
+        "w": 149.1875,
+        "h": 327.375,
+        "font": 15,
+        "display": "flex"
+      },
+      "button": {
+        "x": 669.8125,
+        "y": 808.921875,
+        "w": 131.1875,
+        "h": 46.75,
+        "font": 12,
+        "display": "flex"
+      },
+      "label": {
+        "x": 674.8125,
+        "y": 813.109375,
+        "w": 121.1875,
+        "h": 38.375,
+        "font": 12,
+        "display": "block"
+      },
+      "buttonCenterDelta": 0,
+      "hero": null,
+      "heroDescription": null,
+      "procurementDescription": null,
+      "footerDescription": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "font": 13,
+        "display": "none"
+      },
+      "logo": {
+        "x": 654,
+        "y": 2008.453125,
+        "w": 156,
+        "h": 28.25,
+        "font": 13,
+        "display": "block"
+      },
+      "placeholders": 0,
+      "rowDelta": 0,
+      "aboutTotal": 0
+    },
+    {
+      "path": "/ar/about/",
+      "width": 834,
+      "overflow": 0,
+      "card": null,
+      "button": null,
+      "label": null,
+      "buttonCenterDelta": null,
+      "hero": null,
+      "heroDescription": null,
+      "procurementDescription": null,
+      "footerDescription": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "font": 13,
+        "display": "none"
+      },
+      "logo": {
+        "x": 654,
+        "y": 2034.578125,
+        "w": 156,
+        "h": 28.25,
+        "font": 13,
+        "display": "block"
+      },
+      "placeholders": 0,
+      "rowDelta": 0,
+      "aboutTotal": 302
+    }
+  ],
+  "currentDesktop": [
+    [
+      1440,
+      681
+    ],
+    [
+      213.390625,
+      397.09375
+    ],
+    [
+      118.734375,
+      44
+    ],
+    [
+      230.390625,
+      41.734375
+    ]
+  ],
+  "incumbentDesktop": [
+    [
+      1440,
+      681
+    ],
+    [
+      213.390625,
+      397.09375
+    ],
+    [
+      118.734375,
+      44
+    ],
+    [
+      230.390625,
+      41.734375
+    ]
+  ],
+  "failures": []
+}

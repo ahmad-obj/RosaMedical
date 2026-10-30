@@ -1,0 +1,13 @@
+services:
+  wordpress:
+    environment:
+      WORDPRESS_DB_HOST: rosa-medical-foundation-db-1:3306
+      WORDPRESS_CONFIG_EXTRA: "define('WP_HOME', 'http://localhost:18089'); define('WP_SITEURL', 'http://localhost:18089');"
+networks:
+  default:
+    external: true
+    name: rosa-medical-foundation_default
+volumes:
+  rosa_foundation_wordpress:
+    external: true
+    name: rosa_medical_foundation_wordpress

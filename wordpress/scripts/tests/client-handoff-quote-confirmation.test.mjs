@@ -28,17 +28,19 @@ async function seedSelections(page, quantities = [2, 1]) {
   assert.equal(await page.evaluate(() => typeof window.RosaQuoteBasket?.clear), 'function', 'Product seed must expose RosaQuoteBasket');
   await page.evaluate(() => window.RosaQuoteBasket.clear());
 
-  const rows = page.locator('.rosa-product-detail__configuration[data-variation-id]');
-  assert.ok(await rows.count() >= quantities.length, 'Batch 12 contract requires representative published configurations');
+  const form = page.locator('.rosa-product-detail__quote-form[data-rosa-quote-item]').first();
+  const selector = form.locator('[data-rosa-quote-configuration]');
+  const add = form.locator('[data-rosa-add-to-quote]');
+  const quantity = form.locator('input[data-rosa-quote-quantity]');
+  assert.ok(await selector.locator('option[data-variation-id]').count() >= quantities.length, 'Batch 12 contract requires representative published configurations');
 
   const selected = [];
   for (let index = 0; index < quantities.length; index += 1) {
-    const row = rows.nth(index);
-    const add = row.locator('[data-rosa-add-to-quote]');
-    const quantity = row.locator('input[data-rosa-quote-quantity]');
+    await selector.selectOption({ index });
+    const option = selector.locator('option:checked');
     const productId = Number(await add.getAttribute('data-product-id'));
-    const variationId = Number(await add.getAttribute('data-variation-id'));
-    const sku = ((await add.getAttribute('data-sku')) || '').trim();
+    const variationId = Number(await option.getAttribute('data-variation-id'));
+    const sku = ((await option.getAttribute('data-sku')) || '').trim();
     assert.ok(productId > 0 && variationId > 0 && sku, `seed configuration ${index + 1} must expose canonical identity`);
 
     await quantity.fill(String(quantities[index]));
@@ -133,8 +135,7 @@ async function assertClearedState(page, surface, confirmation, expectedChannel, 
   await empty.waitFor({ state: 'visible', timeout: 5_000 });
 
   const headerCount = page.locator('[data-rosa-quote-count]');
-  assert.equal(await headerCount.count(), 1, `${label} must expose one shared quote badge`);
-  assert.equal(((await headerCount.textContent()) || '').trim(), '0', `${label} shared quote badge must reset to 0`);
+  assert.equal(await headerCount.count(), 0, `${label} must not duplicate the quote count in the header`);
 
   const trigger = page.locator('[data-rosa-quote-review-trigger]');
   assert.equal(await trigger.count(), 1, `${label} must retain one shared review trigger for state synchronization`);

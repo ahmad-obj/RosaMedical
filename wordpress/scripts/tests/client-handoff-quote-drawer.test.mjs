@@ -101,24 +101,17 @@ async function addFirstShopSelection(page, quantityValue) {
   const card = page.locator('.rosa-shop-products-grid .rosa-preview-product[data-product-type="simple"]').first();
   assert.equal(await card.count(), 1, 'Shop must expose a real simple Woo product card for direct quotation review testing');
   const title = ((await card.locator('h3').textContent()) || '').trim();
-  const button = card.locator('[data-rosa-add-to-quote]');
-  const quantity = card.locator('input[data-rosa-quote-quantity]');
-  const selector = card.locator('[data-rosa-quote-configuration]');
-  assert.equal(await button.count(), 1, 'Shop selection must expose Add to Quote');
-  assert.equal(await quantity.count(), 1, 'Shop selection must expose quantity');
-
-  let sku = ((await button.getAttribute('data-sku')) || '').trim();
-  let configuration = '';
-  if (await selector.count()) {
-    const selected = selector.locator('option:checked');
-    sku = ((await selected.getAttribute('data-sku')) || '').trim();
-    configuration = ((await selected.textContent()) || '').trim();
-  }
+  const button = card.locator('[data-rosa-quick-add]');
+  assert.equal(await button.count(), 1, 'Shop selection must expose quick Add to Quote');
+  const sku = ((await button.getAttribute('data-sku')) || '').trim();
+  const configuration = '';
   assert.ok(title.length > 0, 'Shop selected item must expose product title');
   assert.ok(sku.length > 0, 'Shop selected item must expose exact SKU');
 
-  await quantity.fill(String(quantityValue));
   await button.click();
+  const dialog = page.locator('[data-rosa-quote-quick-dialog]');
+  await dialog.locator('[data-rosa-quick-quantity]').fill(String(quantityValue));
+  await dialog.locator('[data-rosa-quick-confirm]').click();
   await page.waitForFunction(({ sku: expectedSku, quantity: expectedQuantity }) => {
     const item = window.RosaQuoteBasket?.getState().items.find((entry) => entry.sku === expectedSku);
     return item?.quantity === expectedQuantity;
@@ -198,7 +191,11 @@ try {
   assert.equal(await line.getAttribute('data-sku'), shopSelection.sku, 'Shop EN drawer line must preserve exact SKU identity');
   assert.equal(((await line.locator('[data-rosa-quote-item-title]').textContent()) || '').trim(), shopSelection.title, 'Shop EN drawer must render selected product title');
   assert.match(((await line.locator('[data-rosa-quote-item-sku]').textContent()) || '').trim(), new RegExp(shopSelection.sku.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')), 'Shop EN drawer must render exact SKU');
-  assert.ok(((await line.locator('[data-rosa-quote-item-configuration]').textContent()) || '').trim().length > 0, 'Shop EN drawer must render configuration detail');
+  if (shopSelection.configuration) {
+    assert.ok(((await line.locator('[data-rosa-quote-item-configuration]').textContent()) || '').trim().length > 0, 'Shop EN variable drawer line must render configuration detail');
+  } else {
+    assert.equal(await line.locator('[data-rosa-quote-item-configuration]').isHidden(), true, 'Shop EN simple drawer line must omit a duplicate configuration row');
+  }
 
   const drawerQuantity = line.locator('input[data-rosa-quote-drawer-quantity]');
   assert.equal(await drawerQuantity.count(), 1, 'Shop EN drawer line must expose quantity mutation control');
@@ -226,26 +223,28 @@ try {
   await assertLocalized(emptyState, 'en', 'Shop EN empty state');
 
   const continuation = drawer.locator('[data-rosa-quote-review-continue]');
-  if (await continuation.count()) {
-    assert.equal(await continuation.count(), 1, 'Shop EN drawer may expose at most one quotation-request continuation');
-    const href = await continuation.getAttribute('href');
-    assert.ok(href, 'Shop EN continuation must expose href');
-    assert.equal(new URL(href, page.url()).pathname, '/quote-request/', 'Shop EN continuation must target /quote-request/');
-  }
+  assert.equal(await continuation.count(), 1, 'Shop EN drawer must expose one Request a Quote continuation');
+  const href = await continuation.getAttribute('href');
+  assert.ok(href, 'Shop EN continuation must expose href');
+  assert.equal(new URL(href, page.url()).pathname, '/quote-request/', 'Shop EN continuation must target /quote-request/');
+  await assertLocalized(continuation, 'en', 'Shop EN Request a Quote continuation');
+  await assertTouchTarget(continuation, 'Shop EN Request a Quote continuation');
   await page.locator('[data-rosa-quote-drawer-close]').click();
   await drawer.waitFor({ state: 'hidden', timeout: 5_000 });
 
   await load(page, `/product/${productSlug}/`, 'Product EN review');
   await page.evaluate(() => window.RosaQuoteBasket.clear());
   const productTitle = ((await page.locator('.rosa-product-detail__summary h1').textContent()) || '').trim();
-  const configurations = page.locator('.rosa-product-detail__configuration[data-variation-id]');
-  assert.ok(await configurations.count() >= 2, 'Product EN drawer contract requires at least two representative configurations');
+  const quoteForm = page.locator('.rosa-product-detail__quote-form[data-rosa-quote-item]').first();
+  const selector = quoteForm.locator('[data-rosa-quote-configuration]');
+  const quantity = quoteForm.locator('input[data-rosa-quote-quantity]');
+  const add = quoteForm.locator('[data-rosa-add-to-quote]');
+  assert.ok(await selector.locator('option').count() >= 2, 'Product EN drawer contract requires at least two representative configurations');
   const expectedSelections = [];
   for (const [index, quantityValue] of [[0, 2], [1, 1]]) {
-    const row = configurations.nth(index);
-    const add = row.locator('[data-rosa-add-to-quote]');
-    const quantity = row.locator('input[data-rosa-quote-quantity]');
-    const sku = ((await add.getAttribute('data-sku')) || '').trim();
+    await selector.selectOption({ index });
+    const selected = selector.locator('option:checked');
+    const sku = ((await selected.getAttribute('data-sku')) || '').trim();
     assert.ok(sku.length > 0, `Product EN configuration ${index + 1} must expose exact SKU`);
     await quantity.fill(String(quantityValue));
     await add.click();
@@ -277,11 +276,11 @@ try {
   await assertLocalized(drawer.locator('[data-rosa-quote-drawer-title]'), 'ar', 'Product AR drawer title');
   await assertLocalized(drawer.locator('[data-rosa-quote-remove]').first(), 'ar', 'Product AR remove control');
   const arContinuation = drawer.locator('[data-rosa-quote-review-continue]');
-  if (await arContinuation.count()) {
-    const href = await arContinuation.getAttribute('href');
-    assert.ok(href, 'Product AR continuation must expose href');
-    assert.equal(new URL(href, page.url()).pathname, '/ar/quote-request/', 'Product AR continuation must target /ar/quote-request/');
-  }
+  assert.equal(await arContinuation.count(), 1, 'Product AR drawer must expose one Request a Quote continuation');
+  const arHref = await arContinuation.getAttribute('href');
+  assert.ok(arHref, 'Product AR continuation must expose href');
+  assert.equal(new URL(arHref, page.url()).pathname, '/ar/quote-request/', 'Product AR continuation must target /ar/quote-request/');
+  await assertLocalized(arContinuation, 'ar', 'Product AR Request a Quote continuation');
   await page.locator('[data-rosa-quote-drawer-close]').click();
   await drawer.waitFor({ state: 'hidden', timeout: 5_000 });
 

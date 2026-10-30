@@ -10,6 +10,27 @@ final class CatalogueImporter
     public const PREVIEW_PATH_META = '_rosa_preview_source_path';
     public const PRODUCT_ID_META = '_rosa_product_id';
     public const PRIMARY_CODE_META = '_rosa_primary_code';
+    private const PRODUCT_IMAGE_ATTACHMENT_META = '_rosa_catalogue_product_image_attachment_id';
+
+    /**
+     * Exact previous importer-generated copy that can be safely refreshed.
+     * Any text outside these known values remains client-owned.
+     *
+     * @var array<string, array{description?: list<string>, shortDescription?: list<string>}>
+     */
+    private const LEGACY_SOURCE_COPY = [
+        'product-punches-ferris-smith-kerrison' => [
+            'description' => [
+                'The catalogue lists Ferris-Smith-Kerrison Punches for upwards cutting at 90° or 40°, with six jaw widths (1–6 mm) and three shaft lengths (15.2 cm/6 in, 18.0 cm/7 in, and 20.3 cm/8 in). An optional ring handle is ordered by appending +R to the reference.',
+                'The catalogue lists Ferris-Smith-Kerrison Punches for upward and downward cutting at 90° or 40°, with six jaw widths (1–6 mm). Upward-cutting options are available in 15.2 cm/6 in, 18.0 cm/7 in, and 20.3 cm/8 in shaft lengths; downward-cutting options are 18.0 cm/7 in and 20.3 cm/8 in. An optional ring handle is ordered by appending +R to the reference.',
+                'The catalogue lists Ferris-Smith-Kerrison Punches for upward and downward cutting at 90° or 40°, with six jaw widths (1–6 mm). Upward-cutting options are listed in 15.2 cm/6 in, 18.0 cm/7 in, 20.3 cm/8 in, 27.9 cm/11 in, 30.5 cm/12 in, and 33.0 cm/13 in shaft lengths; downward-cutting options are 18.0 cm/7 in and 20.3 cm/8 in. An optional ring handle is ordered by appending +R to the reference.',
+            ],
+            'shortDescription' => [
+                'Upwards cutting: 90°/40° · 1–6 mm · 15.2–20.3 cm. Ring handle: append +R.',
+                'Upward and downward cutting: 90°/40° · 1–6 mm · 15.2–20.3 cm. Ring handle: append +R.',
+            ],
+        ],
+    ];
 
     /**
      * Return the supplier's public catalogue reference for a product.
@@ -230,6 +251,39 @@ final class CatalogueImporter
     }
 
     /**
+     * Refresh a product image only while the current thumbnail is still the
+     * media owned by this canonical product. A client-selected image must not
+     * be overwritten just because it happens to be another imported asset.
+     *
+     * @param array<string, mixed> $productData
+     */
+    private static function canRefreshProductImage(int $productId, array $productData): bool
+    {
+        $currentImageId = (int) get_post_thumbnail_id($productId);
+        if ($currentImageId <= 0) {
+            return true;
+        }
+
+        $recordedImageId = (int) get_post_meta($productId, self::PRODUCT_IMAGE_ATTACHMENT_META, true);
+        if ($recordedImageId > 0) {
+            return $currentImageId === $recordedImageId;
+        }
+
+        // Backfill ownership for products created before this marker existed,
+        // but only when their attachment name identifies the same canonical
+        // media asset. An unrelated client-selected image remains untouched.
+        $sourcePath = (string) get_post_meta($currentImageId, self::SOURCE_PATH_META, true);
+        $assetId = trim((string) ($productData['mediaAssetId'] ?? ''));
+        if ($sourcePath === '' || $assetId === '') {
+            return false;
+        }
+
+        $sourceFilename = function_exists('wp_basename') ? wp_basename($sourcePath) : basename($sourcePath);
+        return str_starts_with($sourceFilename, $assetId . '.')
+            || str_starts_with($sourceFilename, $assetId . '-');
+    }
+
+    /**
      * Ensure the 5 canonical families exist, with Arabic meta, covers, and PDFs.
      *
      * @return array<string, int> Mapping of familySlug => term_id
@@ -300,8 +354,13 @@ final class CatalogueImporter
             'direction' => 'Direction',
             'size' => 'Size',
             'point_style' => 'Point Style',
+            'figure' => 'Figure',
+            'tip-diameter' => 'Tip Diameter',
+            'catalogue-option' => 'Catalogue Option',
             'finish' => 'Finish',
             'variant' => 'Variant',
+            'blade-configuration' => 'Blade Configuration',
+            'shaft-length' => 'Shaft Length',
         ];
 
         foreach ($attributes as $slug => $label) {
@@ -350,6 +409,7 @@ final class CatalogueImporter
             $productSlug = (string) ($pData['slug'] ?? '');
             $productName = (string) ($pData['name'] ?? '');
             $productDesc = (string) ($pData['description'] ?? '');
+            $productShortDesc = trim((string) ($pData['shortDescription'] ?? ''));
             $catalogueCodes = is_array($pData['catalogueCodes'] ?? null) ? $pData['catalogueCodes'] : [];
             $mediaPath = (string) ($pData['mediaPath'] ?? '');
             $mediaFallback = (string) ($pData['mediaFallbackPath'] ?? '');
@@ -358,6 +418,9 @@ final class CatalogueImporter
             $featuredImageId = 0;
             if ($mediaFallback !== '' || $mediaPath !== '') {
                 $featuredImageId = self::ensureMediaFile($mediaFallback !== '' ? $mediaFallback : $mediaPath, $mediaRoot, $mediaPath);
+            }
+            if ($featuredImageId > 0 && array_key_exists('mediaReferenceOnly', $pData)) {
+                update_post_meta($featuredImageId, '_rosa_catalogue_reference_image', ! empty($pData['mediaReferenceOnly']) ? 1 : 0);
             }
 
             // The primary reference of a variable product belongs to one of its
@@ -387,7 +450,7 @@ final class CatalogueImporter
                 $wcProduct->set_catalog_visibility('visible');
                 $wcProduct->set_category_ids([$catId]);
                 $wcProduct->set_description($productDesc);
-                $wcProduct->set_short_description("Catalogue code: {$primaryCode}");
+                $wcProduct->set_short_description($productShortDesc !== '' ? $productShortDesc : "Catalogue code: {$primaryCode}");
 
                 if ($featuredImageId > 0) {
                     $wcProduct->set_image_id($featuredImageId);
@@ -402,6 +465,14 @@ final class CatalogueImporter
                 } elseif (! $isVariable && $primaryCode !== '' && $logger) {
                     $logger("Stored shared public reference {$primaryCode} outside Woo SKU for {$productSlug}");
                 }
+            } else {
+                self::refreshKnownLegacySourceCopy($wcProduct, (string) ($pData['id'] ?? ''), $productDesc, $productShortDesc);
+
+                if ($featuredImageId > 0 && self::canRefreshProductImage($existingId, $pData)) {
+                    // Refresh source-owned media when its canonical crop changes,
+                    // while preserving an image a client selected in WordPress.
+                    $wcProduct->set_image_id($featuredImageId);
+                }
             }
 
             $productId = $wcProduct->save();
@@ -409,19 +480,42 @@ final class CatalogueImporter
             // Set custom Rosa meta
             update_post_meta($productId, self::PRODUCT_ID_META, $pData['id'] ?? '');
             update_post_meta($productId, self::PRIMARY_CODE_META, $primaryCode);
+            if ($featuredImageId > 0 && (int) $wcProduct->get_image_id() === $featuredImageId) {
+                update_post_meta($productId, self::PRODUCT_IMAGE_ATTACHMENT_META, $featuredImageId);
+            }
 
             // Handle variations if variable
             if ($isVariable && $wcProduct instanceof \WC_Product_Variable) {
-                // Determine attributes (e.g. Size or Code)
-                $sizes = array_unique(array_filter(array_column($catalogueCodes, 'size')));
-                if (! $isExisting && ! empty($sizes)) {
-                    $sizeAttr = new \WC_Product_Attribute();
-                    $sizeAttr->set_name('Size');
-                    $sizeAttr->set_options($sizes);
-                    $sizeAttr->set_position(0);
-                    $sizeAttr->set_visible(true);
-                    $sizeAttr->set_variation(true);
-                    $wcProduct->set_attributes([$sizeAttr]);
+                // Only add configuration attributes that are explicitly
+                // transcribed from the source catalogue. A code can represent
+                // a direction/shape choice even when every option has the
+                // same physical length.
+                $attributeLabels = [
+                    'size' => 'Size',
+                    'direction' => 'Direction',
+                    'bladeConfiguration' => 'Blade Configuration',
+                    'pointStyle' => 'Point Style',
+                    'figure' => 'Figure',
+                    'tipDiameter' => 'Tip Diameter',
+                    'catalogueOption' => 'Catalogue Option',
+                    'shaftLength' => 'Shaft Length',
+                ];
+                $attributeOptions = [];
+                foreach ($catalogueCodes as $codeEntry) {
+                    foreach ($attributeLabels as $key => $label) {
+                        $value = trim((string) ($codeEntry[$key] ?? ''));
+                        if ($value !== '') {
+                            $attributeOptions[$key][$value] = $value;
+                        }
+                    }
+                }
+
+                if (self::mergeCanonicalVariationAttributes($wcProduct, $attributeOptions, $attributeLabels)) {
+                    // Existing parents may gain newly transcribed source options
+                    // over time. Merge those options without dropping other
+                    // attributes or replacing client-managed visibility/order.
+                    $attributes = $wcProduct->get_attributes();
+                    $wcProduct->set_attributes($attributes);
                     $wcProduct->save();
                 }
 
@@ -448,12 +542,54 @@ final class CatalogueImporter
 
                     $wcVariation->set_status('publish');
                     $wcVariation->set_sku($vSku);
+                    $variationAttributes = [];
                     if ($vSize !== '') {
-                        $wcVariation->set_attributes(['size' => $vSize]);
+                        $variationAttributes['size'] = $vSize;
+                    }
+                    $direction = trim((string) ($codeEntry['direction'] ?? ''));
+                    if ($direction !== '') {
+                        $variationAttributes['direction'] = $direction;
+                    }
+                    $bladeConfiguration = trim((string) ($codeEntry['bladeConfiguration'] ?? ''));
+                    if ($bladeConfiguration !== '') {
+                        $variationAttributes['blade-configuration'] = $bladeConfiguration;
+                    }
+                    $pointStyle = trim((string) ($codeEntry['pointStyle'] ?? ''));
+                    if ($pointStyle !== '') {
+                        $variationAttributes['point-style'] = $pointStyle;
+                    }
+                    $figure = trim((string) ($codeEntry['figure'] ?? ''));
+                    if ($figure !== '') {
+                        $variationAttributes['figure'] = $figure;
+                    }
+                    $tipDiameter = trim((string) ($codeEntry['tipDiameter'] ?? ''));
+                    if ($tipDiameter !== '') {
+                        $variationAttributes['tip-diameter'] = $tipDiameter;
+                    }
+                    $catalogueOption = trim((string) ($codeEntry['catalogueOption'] ?? ''));
+                    if ($catalogueOption !== '') {
+                        $variationAttributes['catalogue-option'] = $catalogueOption;
+                    }
+                    $shaftLength = trim((string) ($codeEntry['shaftLength'] ?? ''));
+                    if ($shaftLength !== '') {
+                        $variationAttributes['shaft-length'] = $shaftLength;
+                    }
+                    if ($variationAttributes !== []) {
+                        $wcVariation->set_attributes($variationAttributes);
                     }
                     $wcVariation->set_manage_stock(false);
-                    if ($featuredImageId > 0) {
-                        $wcVariation->set_image_id($featuredImageId);
+                    $variationImageId = $featuredImageId;
+                    $variationMediaPath = (string) ($codeEntry['mediaPath'] ?? '');
+                    if ($variationMediaPath !== '') {
+                        $variationMediaFallback = (string) ($codeEntry['mediaFallbackPath'] ?? '');
+                        $variationImageId = self::ensureMediaFile(
+                            $variationMediaFallback !== '' ? $variationMediaFallback : $variationMediaPath,
+                            $mediaRoot,
+                            $variationMediaPath
+                        );
+                    }
+                    if ($variationImageId > 0) {
+                        $wcVariation->set_image_id($variationImageId);
                     }
                     $wcVariation->save();
                 }
@@ -586,6 +722,151 @@ final class CatalogueImporter
         }
 
         return 0;
+    }
+
+    /**
+     * Refresh a generated description only when it still exactly matches a
+     * known previous Rosa-imported value. This keeps subsequent client edits
+     * authoritative while allowing verified catalogue corrections through.
+     */
+    private static function refreshKnownLegacySourceCopy(
+        \WC_Product $product,
+        string $canonicalId,
+        string $description,
+        string $shortDescription
+    ): void {
+        $legacyCopy = self::LEGACY_SOURCE_COPY[$canonicalId] ?? [];
+        $legacyDescriptions = $legacyCopy['description'] ?? [];
+        $legacyShortDescriptions = $legacyCopy['shortDescription'] ?? [];
+
+        if ($description !== ''
+            && in_array($product->get_description(), $legacyDescriptions, true)) {
+            $product->set_description($description);
+        }
+
+        if ($shortDescription !== ''
+            && in_array($product->get_short_description(), $legacyShortDescriptions, true)) {
+            $product->set_short_description($shortDescription);
+        }
+    }
+
+    /**
+     * Merge canonical configuration options into the WooCommerce parent axes.
+     * Existing values, custom attributes, visibility, and position are kept.
+     *
+     * @param array<string, array<string, string>> $attributeOptions
+     * @param array<string, string> $attributeLabels
+     */
+    private static function mergeCanonicalVariationAttributes(
+        \WC_Product_Variable $product,
+        array $attributeOptions,
+        array $attributeLabels
+    ): bool {
+        if ($attributeOptions === []) {
+            return false;
+        }
+
+        $attributes = $product->get_attributes();
+        $changed = false;
+
+        foreach ($attributeOptions as $key => $canonicalOptions) {
+            $label = (string) ($attributeLabels[$key] ?? '');
+            if ($label === '') {
+                continue;
+            }
+
+            $normalizedLabel = self::normalizeAttributeName($label);
+            $existingKey = null;
+            foreach ($attributes as $attributeKey => $attribute) {
+                if ($attribute instanceof \WC_Product_Attribute
+                    && self::normalizeAttributeName($attribute->get_name()) === $normalizedLabel) {
+                    $existingKey = $attributeKey;
+                    break;
+                }
+            }
+
+            if ($existingKey === null) {
+                $attribute = new \WC_Product_Attribute();
+                $attribute->set_name($label);
+                $attribute->set_options(array_values($canonicalOptions));
+                $attribute->set_position(count($attributes));
+                $attribute->set_visible(true);
+                $attribute->set_variation(true);
+                $attributes[] = $attribute;
+                $changed = true;
+                continue;
+            }
+
+            // WC_Product_Attribute is mutable but does not track its own
+            // changes. Clone it so WC_Product::set_attributes() sees a real
+            // property change and persists the merged options on save.
+            $attribute = clone $attributes[$existingKey];
+            $currentOptions = $attribute->get_options();
+            if ($attribute->is_taxonomy()) {
+                $mergedOptions = array_values(array_filter(array_map('intval', $currentOptions)));
+                foreach ($canonicalOptions as $option) {
+                    $termId = self::ensureAttributeTermId($attribute->get_name(), (string) $option);
+                    if ($termId > 0 && ! in_array($termId, $mergedOptions, true)) {
+                        $mergedOptions[] = $termId;
+                    }
+                }
+            } else {
+                $mergedOptions = array_values(array_map('strval', $currentOptions));
+                foreach ($canonicalOptions as $option) {
+                    $option = (string) $option;
+                    if ($option !== '' && ! in_array($option, $mergedOptions, true)) {
+                        $mergedOptions[] = $option;
+                    }
+                }
+            }
+
+            if ($mergedOptions !== $currentOptions) {
+                $attribute->set_options($mergedOptions);
+                $changed = true;
+            }
+
+            // These axes are present in the source variation records and need
+            // to remain selectable even if an earlier partial import left the
+            // parent attribute marked as informational-only.
+            if (! $attribute->get_variation()) {
+                $attribute->set_variation(true);
+                $changed = true;
+            }
+
+            $attributes[$existingKey] = $attribute;
+        }
+
+        if ($changed) {
+            $product->set_attributes($attributes);
+        }
+
+        return $changed;
+    }
+
+    private static function normalizeAttributeName(string $name): string
+    {
+        $name = preg_replace('/^pa_/i', '', trim($name)) ?? trim($name);
+        return function_exists('sanitize_title') ? sanitize_title($name) : strtolower(str_replace(' ', '-', $name));
+    }
+
+    private static function ensureAttributeTermId(string $taxonomy, string $name): int
+    {
+        if (! function_exists('taxonomy_exists') || ! taxonomy_exists($taxonomy)) {
+            return 0;
+        }
+
+        $term = get_term_by('name', $name, $taxonomy);
+        if ($term instanceof \WP_Term) {
+            return (int) $term->term_id;
+        }
+
+        $created = wp_insert_term($name, $taxonomy);
+        if (is_wp_error($created)) {
+            $existingTermId = (int) $created->get_error_data('term_exists');
+            return $existingTermId > 0 ? $existingTermId : 0;
+        }
+
+        return (int) ($created['term_id'] ?? 0);
     }
 
     /**

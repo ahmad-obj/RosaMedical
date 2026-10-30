@@ -1,0 +1,43 @@
+[
+  {
+    "name": "detail quantity can be cleared without silently adding one",
+    "pass": true
+  },
+  {
+    "name": "search suggestions retire when navigation opens",
+    "pass": true
+  },
+  {
+    "name": "quick dialog quantity supports keyboard replacement with feedback",
+    "pass": true
+  },
+  {
+    "name": "enlarged text reflows /",
+    "pass": true
+  },
+  {
+    "name": "enlarged text reflows /shop/",
+    "pass": true
+  },
+  {
+    "name": "enlarged text reflows /about/",
+    "pass": true
+  },
+  {
+    "name": "enlarged text reflows /ar/",
+    "pass": true
+  },
+  {
+    "name": "enlarged text reflows /ar/about/",
+    "pass": true
+  },
+  {
+    "name": "handheld landscape menu and hero remain usable",
+    "pass": true
+  },
+  {
+    "name": "initial shop image requests",
+    "imageRequests": 26,
+    "totalProductWrappers": 212
+  }
+]

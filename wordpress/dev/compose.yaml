@@ -24,15 +24,17 @@ services:
       db:
         condition: service_healthy
     ports:
-      - "${ROSA_WP_PORT:-8088}:80"
+      - "${ROSA_WP_PORT:-18089}:80"
     environment:
       WORDPRESS_DB_HOST: db:3306
       WORDPRESS_DB_NAME: ${ROSA_WP_DB_NAME:-rosa_gate0}
       WORDPRESS_DB_USER: ${ROSA_WP_DB_USER:-rosa}
       WORDPRESS_DB_PASSWORD: ${ROSA_WP_DB_PASSWORD:-rosa-local-only}
       WORDPRESS_DEBUG: ${ROSA_WP_DEBUG:-1}
+      WORDPRESS_CONFIG_EXTRA: "require_once __DIR__ . '/wp-config-local-url.php';"
     volumes:
       - rosa_foundation_wordpress:/var/www/html
+      - ./wp-config-local-url.php:/var/www/html/wp-config-local-url.php:ro
       - ../wp-content/plugins/rosa-medical-core:/var/www/html/wp-content/plugins/rosa-medical-core
       - ../wp-content/themes/rosa-medical-child:/var/www/html/wp-content/themes/rosa-medical-child
 

@@ -32,7 +32,14 @@ abstract class AbstractRosaProductWidget extends AbstractRosaSectionWidget
 
     protected function t(string $en, string $ar): string
     {
-        return $this->productLocale() === 'ar' ? $ar : $en;
+        return $this->normalizeCopy($this->productLocale() === 'ar' ? $ar : $en);
+    }
+
+    protected function normalizeCopy(string $copy): string
+    {
+        return function_exists('rosa_preview_normalize_brand_copy')
+            ? rosa_preview_normalize_brand_copy($copy, $this->productLocale())
+            : $copy;
     }
 
     protected function family(?WC_Product $product = null): ?WP_Term
@@ -90,7 +97,9 @@ abstract class AbstractRosaProductWidget extends AbstractRosaSectionWidget
     protected function variationLabel(WC_Product_Variation $variation, WC_Product $product): string
     {
         $values = array_values($this->variationAttributes($variation, $product));
-        return $values !== [] ? implode(' · ', $values) : ($variation->get_sku() !== '' ? $variation->get_sku() : $this->t('Configuration', 'التكوين'));
+        return $values !== []
+            ? $this->normalizeCopy(implode(' · ', $values))
+            : ($variation->get_sku() !== '' ? $variation->get_sku() : $this->t('Configuration', 'التكوين'));
     }
 
     protected function publicReference(WC_Product $product): string
@@ -120,7 +129,8 @@ abstract class AbstractRosaProductWidget extends AbstractRosaSectionWidget
     {
         $suffix = $this->productLocale() === 'ar' ? '_ar' : '_en';
         $value = $settings[$id . $suffix] ?? '';
-        return is_scalar($value) && trim((string) $value) !== '' ? trim((string) $value) : $this->t($fallbackEn, $fallbackAr);
+        $copy = is_scalar($value) && trim((string) $value) !== '' ? trim((string) $value) : $this->t($fallbackEn, $fallbackAr);
+        return $this->normalizeCopy($copy);
     }
 }
 
@@ -159,11 +169,11 @@ final class ProductBreadcrumbWidget extends AbstractRosaProductWidget
                         : get_term_link($family);
                     if (! is_wp_error($familyUrl)) : ?>
                         <span aria-hidden="true">/</span>
-                        <a href="<?php echo esc_url((string) $familyUrl); ?>"><?php echo esc_html($family->name); ?></a>
+                    <a href="<?php echo esc_url((string) $familyUrl); ?>"><?php echo esc_html($this->normalizeCopy($family->name)); ?></a>
                     <?php endif;
                 endif; ?>
                 <span aria-hidden="true">/</span>
-                <span aria-current="page"><?php echo esc_html($product->get_name()); ?></span>
+                <span aria-current="page"><?php echo esc_html($this->normalizeCopy($product->get_name())); ?></span>
             </div>
         </nav>
         <?php
@@ -188,9 +198,19 @@ final class ProductGalleryWidget extends AbstractRosaProductWidget
         if (! $product instanceof WC_Product) { $this->unavailable(); return; }
         $settings = $this->get_settings_for_display();
         $settings = is_array($settings) ? $settings : [];
+        $variationImageIds = [];
+        if ($product instanceof WC_Product_Variable) {
+            foreach ($product->get_children() as $variationId) {
+                $variation = wc_get_product((int) $variationId);
+                if ($variation instanceof WC_Product_Variation && $variation->get_image_id() > 0) {
+                    $variationImageIds[] = $variation->get_image_id();
+                }
+            }
+        }
         $ids = array_values(array_unique(array_filter(array_merge(
             [$product->get_image_id()],
-            $product->get_gallery_image_ids()
+            $product->get_gallery_image_ids(),
+            $variationImageIds
         ), static fn($id): bool => (int) $id > 0)));
         $primary = (int) ($ids[0] ?? 0);
         ?>
@@ -202,11 +222,12 @@ final class ProductGalleryWidget extends AbstractRosaProductWidget
                     $primaryWidth = is_array($primaryImage) ? max(0, (int) ($primaryImage[1] ?? 0)) : 0;
                     $primaryHeight = is_array($primaryImage) ? max(0, (int) ($primaryImage[2] ?? 0)) : 0;
                     $srcset = wp_get_attachment_image_srcset($primary, 'large') ?: ''; ?>
-                    <img data-rosa-product-main-image src="<?php echo esc_url($src); ?>" <?php echo $srcset !== '' ? 'srcset="' . esc_attr($srcset) . '"' : ''; ?> sizes="(max-width: 900px) 100vw, 52vw"<?php echo $primaryWidth > 0 ? ' width="' . esc_attr((string) $primaryWidth) . '"' : ''; ?><?php echo $primaryHeight > 0 ? ' height="' . esc_attr((string) $primaryHeight) . '"' : ''; ?> alt="<?php echo esc_attr($product->get_name()); ?>" decoding="async" fetchpriority="high">
+                    <img data-rosa-product-main-image data-image-id="<?php echo esc_attr((string) $primary); ?>" src="<?php echo esc_url($src); ?>" <?php echo $srcset !== '' ? 'srcset="' . esc_attr($srcset) . '"' : ''; ?> sizes="(max-width: 900px) 100vw, 52vw"<?php echo $primaryWidth > 0 ? ' width="' . esc_attr((string) $primaryWidth) . '"' : ''; ?><?php echo $primaryHeight > 0 ? ' height="' . esc_attr((string) $primaryHeight) . '"' : ''; ?> alt="<?php echo esc_attr($this->normalizeCopy($product->get_name())); ?>" decoding="async" fetchpriority="high">
                 <?php elseif (function_exists('get_template_part')) : ?>
-                    <?php get_template_part('template-parts/client-preview/media-slot', null, ['slot' => 'catalogue-product', 'label' => $product->get_name()]); ?>
+                    <?php get_template_part('template-parts/client-preview/media-slot', null, ['slot' => 'catalogue-product', 'label' => $this->normalizeCopy($product->get_name())]); ?>
                 <?php endif; ?>
             </div>
+            <?php if ($primary > 0 && get_post_meta($primary, '_rosa_catalogue_reference_image', true)) : ?><p class="rosa-product-detail__image-note"><?php echo esc_html($this->t('Reference image', 'صورة توضيحية')); ?></p><?php endif; ?>
             <?php if (count($ids) > 1) : ?>
             <div class="rosa-product-detail__thumbnails" data-preview-product-thumbnails>
                 <?php
@@ -215,13 +236,13 @@ final class ProductGalleryWidget extends AbstractRosaProductWidget
                     if ($imageId <= 0) {
                         continue;
                     }
-                    $thumb = wp_get_attachment_image_url($imageId, 'woocommerce_thumbnail') ?: '';
+                    $thumb = wp_get_attachment_image_url($imageId, 'medium') ?: '';
                     $full = wp_get_attachment_image_url($imageId, 'large') ?: '';
                     $srcset = wp_get_attachment_image_srcset($imageId, 'large') ?: '';
                     $alt = (string) get_post_meta($imageId, '_wp_attachment_image_alt', true);
-                    $alt = $alt !== '' ? $alt : $product->get_name();
+                    $alt = $alt !== '' ? $this->normalizeCopy($alt) : $this->normalizeCopy($product->get_name());
                 ?>
-                    <button class="rosa-product-detail__thumbnail<?php echo $index === 0 ? ' is-active' : ''; ?>" type="button" data-rosa-product-thumb data-full-src="<?php echo esc_url($full); ?>" data-full-srcset="<?php echo esc_attr($srcset); ?>" data-alt="<?php echo esc_attr($alt); ?>" aria-pressed="<?php echo $index === 0 ? 'true' : 'false'; ?>" aria-label="<?php echo esc_attr(sprintf($this->t('View image %d', 'عرض الصورة %d'), $index + 1)); ?>">
+                    <button class="rosa-product-detail__thumbnail<?php echo $index === 0 ? ' is-active' : ''; ?>" type="button" data-rosa-product-thumb data-image-id="<?php echo esc_attr((string) $imageId); ?>" data-full-src="<?php echo esc_url($full); ?>" data-full-srcset="<?php echo esc_attr($srcset); ?>" data-alt="<?php echo esc_attr($alt); ?>" aria-pressed="<?php echo $index === 0 ? 'true' : 'false'; ?>" aria-label="<?php echo esc_attr(sprintf($this->t('View image %d', 'عرض الصورة %d'), $index + 1)); ?>">
                         <?php if ($thumb !== '') : ?>
                             <img src="<?php echo esc_url($thumb); ?>" alt="<?php echo esc_attr($alt); ?>" loading="lazy">
                         <?php endif; ?>
@@ -262,23 +283,26 @@ final class ProductSummaryWidget extends AbstractRosaProductWidget
         $variations = $this->variations($product);
         $reference = $this->publicReference($product);
         $quotable = array_values(array_filter($variations, static fn(WC_Product_Variation $variation): bool => trim($variation->get_sku()) !== ''));
-        $description = trim($product->get_short_description());
+        $description = $this->normalizeCopy(trim($product->get_short_description()));
         if ($description === '') {
-            $description = trim($product->get_description());
+            $description = $this->normalizeCopy(trim($product->get_description()));
         }
+        $quoteImageUrl = $product->get_image_id() > 0
+            ? (string) (wp_get_attachment_image_url($product->get_image_id(), 'medium') ?: '')
+            : '';
         $configurationCount = $product instanceof WC_Product_Variable ? count($variations) : 1;
         ?>
         <section class="rosa-product-detail__summary" data-preview-product-summary>
-            <?php if ($family instanceof WP_Term) : ?><p class="rosa-product-detail__eyebrow"><?php echo esc_html($family->name); ?></p><?php endif; ?>
-            <h1><?php echo esc_html($product->get_name()); ?></h1>
-            <?php if ($description !== '') : ?><div class="rosa-product-detail__summary-copy"><?php echo wp_kses_post(wpautop($description)); ?></div><?php endif; ?>
+            <?php if ($family instanceof WP_Term) : ?><p class="rosa-product-detail__eyebrow"><?php echo esc_html($this->normalizeCopy($family->name)); ?></p><?php endif; ?>
+            <h1 dir="auto"><?php echo esc_html($this->normalizeCopy($product->get_name())); ?></h1>
+            <?php if ($description !== '') : ?><div class="rosa-product-detail__summary-copy" dir="auto"><?php echo wp_kses_post(wpautop($description)); ?></div><?php endif; ?>
 
             <div class="rosa-product-detail__meta" aria-label="<?php echo esc_attr($this->t('Product reference information', 'معلومات مرجع المنتج')); ?>">
                 <?php if ($reference !== '') : ?>
-                    <div><span><?php echo esc_html($this->setting($settings, 'sku', 'Catalogue reference', 'مرجع الكتالوج')); ?></span><strong><?php echo esc_html($reference); ?></strong></div>
+                    <div><span><?php echo esc_html($this->setting($settings, 'sku', 'Catalogue reference', 'مرجع الكتالوج')); ?></span><strong><bdi dir="ltr" data-rosa-selected-reference><?php echo esc_html($reference); ?></bdi></strong></div>
                 <?php endif; ?>
                 <?php if ($family instanceof WP_Term) : ?>
-                    <div><span><?php echo esc_html($this->setting($settings, 'family', 'Instrument family', 'فئة الأداة')); ?></span><strong><?php echo esc_html($family->name); ?></strong></div>
+                    <div><span><?php echo esc_html($this->setting($settings, 'family', 'Instrument family', 'فئة الأداة')); ?></span><strong><?php echo esc_html($this->normalizeCopy($family->name)); ?></strong></div>
                 <?php endif; ?>
                 <div><span><?php echo esc_html($this->t('Configurations', 'التكوينات')); ?></span><strong><?php echo esc_html((string) $configurationCount); ?></strong></div>
             </div>
@@ -290,9 +314,17 @@ final class ProductSummaryWidget extends AbstractRosaProductWidget
                 <?php if ($quotable !== []) : ?>
                     <div class="rosa-product-detail__quote-form" data-rosa-quote-item>
                         <label for="rosa-product-configuration"><?php echo esc_html($this->setting($settings, 'configuration', 'Configuration', 'التكوين')); ?></label>
-                        <select id="rosa-product-configuration" data-rosa-quote-configuration>
+                        <select id="rosa-product-configuration" data-rosa-quote-configuration dir="ltr">
                             <?php foreach ($quotable as $variation) : ?>
-                                <option value="<?php echo esc_attr((string) $variation->get_id()); ?>" data-variation-id="<?php echo esc_attr((string) $variation->get_id()); ?>" data-sku="<?php echo esc_attr($variation->get_sku()); ?>"><?php echo esc_html($this->variationLabel($variation, $product) . ' — ' . $variation->get_sku()); ?></option>
+                                <?php
+                                $variationImageId = $variation->get_image_id() > 0 ? $variation->get_image_id() : (int) $product->get_image_id();
+                                $variationThumb = $variationImageId > 0 ? (string) (wp_get_attachment_image_url($variationImageId, 'medium') ?: '') : '';
+                                $variationFull = $variationImageId > 0 ? (string) (wp_get_attachment_image_url($variationImageId, 'large') ?: '') : '';
+                                $variationSrcset = $variationImageId > 0 ? (string) (wp_get_attachment_image_srcset($variationImageId, 'large') ?: '') : '';
+                                $variationLabel = $this->variationLabel($variation, $product);
+                                $variationAlt = $this->normalizeCopy($product->get_name() . ' — ' . $variationLabel);
+                                ?>
+                                <option value="<?php echo esc_attr((string) $variation->get_id()); ?>" data-variation-id="<?php echo esc_attr((string) $variation->get_id()); ?>" data-sku="<?php echo esc_attr($variation->get_sku()); ?>" data-configuration-label="<?php echo esc_attr($variationLabel); ?>" data-image-id="<?php echo esc_attr((string) $variationImageId); ?>" data-image-url="<?php echo esc_url($variationThumb); ?>" data-image-src="<?php echo esc_url($variationFull); ?>" data-image-srcset="<?php echo esc_attr($variationSrcset); ?>" data-image-alt="<?php echo esc_attr($variationAlt); ?>"><?php echo esc_html($variationLabel . ' — ' . $variation->get_sku()); ?></option>
                             <?php endforeach; ?>
                         </select>
                         <div class="rosa-product-detail__quote-actions">
@@ -300,7 +332,7 @@ final class ProductSummaryWidget extends AbstractRosaProductWidget
                                 <label for="rosa-product-quantity"><?php echo esc_html($this->setting($settings, 'quantity', 'Quantity', 'الكمية')); ?></label>
                                 <input id="rosa-product-quantity" type="number" min="1" step="1" value="1" inputmode="numeric" data-rosa-quote-quantity>
                             </div>
-                            <button type="button" class="rosa-preview-button rosa-preview-button--accent" data-rosa-add-to-quote data-product-id="<?php echo esc_attr((string) $product->get_id()); ?>" data-variation-id="<?php echo esc_attr((string) $quotable[0]->get_id()); ?>" data-sku="<?php echo esc_attr($quotable[0]->get_sku()); ?>"><?php echo esc_html($this->setting($settings, 'add', 'Add to Quote', 'أضف إلى عرض السعر')); ?></button>
+                            <button type="button" class="rosa-preview-button rosa-preview-button--accent" data-rosa-add-to-quote data-product-id="<?php echo esc_attr((string) $product->get_id()); ?>" data-variation-id="<?php echo esc_attr((string) $quotable[0]->get_id()); ?>" data-sku="<?php echo esc_attr($quotable[0]->get_sku()); ?>" data-product-image="<?php echo esc_attr($quoteImageUrl); ?>"><?php echo esc_html($this->setting($settings, 'add', 'Add to Quote', 'أضف إلى عرض السعر')); ?></button>
                         </div>
                     </div>
                 <?php elseif (! $product instanceof WC_Product_Variable && $reference !== '') : ?>
@@ -310,7 +342,7 @@ final class ProductSummaryWidget extends AbstractRosaProductWidget
                                 <label for="rosa-product-quantity"><?php echo esc_html($this->setting($settings, 'quantity', 'Quantity', 'الكمية')); ?></label>
                                 <input id="rosa-product-quantity" type="number" min="1" step="1" value="1" inputmode="numeric" data-rosa-quote-quantity>
                             </div>
-                            <button type="button" class="rosa-preview-button rosa-preview-button--accent" data-rosa-add-to-quote data-product-id="<?php echo esc_attr((string) $product->get_id()); ?>" data-variation-id="0" data-sku="<?php echo esc_attr($reference); ?>"><?php echo esc_html($this->setting($settings, 'add', 'Add to Quote', 'أضف إلى عرض السعر')); ?></button>
+                            <button type="button" class="rosa-preview-button rosa-preview-button--accent" data-rosa-add-to-quote data-product-id="<?php echo esc_attr((string) $product->get_id()); ?>" data-variation-id="0" data-sku="<?php echo esc_attr($reference); ?>" data-product-image="<?php echo esc_attr($quoteImageUrl); ?>"><?php echo esc_html($this->setting($settings, 'add', 'Add to Quote', 'أضف إلى عرض السعر')); ?></button>
                         </div>
                     </div>
                 <?php else : ?>
@@ -347,9 +379,9 @@ final class ProductDetailsWidget extends AbstractRosaProductWidget
         $family = $this->family($product);
         $variations = $this->variations($product);
         $reference = $this->publicReference($product);
-        $description = trim($product->get_description());
+        $description = $this->normalizeCopy(trim($product->get_description()));
         if ($description === '') {
-            $description = trim($product->get_short_description());
+            $description = $this->normalizeCopy(trim($product->get_short_description()));
         }
         ?>
         <section id="product-details" class="rosa-product-detail__details rosa-preview-rail" data-preview-product-details>
@@ -371,7 +403,7 @@ final class ProductDetailsWidget extends AbstractRosaProductWidget
                 <aside class="rosa-product-detail__spec-card" aria-label="<?php echo esc_attr($this->t('Catalogue summary', 'ملخص الكتالوج')); ?>">
                     <p><?php echo esc_html($this->t('Catalogue summary', 'ملخص الكتالوج')); ?></p>
                     <?php if ($reference !== '') : ?><div><span>SKU</span><strong><?php echo esc_html($reference); ?></strong></div><?php endif; ?>
-                    <?php if ($family instanceof WP_Term) : ?><div><span><?php echo esc_html($this->t('Family', 'الفئة')); ?></span><strong><?php echo esc_html($family->name); ?></strong></div><?php endif; ?>
+                    <?php if ($family instanceof WP_Term) : ?><div><span><?php echo esc_html($this->t('Family', 'الفئة')); ?></span><strong><?php echo esc_html($this->normalizeCopy($family->name)); ?></strong></div><?php endif; ?>
                     <div><span><?php echo esc_html($this->t('Configurations', 'التكوينات')); ?></span><strong><?php echo esc_html((string) ($product instanceof WC_Product_Variable ? count($variations) : 1)); ?></strong></div>
                     <div><span><?php echo esc_html($this->t('Commercial terms', 'الشروط التجارية')); ?></span><strong><?php echo esc_html($this->t('On request', 'عند الطلب')); ?></strong></div>
                 </aside>
@@ -429,7 +461,7 @@ final class ProductConfigurationsWidget extends AbstractRosaProductWidget
                 </div>
             <?php else : ?>
                 <article class="rosa-product-detail__configuration rosa-product-detail__configuration--simple">
-                    <div class="rosa-product-detail__configuration-head"><p class="rosa-product-detail__configuration-label"><?php echo esc_html($this->t('Catalogue reference', 'مرجع الكتالوج')); ?></p><h3><?php echo esc_html($product->get_name()); ?></h3></div>
+                    <div class="rosa-product-detail__configuration-head"><p class="rosa-product-detail__configuration-label"><?php echo esc_html($this->t('Catalogue reference', 'مرجع الكتالوج')); ?></p><h3><?php echo esc_html($this->normalizeCopy($product->get_name())); ?></h3></div>
                     <dl><div><dt>SKU</dt><dd><?php echo esc_html($reference !== '' ? $reference : '—'); ?></dd></div></dl>
                 </article>
             <?php endif; ?>
@@ -453,7 +485,7 @@ final class ProductSupportWidget extends AbstractRosaProductWidget
         $this->addLocalizedText('step_2_title', 'Step 2 title', 'Confirm the reference', 'أكد المرجع');
         $this->addLocalizedTextarea('step_2_body', 'Step 2 body', 'Use the catalogue SKU shown on the selected configuration.', 'استخدم رمز SKU الظاهر في التكوين المحدد.');
         $this->addLocalizedText('step_3_title', 'Step 3 title', 'Send the request', 'أرسل الطلب');
-        $this->addLocalizedTextarea('step_3_body', 'Step 3 body', 'Add required items and quantities, then send the quotation request to Rosa.', 'أضف الأدوات والكميات المطلوبة ثم أرسل طلب عرض السعر إلى روزا.');
+        $this->addLocalizedTextarea('step_3_body', 'Step 3 body', 'Add required items and quantities, then send the quotation request to Rosa.', 'أضف الأدوات والكميات المطلوبة ثم أرسل طلب عرض السعر إلى روسا.');
         $this->end_controls_section();
     }
 
@@ -466,7 +498,7 @@ final class ProductSupportWidget extends AbstractRosaProductWidget
         $steps = [
             [$this->setting($settings, 'step_1_title', 'Identify the configuration', 'حدد التكوين'), $this->setting($settings, 'step_1_body', 'Choose the exact size, direction or variant required.', 'اختر المقاس أو الاتجاه أو النوع المطلوب بدقة.')],
             [$this->setting($settings, 'step_2_title', 'Confirm the reference', 'أكد المرجع'), $this->setting($settings, 'step_2_body', 'Use the catalogue SKU shown on the selected configuration.', 'استخدم رمز SKU الظاهر في التكوين المحدد.')],
-            [$this->setting($settings, 'step_3_title', 'Send the request', 'أرسل الطلب'), $this->setting($settings, 'step_3_body', 'Add required items and quantities, then send the quotation request to Rosa.', 'أضف الأدوات والكميات المطلوبة ثم أرسل طلب عرض السعر إلى روزا.')],
+            [$this->setting($settings, 'step_3_title', 'Send the request', 'أرسل الطلب'), $this->setting($settings, 'step_3_body', 'Add required items and quantities, then send the quotation request to Rosa.', 'أضف الأدوات والكميات المطلوبة ثم أرسل طلب عرض السعر إلى روسا.')],
         ];
         ?>
         <section class="rosa-product-detail__support-band" data-preview-product-support>

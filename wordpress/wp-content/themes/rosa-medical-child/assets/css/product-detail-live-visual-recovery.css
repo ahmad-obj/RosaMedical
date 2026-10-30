@@ -180,7 +180,7 @@ button.rosa-product-detail__thumbnail[aria-pressed="true"] {
 }
 
 .rosa-product-detail__summary h1 {
-  max-width: 13ch;
+  max-width: 26ch;
   margin: 0 0 1.15rem;
   color: var(--rosa-product-ink);
   font-size: clamp(2.35rem, 3.25vw, 3.65rem);
@@ -270,9 +270,11 @@ button.rosa-product-detail__thumbnail[aria-pressed="true"] {
 .rosa-product-detail__quote-panel > .rosa-preview-button {
   min-height: 48px;
   width: 100%;
-  border: 0;
+  border: 1px solid var(--preview-accent);
   border-radius: 8px;
-  box-shadow: 0 10px 24px rgb(224 8 21 / .18);
+  background: #fff;
+  color: var(--preview-accent-dark);
+  box-shadow: 0 8px 20px rgb(224 8 21 / .08);
   font-size: .78rem;
   font-weight: 800;
 }
@@ -283,16 +285,18 @@ button.rosa-product-detail__thumbnail[aria-pressed="true"] {
 .rosa-product-detail__quote-actions button.rosa-preview-button--accent,
 .rosa-product-detail__quote-panel > button.rosa-preview-button--accent,
 .rosa-product-detail__quote-panel > a.rosa-preview-button--accent {
-  background: var(--preview-accent);
-  color: #fff;
+  background: #fff !important;
+  border-color: var(--preview-accent) !important;
+  color: var(--preview-accent-dark) !important;
 }
 
 .rosa-product-detail__quote-actions button.rosa-preview-button--accent:hover,
 .rosa-product-detail__quote-actions button.rosa-preview-button--accent:focus-visible,
 .rosa-product-detail__quote-panel > .rosa-preview-button--accent:hover,
 .rosa-product-detail__quote-panel > .rosa-preview-button--accent:focus-visible {
-  background: var(--preview-accent-dark);
-  color: #fff;
+  background: var(--preview-accent) !important;
+  border-color: var(--preview-accent) !important;
+  color: #fff !important;
 }
 
 /* Description/details */

@@ -8,7 +8,16 @@ if (! defined('ABSPATH')) {
 }
 
 require_once __DIR__ . '/inc/client-preview.php';
+require_once __DIR__ . '/inc/social-links.php';
+require_once __DIR__ . '/inc/mail-config.php';
 require_once __DIR__ . '/inc/client-preview-navigation.php';
+
+add_filter('wp_get_attachment_image_attributes', static function (array $attributes): array {
+    if (! is_admin() && isset($attributes['alt']) && function_exists('rosa_preview_locale')) {
+        $attributes['alt'] = rosa_preview_normalize_brand_copy((string) $attributes['alt'], rosa_preview_locale());
+    }
+    return $attributes;
+});
 
 /*
  * Rosa public pages must not depend on third-party Google Font requests.
@@ -79,9 +88,12 @@ add_action('wp_enqueue_scripts', static function (): void {
         'page-templates/client-preview-about.php',
         'page-templates/client-preview-contact.php',
         'page-templates/client-preview-shop.php',
+        'page-templates/client-preview-catalogues.php',
+        'page-templates/client-preview-news.php',
         'page-templates/rosa-elementor-authoring.php',
     ];
-    $isPreviewPage = is_page() && (in_array($pageTemplate, $previewTemplates, true) || rosa_preview_locale() === 'ar');
+    $isNewsAnnouncement = function_exists('is_singular') && is_singular('rosa_announcement');
+    $isPreviewPage = ($isNewsAnnouncement || (is_page() && (in_array($pageTemplate, $previewTemplates, true) || rosa_preview_locale() === 'ar')));
     $isPreviewCatalogue = $isProductTemplatePreview || (function_exists('is_shop') && (
         is_shop()
         || is_product_category()
@@ -95,7 +107,7 @@ add_action('wp_enqueue_scripts', static function (): void {
             'rosa-home-visual-restoration',
             get_stylesheet_directory_uri() . '/assets/css/home-visual-restoration.css',
             ['rosa-live-visual-recovery'],
-            $version
+            (string) filemtime(get_stylesheet_directory() . '/assets/css/home-visual-restoration.css')
         );
         wp_add_inline_style(
             'rosa-live-visual-recovery',
@@ -164,6 +176,24 @@ add_action('wp_enqueue_scripts', static function (): void {
             );
         }
 
+        if ($pageTemplate === 'page-templates/client-preview-catalogues.php') {
+            wp_enqueue_style(
+                'rosa-catalogues-live-visual-recovery',
+                get_stylesheet_directory_uri() . '/assets/css/catalogues-live-visual-recovery.css',
+                ['rosa-live-visual-recovery'],
+                $version
+            );
+        }
+
+        if ($pageTemplate === 'page-templates/client-preview-news.php' || $isNewsAnnouncement) {
+            wp_enqueue_style(
+                'rosa-news-live-visual-recovery',
+                get_stylesheet_directory_uri() . '/assets/css/news-live-visual-recovery.css',
+                ['rosa-live-visual-recovery'],
+                $version
+            );
+        }
+
         $isProductSurface = $isProductTemplatePreview || (function_exists('is_product') && is_product());
         if ($isProductSurface) {
             wp_enqueue_style(
@@ -210,12 +240,6 @@ add_action('wp_enqueue_scripts', static function (): void {
         }
 
         wp_enqueue_style(
-            'rosa-newsletter-banner',
-            get_stylesheet_directory_uri() . '/assets/css/newsletter-banner.css',
-            ['rosa-live-visual-recovery'],
-            $version
-        );
-        wp_enqueue_style(
             'rosa-quote-selection',
             get_stylesheet_directory_uri() . '/assets/css/quote-selection.css',
             ['rosa-live-visual-recovery'],
@@ -228,6 +252,16 @@ add_action('wp_enqueue_scripts', static function (): void {
             $version
         );
         wp_enqueue_script('rosa-quote-basket', get_stylesheet_directory_uri() . '/assets/js/quote-basket.js', [], $version, true);
+        if (function_exists('rosa_quote_request_legacy_alias_payload')) {
+            wp_add_inline_script(
+                'rosa-quote-basket',
+                'window.RosaQuoteBasketConfig = ' . wp_json_encode(
+                    ['legacyAliases' => rosa_quote_request_legacy_alias_payload()],
+                    JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
+                ) . ';',
+                'before'
+            );
+        }
         wp_enqueue_script('rosa-quote-selection', get_stylesheet_directory_uri() . '/assets/js/quote-selection.js', ['rosa-quote-basket'], $version, true);
         wp_enqueue_style(
             'rosa-shop-amazon-layout',
@@ -242,6 +276,13 @@ add_action('wp_enqueue_scripts', static function (): void {
             $version,
             true
         );
+        wp_enqueue_script(
+            'rosa-catalogue-downloads',
+            get_stylesheet_directory_uri() . '/assets/js/catalogue-downloads.js',
+            [],
+            $version,
+            true
+        );
         wp_enqueue_script('rosa-client-preview', get_stylesheet_directory_uri() . '/assets/js/client-preview.js', [], $version, true);
         wp_enqueue_script(
             'rosa-home-visual-restoration-js',
@@ -252,6 +293,28 @@ add_action('wp_enqueue_scripts', static function (): void {
         );
     }
 });
+
+add_action('wp_enqueue_scripts', static function (): void {
+    $directory = get_stylesheet_directory();
+    $uri = get_stylesheet_directory_uri();
+    wp_enqueue_style('rosa-mobile-refinements', $uri . '/assets/css/mobile-refinements.css', ['rosa-medical-base'], (string) filemtime($directory . '/assets/css/mobile-refinements.css'));
+    wp_enqueue_script('rosa-mobile-refinements', $uri . '/assets/js/mobile-refinements.js', [], (string) filemtime($directory . '/assets/js/mobile-refinements.js'), true);
+    if (! wp_script_is('rosa-client-preview', 'enqueued')) {
+        wp_enqueue_script('rosa-client-preview', $uri . '/assets/js/client-preview.js', [], (string) filemtime($directory . '/assets/js/client-preview.js'), true);
+    }
+    foreach (['rosa-client-preview' => 'client-preview.js', 'rosa-quote-basket' => 'quote-basket.js', 'rosa-quote-selection' => 'quote-selection.js', 'rosa-shop-filters-autocomplete' => 'shop-filters-autocomplete.js', 'rosa-catalogue-downloads' => 'catalogue-downloads.js', 'rosa-quote-request' => 'quote-request.js'] as $handle => $asset) {
+        $script = wp_scripts()->registered[$handle] ?? null;
+        if ($script && is_file($directory . '/assets/js/' . $asset)) {
+            $script->ver = (string) filemtime($directory . '/assets/js/' . $asset);
+        }
+    }
+    $quoteStyle = wp_styles()->registered['rosa-quote-selection'] ?? null;
+    if ($quoteStyle) $quoteStyle->ver = (string) filemtime($directory . '/assets/css/quote-selection.css');
+    $hero = wp_scripts()->registered['rosa-home-visual-restoration-js'] ?? null;
+    if ($hero) {
+        $hero->ver = (string) filemtime($directory . '/assets/js/home-visual-restoration.js');
+    }
+}, 100);
 
 function rosa_theme_business_value(string $key, string $default = ''): string
 {

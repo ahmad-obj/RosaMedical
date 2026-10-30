@@ -80,7 +80,7 @@ final class AboutFeatureWidget extends AbstractRosaSectionWidget
         $this->beginContentSection('Feature Banner');
         $this->addText('feature_eyebrow', 'Eyebrow', 'ROSA');
         $this->addText('feature_title', 'Heading', 'Details matter here');
-        $this->addTextarea('feature_body', 'Body', 'A few millimetres, a different curve, or a different edge can completely change an instrument. That is why precision sits at the centre of how Rosa Medical presents and supplies its range.');
+        $this->addTextarea('feature_body', 'Body', 'Small differences in curve or edge can change an instrument. Precision guides every product we present and supply.');
         $this->addMedia('image', 'Banner image');
         $this->end_controls_section();
     }

@@ -36,6 +36,7 @@ $phoneLabel = $c('field_phone', 'Phone', 'الهاتف');
 $subjectLabel = $c('field_subject', 'Subject', 'الموضوع');
 $emailFieldLabel = $c('field_email', 'Email', 'البريد الإلكتروني');
 $messageLabel = $c('field_message', 'Message', 'الرسالة');
+$socialLinks = rosa_preview_social_links();
 ?>
 <section class="rosa-preview-contact" data-preview-contact-layout id="inquiry">
     <div class="rosa-preview-rail">
@@ -70,6 +71,16 @@ $messageLabel = $c('field_message', 'Message', 'الرسالة');
                             <?php endif; ?>
                         </div>
                     </article>
+                </div>
+                <div class="rosa-preview-contact__social" aria-label="<?php echo esc_attr($locale === 'ar' ? 'روابط التواصل الاجتماعي' : 'Social media links'); ?>">
+                    <span class="rosa-preview-contact__social-label"><?php echo esc_html($locale === 'ar' ? 'تابع روسا الطبية' : 'Follow Rosa Medical'); ?></span>
+                    <div class="rosa-preview-contact__social-links">
+                        <?php foreach ($socialLinks as $social) : ?>
+                            <a class="rosa-preview-contact__social-link" href="<?php echo esc_url($social['href']); ?>" target="_blank" rel="noopener noreferrer" aria-label="<?php echo esc_attr($social['label']); ?>" data-social-network="<?php echo esc_attr(strtolower($social['label'])); ?>">
+                                <?php if ($social['label'] === 'Instagram') : ?><svg aria-hidden="true" viewBox="0 0 24 24" focusable="false"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="12" cy="12" r="4"/><circle cx="17.4" cy="6.7" r=".85" fill="currentColor" stroke="none"/></svg><?php elseif ($social['label'] === 'Facebook') : ?><svg aria-hidden="true" viewBox="0 0 24 24" focusable="false"><path d="M13.6 21v-8h2.7l.4-3h-3.1V8.1c0-.9.3-1.6 1.7-1.6h1.8V3.8c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.5-4 4.1V10H8v3h2.7v8h2.9Z" fill="currentColor" stroke="none"/></svg><?php elseif ($social['label'] === 'LinkedIn') : ?><svg aria-hidden="true" viewBox="0 0 24 24" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2" fill="currentColor" stroke="none"/><path d="M7.2 10v7m0-9.6v.1M11 17v-7m0 3c0-1.3.8-2.3 2.1-2.3 1.4 0 2.1.9 2.1 2.4V17" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/></svg><?php else : ?><svg aria-hidden="true" viewBox="0 0 24 24" focusable="false"><path d="m5 4 14 16M19 4 5 20"/></svg><?php endif; ?>
+                            </a>
+                        <?php endforeach; ?>
+                    </div>
                 </div>
             </article>
 

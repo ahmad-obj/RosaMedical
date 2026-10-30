@@ -1,0 +1,13 @@
+{
+  "origin": "http://localhost:8088",
+  "passed": [
+    "/",
+    "/about/",
+    "/contact/",
+    "/shop/",
+    "/ar/",
+    "/ar/about/",
+    "/ar/contact/",
+    "/ar/shop/"
+  ]
+}

@@ -38,7 +38,7 @@ printf 'Rosa Medical Hostinger migration preflight\n'
 printf 'repository=%s\n' "$ROOT_DIR"
 printf 'artifact_dir=%s\n' "$ARTIFACT_DIR"
 
-for cmd in docker curl python3 tar gzip sha256sum; do
+for cmd in docker curl python3 tar gzip zip unzip sha256sum; do
   need_cmd "$cmd"
 done
 
@@ -155,13 +155,16 @@ page_url(){
 }
 
 shop_id="$(wp option get woocommerce_shop_page_id 2>/dev/null || true)"
-product_id="$(wp post list --post_type=product --name='rosa-foundation-stevens-scissors-regular' --post_status=publish --field=ID --format=ids 2>/dev/null | awk '{print $1}')"
+product_ids="$(wp post list --post_type=product --post_parent=0 --meta_key=_rosa_product_id --meta_value=product-scissors-stevens-regular --post_status=publish --field=ID --format=ids 2>/dev/null || true)"
+product_id="$(awk '{print $1}' <<<"$product_ids")"
+product_count="$(wc -w <<<"$product_ids" | tr -d ' ')"
 
 declare -a route_labels=()
 declare -a route_urls=()
 add_route(){ route_labels+=("$1"); route_urls+=("$2"); }
 
 [[ -n "$home_url" ]] && add_route 'English Home' "$home_url"
+[[ -n "$home_url" ]] && add_route 'English Quote Request' "${home_url%/}/quote-request/"
 for entry in \
   'English About|about' \
   'English Contact|contact' \
@@ -178,6 +181,8 @@ for entry in \
   fi
 done
 
+[[ -n "$home_url" ]] && add_route 'Arabic Quote Request' "${home_url%/}/ar/quote-request/"
+
 if [[ "$shop_id" =~ ^[0-9]+$ && "$shop_id" -gt 0 ]]; then
   if shop_url="$(wp post url "$shop_id" 2>/dev/null)"; then
     add_route 'English Shop' "$shop_url"
@@ -188,14 +193,14 @@ else
   block 'WooCommerce Shop page ID is missing'
 fi
 
-if [[ -n "$product_id" ]]; then
+if [[ "$product_count" == '1' && "$product_id" =~ ^[0-9]+$ ]]; then
   if product_url="$(wp post url "$product_id" 2>/dev/null)"; then
     add_route 'Stevens Product Detail' "$product_url"
   else
     block 'Stevens Product Detail URL could not be resolved'
   fi
 else
-  block 'canonical Stevens product is missing'
+  block "canonical Stevens product must resolve to exactly one published parent (found ${product_count:-0})"
 fi
 
 for i in "${!route_urls[@]}"; do

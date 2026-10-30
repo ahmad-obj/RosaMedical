@@ -1,0 +1,11 @@
+services:
+  wordpress:
+    volumes:
+      - type: bind
+        source: /home/mmm/Projects/RosaMedical/wordpress/wp-content/plugins/rosa-medical-core
+        target: /var/www/html/wp-content/plugins/rosa-medical-core
+        read_only: true
+      - type: bind
+        source: /home/mmm/Projects/RosaMedical/wordpress/wp-content/themes/rosa-medical-child
+        target: /var/www/html/wp-content/themes/rosa-medical-child
+        read_only: true

@@ -68,11 +68,13 @@
     });
 
     root.addEventListener('pointerdown', (event) => {
+      if (!event.isPrimary) return;
       if (event.pointerType === 'mouse' && event.button !== 0) return;
       if (event.target instanceof Element && event.target.closest('button, a')) return;
       dragging = true;
       startX = event.clientX;
       startY = event.clientY;
+      if (event.pointerType !== 'mouse') root.setPointerCapture?.(event.pointerId);
       schedule();
     });
 
@@ -98,12 +100,15 @@
     };
 
     root.addEventListener('pointerup', finishPointer);
-    root.addEventListener('pointercancel', () => {
+    const cancelPointer = () => {
       startX = null;
       startY = null;
       dragging = false;
       schedule();
-    });
+    };
+    root.addEventListener('pointercancel', cancelPointer);
+    root.addEventListener('lostpointercapture', cancelPointer);
+    window.addEventListener('blur', cancelPointer);
 
     document.addEventListener('visibilitychange', schedule);
     reducedMotion.addEventListener?.('change', schedule);

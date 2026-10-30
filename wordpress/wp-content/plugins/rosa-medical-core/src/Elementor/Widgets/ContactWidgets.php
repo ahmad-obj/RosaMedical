@@ -48,21 +48,16 @@ final class ContactLayoutWidget extends AbstractRosaSectionWidget
     protected function render(): void { $this->renderSection('contact-layout'); }
 }
 
-/**
- * Legacy widget retained so existing Elementor documents remain loadable.
- * The current live Contact composition integrates location into the main card,
- * therefore this historical widget intentionally has no public output.
- */
 final class ContactMapWidget extends AbstractRosaSectionWidget
 {
     public function get_name(): string { return 'rosa-contact-map'; }
-    public function get_title(): string { return 'Rosa Contact — Legacy Location'; }
+    public function get_title(): string { return 'Rosa Contact — Location Map'; }
     protected function register_controls(): void
     {
-        $this->beginContentSection('Legacy Location');
-        $this->addText('map_eyebrow', 'Eyebrow', 'Location');
-        $this->addText('map_button', 'Map button label', 'Search on maps');
+        $this->beginContentSection('Location Map');
+        $this->addText('map_eyebrow', 'Eyebrow', 'OUR RIYADH LOCATION');
+        $this->addText('map_button', 'Map button label', 'Open in Google Maps');
         $this->end_controls_section();
     }
-    protected function render(): void {}
+    protected function render(): void { $this->renderSection('contact-map'); }
 }

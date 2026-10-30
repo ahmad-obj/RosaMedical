@@ -37,7 +37,18 @@
         empty: 'Add at least one instrument before preparing your quote request.',
       };
 
+  const normalizeBrandCopy = (value) => {
+    const text = String(value ?? '');
+    if (!isArabic) return text;
+    const arabicSpelling = text.replaceAll('روزا', 'روسا');
+    return arabicSpelling.replace(/(^|[^\p{L}\p{N}_@./+\-])rosa(?:\s+medical)?(?=$|[^\p{L}\p{N}_@./\-])/giu, (match) => {
+      const brand = match.slice(match.search(/rosa/i));
+      return `${match.slice(0, match.length - brand.length)}${/\s+medical$/i.test(brand) ? 'روسا الطبية' : 'روسا'}`;
+    });
+  };
+
   const identityKey = (item) => `${Number(item.productId) || 0}:${Number(item.variationId) || 0}:${String(item.sku || '').trim()}`;
+  const safeImageUrl = basket.safeImageUrl;
   const catalog = new Map();
   const catalogNode = surface.querySelector('[data-rosa-quote-request-catalog]');
 
@@ -52,8 +63,9 @@
           const sku = String(entry.sku || '').trim();
           if (!Number.isInteger(productId) || productId <= 0 || !Number.isInteger(variationId) || variationId < 0 || sku === '') return;
           catalog.set(identityKey({ productId, variationId, sku }), {
-            title: String(entry.title || sku).trim() || sku,
-            configuration: String(entry.configuration || sku).trim() || sku,
+            title: String(entry.title || sku).trim() ? normalizeBrandCopy(String(entry.title || sku).trim()) : sku,
+            configuration: String(entry.configuration || sku).trim() ? normalizeBrandCopy(String(entry.configuration || sku).trim()) : sku,
+            imageUrl: safeImageUrl(entry.imageUrl),
           });
         });
       }
@@ -70,6 +82,7 @@
   const confirmation = surface.querySelector('[data-rosa-quote-confirmation]');
   const submitButton = surface.querySelector('[data-rosa-quote-request-submit]');
   let whatsappAwaitingActivation = false;
+  let submittedItems = [];
 
   const render = () => {
     if (!(itemsRoot instanceof HTMLElement) || !(emptyState instanceof HTMLElement)) return;
@@ -79,9 +92,12 @@
     emptyState.hidden = state.items.length > 0;
 
     state.items.forEach((item) => {
+      const displayTitle = String(item.displayTitle || '').trim();
+      const displayConfiguration = String(item.displayConfiguration || '').trim();
       const details = catalog.get(identityKey(item)) || {
-        title: item.sku,
-        configuration: item.sku,
+        title: displayTitle ? normalizeBrandCopy(displayTitle) : item.sku,
+        configuration: normalizeBrandCopy(displayConfiguration),
+        imageUrl: String(item.displayImage || '').trim(),
       };
 
       const article = document.createElement('article');
@@ -91,6 +107,7 @@
       article.dataset.variationId = String(item.variationId);
       article.dataset.sku = item.sku;
       article.innerHTML = `
+        <div class="rosa-quote-request-item__media" data-rosa-quote-request-item-media></div>
         <div class="rosa-quote-request-item__copy">
           <h3 data-rosa-quote-request-item-title></h3>
           <p data-rosa-quote-request-item-sku></p>
@@ -103,6 +120,7 @@
         </div>`;
 
       const title = article.querySelector('[data-rosa-quote-request-item-title]');
+      const media = article.querySelector('[data-rosa-quote-request-item-media]');
       const sku = article.querySelector('[data-rosa-quote-request-item-sku]');
       const configuration = article.querySelector('[data-rosa-quote-request-item-configuration]');
       const quantity = article.querySelector('[data-rosa-quote-request-quantity]');
@@ -110,8 +128,28 @@
       const remove = article.querySelector('[data-rosa-quote-request-remove]');
 
       if (title) title.textContent = details.title;
+      if (media instanceof HTMLElement) {
+        const imageUrl = safeImageUrl(details.imageUrl || item.displayImage);
+        if (imageUrl !== '') {
+          const image = document.createElement('img');
+          image.src = imageUrl;
+          image.alt = '';
+          image.loading = 'lazy';
+          media.append(image);
+        } else {
+          const fallback = document.createElement('span');
+          fallback.textContent = isArabic ? 'روسا' : 'ROSA';
+          fallback.setAttribute('aria-hidden', 'true');
+          media.append(fallback);
+        }
+      }
       if (sku) sku.textContent = `${copy.sku}: ${item.sku}`;
-      if (configuration) configuration.textContent = `${copy.configuration}: ${details.configuration}`;
+      if (configuration) {
+        configuration.textContent = details.configuration && details.configuration !== item.sku
+          ? `${copy.configuration}: ${details.configuration}`
+          : '';
+        configuration.hidden = configuration.textContent === '';
+      }
 
       if (quantity instanceof HTMLInputElement) {
         const id = `rosa-quote-request-quantity-${item.productId}-${item.variationId}`;
@@ -145,11 +183,13 @@
     if (!(line instanceof HTMLElement)) return;
 
     const quantity = Number(event.target.value);
-    if (!Number.isInteger(quantity) || quantity <= 0) {
-      render();
+    if (!Number.isSafeInteger(quantity) || quantity <= 0) {
+      event.target.setCustomValidity(isArabic ? 'أدخل عدداً صحيحاً يبدأ من 1.' : 'Enter a whole number of 1 or more.');
+      event.target.reportValidity();
       return;
     }
 
+    event.target.setCustomValidity('');
     basket.setQuantity(identityFromLine(line), quantity);
   });
 
@@ -181,8 +221,9 @@
   };
 
   const clearCompletedHandoff = (channel) => {
-    if (typeof basket.clear !== 'function') return;
-    basket.clear();
+    if (typeof basket.complete !== 'function') return;
+    basket.complete(submittedItems);
+    submittedItems = [];
     showConfirmation(channel);
   };
 
@@ -224,6 +265,9 @@
           : '';
       };
 
+      const invalidQuantity = surface.querySelector('[data-rosa-quote-request-quantity]:invalid');
+      if (invalidQuantity) { invalidQuantity.reportValidity(); return; }
+      submittedItems = state.items.map((item) => ({ ...item }));
       const payload = {
         locale: isArabic ? 'ar' : 'en',
         nonce,

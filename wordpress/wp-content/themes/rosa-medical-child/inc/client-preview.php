@@ -4,10 +4,14 @@ const ROSA_PREVIEW_LOCALE_META = '_rosa_preview_locale';
 const ROSA_PREVIEW_PAIR_META = '_rosa_preview_pair_id';
 const ROSA_PREVIEW_MEDIA_OPTION = 'rosa_preview_media';
 const ROSA_PREVIEW_ROUTE_LOCALE_QUERY = 'rosa_preview_route_locale';
+const ROSA_NEWS_LOCALE_QUERY = 'rosa_news_locale';
 
 add_filter('query_vars', static function (array $vars): array {
     if (! in_array(ROSA_PREVIEW_ROUTE_LOCALE_QUERY, $vars, true)) {
         $vars[] = ROSA_PREVIEW_ROUTE_LOCALE_QUERY;
+    }
+    if (! in_array(ROSA_NEWS_LOCALE_QUERY, $vars, true)) {
+        $vars[] = ROSA_NEWS_LOCALE_QUERY;
     }
     return $vars;
 });
@@ -33,7 +37,10 @@ function rosa_preview_request_locale(): string {
     if (! function_exists('get_query_var')) {
         return '';
     }
-    return (string) get_query_var(ROSA_PREVIEW_ROUTE_LOCALE_QUERY) === 'ar' ? 'ar' : '';
+    if ((string) get_query_var(ROSA_PREVIEW_ROUTE_LOCALE_QUERY) === 'ar') {
+        return 'ar';
+    }
+    return (string) get_query_var(ROSA_NEWS_LOCALE_QUERY) === 'ar' ? 'ar' : '';
 }
 function rosa_preview_locale(?int $postId = null): string {
     $id = $postId ?? get_the_ID();
@@ -76,6 +83,11 @@ function rosa_preview_product_reference($product): string {
 }
 function rosa_preview_pair_url(?int $postId = null): string {
     $id = $postId ?? get_the_ID();
+    if ($id > 0 && get_post_type($id) === 'rosa_announcement') {
+        $slug = (string) get_post_field('post_name', $id);
+        $targetLocale = rosa_preview_locale($id) === 'ar' ? 'en' : 'ar';
+        return home_url(($targetLocale === 'ar' ? '/ar/news/' : '/news/') . rawurlencode($slug) . '/');
+    }
     if ($id > 0 && get_post_type($id) === 'product') {
         return rosa_preview_product_url($id, rosa_preview_locale($id) === 'ar' ? 'en' : 'ar');
     }
@@ -152,12 +164,12 @@ function rosa_preview_reference_hero_url(int $slide, string $kind = 'desktop', s
         return '';
     }
     if ($slide === 3 && $kind === 'mobile') {
-        return trailingslashit(get_stylesheet_directory_uri()) . 'assets/media/curated/dental-instrument-stand-pexels-6528777.jpg';
+        return trailingslashit(get_stylesheet_directory_uri()) . 'assets/media/curated/about-instrument-still-life-generated.webp';
     }
     if ($slide === 4) {
         return $format === 'avif'
             ? ''
-            : trailingslashit(get_stylesheet_directory_uri()) . 'assets/media/curated/surgical-tool-selection-pexels-14751430.jpg';
+            : trailingslashit(get_stylesheet_directory_uri()) . 'assets/media/curated/about-catalogue-reference-generated.webp';
     }
     $file = sprintf(
         'assets/media/home-hero/client-v5/hero-%02d-%s.%s',
@@ -205,6 +217,33 @@ function rosa_preview_curated_media_url(string $slot): string {
 
     return '';
 }
+function rosa_preview_normalize_brand_copy(string $copy, string $locale): string {
+    if ($locale !== 'ar' || $copy === '') {
+        return $copy;
+    }
+
+    $copy = str_replace('روزا', 'روسا', $copy);
+    $normalized = preg_replace_callback(
+        '/(?<![\p{L}\p{N}_@.\/+\-])rosa(?:\s+medical)?(?![\p{L}\p{N}_@.\/-])/iu',
+        static function (array $matches): string {
+            return preg_match('/\s+medical$/iu', $matches[0]) === 1 ? 'روسا الطبية' : 'روسا';
+        },
+        $copy
+    );
+
+    return is_string($normalized) ? $normalized : $copy;
+}
+function rosa_preview_is_brand_label(string $copy, string $locale): bool {
+    $copy = $locale === 'ar' ? rosa_preview_normalize_brand_copy($copy, 'ar') : $copy;
+    $normalized = preg_replace('/[\p{Z}\s]+/u', ' ', trim($copy));
+    $normalized = is_string($normalized) ? $normalized : trim($copy);
+
+    if ($locale === 'ar') {
+        return in_array($normalized, ['روسا', 'روسا الطبية', 'روسا ميديكال'], true);
+    }
+
+    return in_array(strtolower($normalized), ['rosa', 'rosa medical'], true);
+}
 function rosa_preview_copy(string $key, ?string $locale = null): string {
     $locale = $locale === 'ar' ? 'ar' : ($locale === 'en' ? 'en' : rosa_preview_locale());
     $copy = [
@@ -226,9 +265,9 @@ function rosa_preview_copy(string $key, ?string $locale = null): string {
         ],
         'ar' => [
             'request_quote' => 'اطلب عرض سعر',
-            'hero_eyebrow' => 'روزا ميديكال',
+            'hero_eyebrow' => 'روسا الطبية',
             'hero_title' => 'أدوات جراحية مخصصة لاحتياجات التوريد المهني.',
-            'hero_body' => 'استكشف فئات أدوات روزا وتواصل مع فريقنا للحصول على الكتالوج ودعم عروض الأسعار.',
+            'hero_body' => 'استكشف فئات أدوات روسا وتواصل مع فريقنا للحصول على الكتالوج ودعم عروض الأسعار.',
             'who_eyebrow' => 'من نحن',
             'who_title' => 'شريك متخصص في توريد الأدوات الطبية.',
             'why_title' => 'دعم يركز على احتياجات توريد الأدوات',
@@ -241,18 +280,19 @@ function rosa_preview_copy(string $key, ?string $locale = null): string {
             'quotation_support' => 'دعم عروض الأسعار',
         ],
     ];
-    return $copy[$locale][$key] ?? '';
+    return rosa_preview_normalize_brand_copy($copy[$locale][$key] ?? '', $locale);
 }
 function rosa_preview_content(string $section, string $key, ?string $locale = null, string $legacyDefault = ''): string {
     $resolved = $locale === 'ar' ? 'ar' : ($locale === 'en' ? 'en' : rosa_preview_locale());
-    return function_exists('rosa_content_value')
+    $copy = function_exists('rosa_content_value')
         ? rosa_content_value($section, $key, $resolved, $legacyDefault)
         : $legacyDefault;
+    return rosa_preview_normalize_brand_copy((string) $copy, $resolved);
 }
 function rosa_preview_section_value(array $args, string $section, string $key, string $locale, string $fallback): string {
     $content = isset($args['content']) && is_array($args['content']) ? $args['content'] : [];
     if (array_key_exists($key, $content) && is_scalar($content[$key])) {
-        return (string) $content[$key];
+        return rosa_preview_normalize_brand_copy((string) $content[$key], $locale);
     }
     return rosa_preview_content($section, $key, $locale, $fallback);
 }

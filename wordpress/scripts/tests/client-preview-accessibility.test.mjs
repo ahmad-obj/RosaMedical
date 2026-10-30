@@ -124,7 +124,7 @@ try {
     const menu = document.querySelector('[data-rosa-preview-menu-drawer]');
     if (!(header instanceof HTMLElement) || !(menu instanceof HTMLElement)) return false;
     return Math.abs(header.getBoundingClientRect().bottom - menu.getBoundingClientRect().top) <= 2;
-  });
+  }, undefined, { timeout: 5_000 });
   const openDrawerBox = await drawer.boundingBox();
   const mobileHeaderBottom = await page.locator('.rosa-preview-header').evaluate((element) => element.getBoundingClientRect().bottom);
   assert.ok(openDrawerBox && openDrawerBox.x <= 1 && openDrawerBox.width >= 389, 'mobile dropdown is not full viewport width');
@@ -168,7 +168,7 @@ try {
   await load(page, '/shop/');
   for (const [selector, label] of [
     ['.rosa-preview-product__media', 'product media'],
-    ['.rosa-preview-product__action', 'product action'],
+    ['[data-rosa-quick-add]', 'product quote action'],
     ['.rosa-live-shop-search input', 'Shop search input'],
     ['.rosa-live-shop-search button', 'Shop search button'],
     ['.rosa-preview-footer a', 'footer link'],

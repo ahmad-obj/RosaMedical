@@ -31,24 +31,25 @@ async function seedSelections(page) {
 
   const title = ((await page.locator('.rosa-product-detail__summary h1').textContent()) || '').trim();
   assert.ok(title.length > 0, 'Product seed must expose title');
-  const rows = page.locator('.rosa-product-detail__configuration[data-variation-id]');
-  assert.ok(await rows.count() >= 2, 'Batch 11 contract requires at least two representative configurations');
+  const form = page.locator('.rosa-product-detail__quote-form[data-rosa-quote-item]').first();
+  const selector = form.locator('[data-rosa-quote-configuration]');
+  const quantity = form.locator('input[data-rosa-quote-quantity]');
+  const add = form.locator('[data-rosa-add-to-quote]');
+  assert.ok(await selector.locator('option').count() >= 2, 'Batch 11 contract requires at least two representative configurations');
 
   const selected = [];
   for (const [index, quantityValue] of [[0, 2], [1, 1]]) {
-    const row = rows.nth(index);
-    const add = row.locator('[data-rosa-add-to-quote]');
-    const quantity = row.locator('input[data-rosa-quote-quantity]');
+    await selector.selectOption({ index });
+    const selectedOption = selector.locator('option:checked');
     const productId = Number(await add.getAttribute('data-product-id'));
-    const variationId = Number(await add.getAttribute('data-variation-id'));
-    const sku = ((await add.getAttribute('data-sku')) || '').trim();
+    const variationId = Number(await selectedOption.getAttribute('data-variation-id'));
+    const sku = ((await selectedOption.getAttribute('data-sku')) || '').trim();
     assert.ok(productId > 0 && variationId > 0 && sku, `seed configuration ${index + 1} must expose canonical identity`);
 
-    const configurationParts = await row.locator('dl > div').evaluateAll((entries) => entries.map((entry) => {
-      const term = (entry.querySelector('dt')?.textContent || '').trim();
-      const value = (entry.querySelector('dd')?.textContent || '').trim();
-      return { term, value };
-    }).filter((entry) => entry.value));
+    const configurationParts = ((await selectedOption.textContent()) || '')
+      .split(' · ')
+      .map((value) => ({ term: 'Configuration', value: value.trim().replace(/\s+—\s+[^—]+$/, '') }))
+      .filter((entry) => entry.value);
 
     await quantity.fill(String(quantityValue));
     await add.click();
