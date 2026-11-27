@@ -60,7 +60,7 @@ wp eval '
   if ($token === "" || $slug === "" || $name === "") { WP_CLI::error("QA fixture identity missing"); }
   $termId = $service->saveFamily([
     "name" => $name,
-    "name_ar" => "فئة ملاقط روزا للاختبار",
+    "name_ar" => "فئة ملاقط روسا للاختبار",
     "slug" => $slug,
     "order" => 999999,
     "visible" => 1,
@@ -92,7 +92,7 @@ shop_body="$(curl -fsS http://localhost:8088/shop/)"
 echo "PASS: /shop/ rendered the marked QA family and product dynamically."
 
 ar_shop_body="$(curl -fsS http://localhost:8088/ar/shop/)"
-[[ "$ar_shop_body" == *'فئة ملاقط روزا للاختبار'* ]] || { echo "FAIL: marked QA Arabic name missing on /ar/shop/"; exit 1; }
+[[ "$ar_shop_body" == *'فئة ملاقط روسا للاختبار'* ]] || { echo "FAIL: marked QA Arabic name missing on /ar/shop/"; exit 1; }
 echo "PASS: /ar/shop/ rendered the marked QA Arabic display name dynamically."
 
 echo "=== Step 3: Delete the marked family and explicitly reassign its product ==="

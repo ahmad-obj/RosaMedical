@@ -28,7 +28,8 @@ $copy = $isArabic
         'institution' => 'المؤسسة / المستشفى',
         'location' => 'الدولة / المدينة',
         'notes' => 'ملاحظات',
-        'submit' => 'تجهيز طلب عرض السعر',
+        'submit' => 'إرسال طلب عرض السعر',
+        'prepareWhatsapp' => 'متابعة عبر واتساب',
         'website' => 'الموقع الإلكتروني',
         'whatsapp' => 'فتح رسالة واتساب المجهزة',
         'confirmationReady' => 'سيظهر تأكيد طلب عرض السعر هنا بعد نجاح الإرسال بالبريد الإلكتروني أو فتح رسالة واتساب المجهزة.',
@@ -52,7 +53,8 @@ $copy = $isArabic
         'institution' => 'Institution / Hospital',
         'location' => 'Country / City',
         'notes' => 'Notes',
-        'submit' => 'Prepare quote request',
+        'submit' => 'Send quote request',
+        'prepareWhatsapp' => 'Continue with WhatsApp',
         'website' => 'Website',
         'whatsapp' => 'Open prepared WhatsApp message',
         'confirmationReady' => 'Quote request confirmation will appear here after a successful email handoff or an opened prepared WhatsApp message.',
@@ -72,13 +74,23 @@ wp_enqueue_style('rosa-live-visual-recovery', get_stylesheet_directory_uri() . '
 if ($isArabic && file_exists(get_stylesheet_directory() . '/assets/css/client-preview-rtl.css')) {
     wp_enqueue_style('rosa-client-preview-rtl', get_stylesheet_directory_uri() . '/assets/css/client-preview-rtl.css', ['rosa-client-preview'], $version);
 }
-wp_enqueue_style('rosa-newsletter-banner', get_stylesheet_directory_uri() . '/assets/css/newsletter-banner.css', ['rosa-live-visual-recovery'], $version);
 wp_enqueue_style('rosa-quote-selection', get_stylesheet_directory_uri() . '/assets/css/quote-selection.css', ['rosa-live-visual-recovery'], $version);
 wp_enqueue_style('rosa-quote-request', get_stylesheet_directory_uri() . '/assets/css/quote-request.css', ['rosa-quote-selection'], $version);
 
 wp_enqueue_script('rosa-quote-basket', get_stylesheet_directory_uri() . '/assets/js/quote-basket.js', [], $version, true);
+if (function_exists('rosa_quote_request_legacy_alias_payload')) {
+    wp_add_inline_script(
+        'rosa-quote-basket',
+        'window.RosaQuoteBasketConfig = ' . wp_json_encode(
+            ['legacyAliases' => rosa_quote_request_legacy_alias_payload()],
+            JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
+        ) . ';',
+        'before'
+    );
+}
 wp_enqueue_script('rosa-quote-selection', get_stylesheet_directory_uri() . '/assets/js/quote-selection.js', ['rosa-quote-basket'], $version, true);
-wp_enqueue_script('rosa-quote-request', get_stylesheet_directory_uri() . '/assets/js/quote-request.js', ['rosa-quote-basket'], $version, true);
+rosa_inquiry_assets();
+wp_enqueue_script('rosa-quote-request', get_stylesheet_directory_uri() . '/assets/js/quote-request.js', ['rosa-quote-basket', 'rosa-inquiry-feedback'], (string) filemtime(get_stylesheet_directory() . '/assets/js/quote-request.js'), true);
 wp_enqueue_script('rosa-client-preview', get_stylesheet_directory_uri() . '/assets/js/client-preview.js', [], $version, true);
 
 get_header();
@@ -122,7 +134,7 @@ get_header();
                         <input id="rosa-quote-request-name" name="name" type="text" required autocomplete="name">
 
                         <label for="rosa-quote-request-email"><?php echo esc_html($copy['email']); ?></label>
-                        <input id="rosa-quote-request-email" name="email" type="email" required autocomplete="email">
+                        <input id="rosa-quote-request-email" name="email" type="email" required maxlength="254" autocomplete="email">
 
                         <label for="rosa-quote-request-phone"><?php echo esc_html($copy['phone']); ?></label>
                         <input id="rosa-quote-request-phone" name="phone" type="tel" autocomplete="tel">
@@ -136,7 +148,11 @@ get_header();
                         <label for="rosa-quote-request-notes"><?php echo esc_html($copy['notes']); ?></label>
                         <textarea id="rosa-quote-request-notes" name="notes" rows="5"></textarea>
                     </div>
-                    <button class="rosa-preview-button rosa-preview-button--accent rosa-quote-request-form__submit" type="submit" data-rosa-quote-request-submit><?php echo esc_html($copy['submit']); ?></button>
+                    <?php rosa_inquiry_widget('quote', $locale); ?>
+                    <div class="rosa-inquiry-actions">
+                        <button class="rosa-preview-button rosa-preview-button--accent rosa-quote-request-form__submit" type="submit" data-rosa-quote-request-submit><?php echo esc_html($copy['submit']); ?></button>
+                        <button class="rosa-inquiry-secondary" type="submit" data-inquiry-whatsapp="1"><?php echo esc_html($copy['prepareWhatsapp']); ?></button>
+                    </div>
                     <div class="rosa-quote-request-form__handoff">
                         <p class="rosa-quote-request-form__status" data-rosa-quote-submit-status role="status" aria-live="polite" aria-atomic="true"></p>
                         <a
@@ -158,6 +174,7 @@ get_header();
                         ><?php echo esc_html($copy['confirmationReady']); ?></div>
                     </div>
                 </form>
+                <?php get_template_part('template-parts/client-preview/inquiry-feedback', null, ['locale' => $locale, 'channel' => 'quote']); ?>
             </section>
         </div>
     </div>

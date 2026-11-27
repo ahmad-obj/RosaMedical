@@ -142,7 +142,7 @@ namespace {
     $expectedNames = [
         'home' => ['rosa-home-hero', 'rosa-home-who', 'rosa-home-featured', 'rosa-home-feature-banner', 'rosa-home-promotions', 'rosa-home-why', 'rosa-home-proof'],
         'about' => ['rosa-page-hero-about', 'rosa-about-who', 'rosa-about-stats', 'rosa-about-cards', 'rosa-about-feature', 'rosa-about-why', 'rosa-about-proof'],
-        'contact' => ['rosa-page-hero-contact', 'rosa-contact-layout'],
+        'contact' => ['rosa-page-hero-contact', 'rosa-contact-layout', 'rosa-contact-map'],
     ];
 
     foreach ($expectedNames as $pageType => $names) {

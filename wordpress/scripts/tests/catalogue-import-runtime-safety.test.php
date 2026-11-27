@@ -53,6 +53,20 @@ $parentId = $product->get_id();
 $sentinelName = 'QA client-owned name — must survive routine import';
 $sentinelDescription = 'QA client-owned description — must survive routine import.';
 $originalCategories = $product->get_category_ids();
+$originalImageId = (int) $product->get_image_id();
+$originalImageFile = $originalImageId > 0 ? (string) get_attached_file($originalImageId) : '';
+if ($originalImageId <= 0 || $originalImageFile === '' || ! is_file($originalImageFile)) {
+    rosa_runtime_safety_fail('The media ownership probe requires a real existing canonical product image.');
+}
+$clientImageId = (int) wp_insert_attachment([
+    'post_mime_type' => (string) get_post_mime_type($originalImageId),
+    'post_title' => 'QA client-selected image override',
+    'post_status' => 'inherit',
+], $originalImageFile);
+if ($clientImageId <= 0) {
+    rosa_runtime_safety_fail('The media ownership probe could not create a non-Rosa-managed image attachment.');
+}
+set_post_thumbnail($parentId, $clientImageId);
 
 $product->set_name($sentinelName);
 $product->set_description($sentinelDescription);
@@ -80,5 +94,11 @@ if ($after->get_status() !== 'draft' || $after->get_catalog_visibility() !== 'hi
 if ($after->get_category_ids() !== $originalCategories) {
     rosa_runtime_safety_fail('Routine import overwrote client-managed family assignment.');
 }
+if ((int) get_post_thumbnail_id($parentId) !== $clientImageId) {
+    rosa_runtime_safety_fail('Routine import overwrote a client-selected image that is not marked as Rosa-source-owned.');
+}
 
-echo "PASS: routine catalogue import preserves existing client-managed parent-product fields\n";
+set_post_thumbnail($parentId, $originalImageId);
+wp_delete_post($clientImageId, true);
+
+echo "PASS: routine catalogue import preserves client-managed parent fields and image overrides\n";

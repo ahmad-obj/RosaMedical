@@ -1,0 +1,116 @@
+- generic [active] [ref=f18e1]:
+  - generic [ref=f18e4]:
+    - link "info@rosamedical.org" [ref=f18e5] [cursor=pointer]:
+      - /url: mailto:info@rosamedical.org
+    - link "+966 59 720 4394" [ref=f18e9] [cursor=pointer]:
+      - /url: tel:+966597204394
+  - banner [ref=f18e13]:
+    - generic [ref=f18e14]:
+      - button "Menu" [ref=f18e15] [cursor=pointer]
+      - link "ROSA Medical" [ref=f18e18] [cursor=pointer]:
+        - /url: http://localhost:8088/
+        - img "ROSA Medical" [ref=f18e19]
+      - generic [ref=f18e20]:
+        - link "العربية" [ref=f18e21] [cursor=pointer]:
+          - /url: http://localhost:8088/ar/shop/
+        - link "Request a Quote" [ref=f18e22] [cursor=pointer]:
+          - /url: http://localhost:8088/quote-request/
+  - main [ref=f18e26]:
+    - generic [ref=f18e28]:
+      - heading "Products" [level=1] [ref=f18e29]
+      - paragraph [ref=f18e30]: Browse Rosa medical-instrument products and contact us for catalogue and quotation support.
+      - search [ref=f18e31]:
+        - generic [ref=f18e32]: Search products
+        - searchbox "Search products" [ref=f18e33]: Lambotte
+        - button "Search" [ref=f18e34] [cursor=pointer]
+      - button "Download catalogue PDFs" [ref=f18e36] [cursor=pointer]
+    - generic [ref=f18e39]:
+      - button "Filter & Sort" [ref=f18e40] [cursor=pointer]
+      - region "Catalogue results" [ref=f18e44]:
+        - generic [ref=f18e45]:
+          - generic [ref=f18e46]: Showing 2 instruments
+          - generic [ref=f18e47]:
+            - generic [ref=f18e48]: Sort by
+            - combobox "Sort by" [ref=f18e49] [cursor=pointer]:
+              - option "Featured Catalogue Order" [selected]
+              - 'option "Name: A to Z"'
+              - 'option "Name: Z to A"'
+              - option "Catalogue Reference / SKU"
+        - generic [ref=f18e50]:
+          - article [ref=f18e52]:
+            - link [ref=f18e53] [cursor=pointer]:
+              - /url: http://localhost:8088/product/lambotte/
+              - img "Lambotte" [ref=f18e54]
+            - generic [ref=f18e55]:
+              - generic [ref=f18e56]:
+                - generic [ref=f18e57]: Chisels & Osteotomes
+                - generic [ref=f18e58]: "REF: 36-7201"
+              - heading [level=3] [ref=f18e59]:
+                - link "Lambotte" [ref=f18e60] [cursor=pointer]:
+                  - /url: http://localhost:8088/product/lambotte/
+              - paragraph [ref=f18e61]: Price on request
+              - button "Add to Quote" [ref=f18e63] [cursor=pointer]: + Add to Quote
+          - article [ref=f18e65]:
+            - link [ref=f18e66] [cursor=pointer]:
+              - /url: http://localhost:8088/product/mini-lambotte/
+              - img "Mini Lambotte" [ref=f18e67]
+            - generic [ref=f18e68]:
+              - generic [ref=f18e69]:
+                - generic [ref=f18e70]: Chisels & Osteotomes
+                - generic [ref=f18e71]: "REF: 36-7214"
+              - heading [level=3] [ref=f18e72]:
+                - link "Mini Lambotte" [ref=f18e73] [cursor=pointer]:
+                  - /url: http://localhost:8088/product/mini-lambotte/
+              - paragraph [ref=f18e74]: Price on request
+              - button "Add to Quote" [ref=f18e76] [cursor=pointer]: + Add to Quote
+  - contentinfo [ref=f18e77]:
+    - generic [ref=f18e78]:
+      - generic [ref=f18e79]:
+        - link "ROSA Medical" [ref=f18e80] [cursor=pointer]:
+          - /url: http://localhost:8088/
+          - img "Rosa Medical logo" [ref=f18e81]
+        - paragraph [ref=f18e82]: Medical and surgical instruments with clear catalogue and quotation support.
+      - navigation "Rosa Medical links" [ref=f18e83]:
+        - heading "Explore" [level=2] [ref=f18e84]
+        - link "Home" [ref=f18e85] [cursor=pointer]:
+          - /url: http://localhost:8088/
+        - link "About us" [ref=f18e86] [cursor=pointer]:
+          - /url: http://localhost:8088/about/
+        - link "Products" [ref=f18e87] [cursor=pointer]:
+          - /url: http://localhost:8088/shop/
+        - link "News" [ref=f18e88] [cursor=pointer]:
+          - /url: http://localhost:8088/news/
+      - navigation "Help and contact" [ref=f18e89]:
+        - heading "Help" [level=2] [ref=f18e90]
+        - link "Contact us" [ref=f18e91] [cursor=pointer]:
+          - /url: http://localhost:8088/contact/
+        - link "Request a Quote" [ref=f18e92] [cursor=pointer]:
+          - /url: http://localhost:8088/quote-request/
+          - text: Request a Quote
+          - generic [aria-hidden] [ref=f18e93]: →
+      - generic [ref=f18e94]:
+        - heading "Get in touch" [level=2] [ref=f18e95]
+        - paragraph [ref=f18e96]:
+          - generic [ref=f18e99]: Nahda Road, Exit 17, Al Faisaliyyah, Riyadh 17225, Saudi Arabia
+        - link "+966 59 720 4394" [ref=f18e100] [cursor=pointer]:
+          - /url: tel:+966597204394
+        - link "info@rosamedical.org" [ref=f18e104] [cursor=pointer]:
+          - /url: mailto:info@rosamedical.org
+        - generic "Social media links" [ref=f18e108]:
+          - generic [ref=f18e109]: Follow Rosa Medical
+          - generic [ref=f18e110]:
+            - link "Instagram" [ref=f18e111] [cursor=pointer]:
+              - /url: https://www.instagram.com/rosa_international/
+            - link "Facebook" [ref=f18e116] [cursor=pointer]:
+              - /url: https://www.facebook.com/profile.php?id=61581294504389
+            - link "X" [ref=f18e119] [cursor=pointer]:
+              - /url: https://x.com/rosamedical_sa
+            - link "LinkedIn" [ref=f18e122] [cursor=pointer]:
+              - /url: https://www.linkedin.com/in/rosa-int-l-trading-co-370a74398/?isSelfProfile=true
+    - generic [ref=f18e126]:
+      - generic [ref=f18e127]: © 2026 ROSA Medical
+      - generic [ref=f18e128]: Riyadh, Saudi Arabia
+  - 'button "Review quote request: 0" [ref=f18e129] [cursor=pointer]':
+    - generic [ref=f18e135]: Review quote request
+    - generic [aria-hidden] [ref=f18e136]: "0"
+  - status [ref=f18e137]

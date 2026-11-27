@@ -11,7 +11,7 @@ final class ProductTemplate
     public const META_KEY = '_rosa_product_template';
     public const VERSION_META = '_rosa_product_template_version';
     public const PREVIEW_PRODUCT_META = '_rosa_product_template_preview_product';
-    public const VERSION = '1';
+    public const VERSION = '5';
     public const TITLE = 'Rosa Product Detail';
 
     private static int $activeProductId = 0;
@@ -28,8 +28,7 @@ final class ProductTemplate
     {
         if (! self::isElementorAvailable()
             || ! function_exists('post_type_exists')
-            || ! post_type_exists('elementor_library')
-            || self::templateId() > 0) {
+            || ! post_type_exists('elementor_library')) {
             return;
         }
 
@@ -85,6 +84,7 @@ final class ProductTemplate
                     update_post_meta($existing, self::PREVIEW_PRODUCT_META, $previewId);
                 }
             }
+            self::migrateExisting($existing);
             return $existing;
         }
 
@@ -182,12 +182,92 @@ final class ProductTemplate
             'elements' => [
                 $widget('rosa-product-breadcrumb', 1),
                 $hero,
-                $widget('rosa-product-details', 4),
-                $widget('rosa-product-configurations', 5),
-                $widget('rosa-product-support', 6),
-                $widget('rosa-product-related', 7),
             ],
         ]];
+    }
+
+    /**
+     * Move an installed Rosa-owned Product Detail template to the current
+     * lean structure without replacing unrelated Elementor content. The old
+     * generated lower widgets are identified by their Rosa widget types (and
+     * deterministic IDs when available), so only those nodes are removed;
+     * client-added widgets and container settings remain untouched.
+     */
+    private static function migrateExisting(int $templateId): void
+    {
+        $version = (string) get_post_meta($templateId, self::VERSION_META, true);
+        if ($version !== '' && version_compare($version, self::VERSION, '>=')) {
+            return;
+        }
+
+        $document = self::document($templateId);
+        if (! is_object($document) || ! method_exists($document, 'get_elements_data') || ! method_exists($document, 'save')) {
+            return;
+        }
+
+        $elements = $document->get_elements_data();
+        if (! is_array($elements)) {
+            return;
+        }
+
+        $removedIds = [
+            self::id('product-04-rosa-product-details'),
+            self::id('product-05-rosa-product-configurations'),
+            self::id('product-06-rosa-product-support'),
+            self::id('product-07-rosa-product-related'),
+        ];
+        $removedWidgetTypes = [
+            'rosa-product-details',
+            'rosa-product-configurations',
+            'rosa-product-support',
+            'rosa-product-related',
+        ];
+        $changed = false;
+        $prune = static function (array $nodes) use (&$prune, &$changed, $removedIds, $removedWidgetTypes): array {
+            $kept = [];
+            foreach ($nodes as $node) {
+                if (! is_array($node)) {
+                    $kept[] = $node;
+                    continue;
+                }
+                if (in_array((string) ($node['id'] ?? ''), $removedIds, true)
+                    || in_array((string) ($node['widgetType'] ?? ''), $removedWidgetTypes, true)) {
+                    $changed = true;
+                    continue;
+                }
+                if (isset($node['elements']) && is_array($node['elements'])) {
+                    $node['elements'] = $prune($node['elements']);
+                }
+                $kept[] = $node;
+            }
+            return $kept;
+        };
+        $migrated = $prune($elements);
+
+        if ($changed) {
+            $saved = $document->save(['elements' => $migrated]);
+            // Elementor's document save can return false for an existing
+            // library document even when the element payload is valid. The
+            // template is Rosa-owned, so persist the surgical JSON update
+            // directly as the safe fallback instead of leaving stale widgets
+            // in the live global template.
+            if ($saved !== true) {
+                $encoded = function_exists('wp_json_encode')
+                    ? wp_json_encode($migrated, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)
+                    : json_encode($migrated, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+                if (is_string($encoded)) {
+                    update_post_meta($templateId, '_elementor_data', function_exists('wp_slash') ? wp_slash($encoded) : $encoded);
+                }
+            }
+            if (class_exists('\\Elementor\\Plugin')
+                && isset(\Elementor\Plugin::$instance->files_manager)
+                && is_object(\Elementor\Plugin::$instance->files_manager)
+                && method_exists(\Elementor\Plugin::$instance->files_manager, 'clear_cache')) {
+                \Elementor\Plugin::$instance->files_manager->clear_cache();
+            }
+        }
+
+        update_post_meta($templateId, self::VERSION_META, self::VERSION);
     }
 
     public static function currentProduct(): ?WC_Product
@@ -333,6 +413,23 @@ final class ProductTemplate
         }
 
         return 0;
+    }
+
+    private static function document(int $templateId): object|false
+    {
+        if (! self::isElementorAvailable()
+            || ! isset(\Elementor\Plugin::$instance)
+            || ! is_object(\Elementor\Plugin::$instance)) {
+            return false;
+        }
+
+        $documents = \Elementor\Plugin::$instance->documents ?? null;
+        if (! is_object($documents) || ! method_exists($documents, 'get')) {
+            return false;
+        }
+
+        $document = $documents->get($templateId, false);
+        return is_object($document) ? $document : false;
     }
 
     private static function id(string $key): string

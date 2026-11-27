@@ -9,6 +9,7 @@ use RosaMedical\Core\Admin\RosaAdmin;
 use RosaMedical\Core\Elementor\ElementorIntegration;
 use RosaMedical\Core\Elementor\ElementorRenderCache;
 use RosaMedical\Core\Elementor\ProductTemplate;
+use RosaMedical\Core\Inquiry\VerificationRoutes;
 use RosaMedical\Core\Settings\BusinessSettings;
 use RosaMedical\Core\Settings\ContentSettings;
 use RosaMedical\Core\Settings\MediaSettings;
@@ -42,6 +43,7 @@ final class Plugin
         \RosaMedical\Core\Catalogue\SearchAutocompleteController::init();
         ElementorIntegration::register();
         ProductTemplate::register();
+        VerificationRoutes::register();
 
         // Elementor Free registers template_include at priority 11. Run later so
         // Rosa's global Elementor Product Page remains authoritative only for

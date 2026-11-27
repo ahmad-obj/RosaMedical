@@ -15,6 +15,7 @@ $root = dirname(__DIR__, 2);
 $shopPagePath = $root . '/wp-content/themes/rosa-medical-child/template-parts/client-preview/shop-page.php';
 $functionsPath = $root . '/wp-content/themes/rosa-medical-child/functions.php';
 $cssPath = $root . '/wp-content/themes/rosa-medical-child/assets/css/shop-amazon-layout.css';
+$shopCssPath = $root . '/wp-content/themes/rosa-medical-child/assets/css/shop-live-visual-recovery.css';
 $jsPath = $root . '/wp-content/themes/rosa-medical-child/assets/js/shop-filters-autocomplete.js';
 
 assertTrue(is_file($shopPagePath), "shop-page.php must exist at {$shopPagePath}");
@@ -41,9 +42,15 @@ assertTrue(str_contains($functions, 'shop-filters-autocomplete.js'), 'functions.
 
 // CSS Styles
 $css = file_get_contents($cssPath) ?: '';
+$shopCss = file_get_contents($shopCssPath) ?: '';
 assertTrue(str_contains($css, '.rosa-shop-container'), 'CSS must define .rosa-shop-container');
 assertTrue(str_contains($css, '.rosa-shop-sidebar'), 'CSS must define .rosa-shop-sidebar');
 assertTrue(str_contains($css, '.rosa-shop-products-grid'), 'CSS must define .rosa-shop-products-grid');
+assertTrue(str_contains($css, 'max-width: 100%') && str_contains($css, 'max-height: 100%'), 'Product thumbnails must be allowed to use the full image frame without cropping');
+assertTrue(str_contains($css, 'width: auto') && str_contains($css, 'height: auto'), 'Product thumbnail boxes must preserve their source aspect ratio while bounded by the frame');
+assertTrue(str_contains($css, 'background: #fff'), 'Product image frame must use the source image white background');
+assertTrue(str_contains($css, 'transform: scale(1.05)'), 'Product thumbnail hover zoom must remain available');
+assertTrue(str_contains($shopCss, '.rosa-live-shop-grid .rosa-preview-product__media') && str_contains($shopCss, 'background: #fff'), 'Shop image frames must remain white after the Shop-specific style override');
 assertTrue(str_contains($css, '[dir="rtl"] .rosa-shop-container'), 'CSS must support RTL for shop container');
 
 // JS Filtering Engine

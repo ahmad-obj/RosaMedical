@@ -12,7 +12,7 @@ $cards = [
     ],
     [
         $c('card_2_title','Trusted Quality','جودة موثوقة'),
-        $c('card_2_body','We value consistency, precision, and dependable product standards across the Rosa Medical range.','نقدّر الثبات والدقة ومعايير المنتج الموثوقة في مجموعة روزا ميديكال.'),
+        $c('card_2_body','We value consistency, precision, and dependable product standards across the Rosa Medical range.','نقدّر الثبات والدقة ومعايير المنتج الموثوقة في مجموعة روسا الطبية.'),
         rosa_preview_media_id('about_international'),
         'about-catalogue-support',
     ],

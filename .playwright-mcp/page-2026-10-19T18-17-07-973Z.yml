@@ -1,0 +1,150 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e3]:
+    - generic [ref=e4]: Catalogue and quotation support
+    - generic [ref=e5]:
+      - link "info@rosamedical.org" [ref=e6] [cursor=pointer]:
+        - /url: mailto:info@rosamedical.org
+      - link "+966 59 720 4394" [ref=e10] [cursor=pointer]:
+        - /url: tel:+966597204394
+  - banner [ref=e14]:
+    - generic [ref=e15]:
+      - link "ROSA Medical" [ref=e16] [cursor=pointer]:
+        - /url: http://localhost:8088/
+        - img "ROSA Medical" [ref=e17]
+      - navigation "Primary navigation" [ref=e18]:
+        - link "Home" [ref=e21] [cursor=pointer]:
+          - /url: http://localhost:8088/
+        - link "About us" [ref=e24] [cursor=pointer]:
+          - /url: http://localhost:8088/about/
+        - link "Products" [ref=e27] [cursor=pointer]:
+          - /url: http://localhost:8088/shop/
+        - link "Contact us" [ref=e30] [cursor=pointer]:
+          - /url: http://localhost:8088/contact/
+        - link "News" [ref=e33] [cursor=pointer]:
+          - /url: http://localhost:8088/news/
+      - generic [ref=e34]:
+        - link "العربية" [ref=e35] [cursor=pointer]:
+          - /url: http://localhost:8088/ar/contact/
+        - link "Request a Quote" [ref=e36] [cursor=pointer]:
+          - /url: http://localhost:8088/quote-request/
+  - main [ref=e40]:
+    - generic [ref=e43]:
+      - generic [ref=e48]:
+        - heading "Contact us" [level=1] [ref=e49]
+        - paragraph [ref=e50]: Get in touch and let us know how we can help.
+      - generic [ref=e55]:
+        - article [ref=e56]:
+          - paragraph [ref=e57]: GET IN TOUCH
+          - heading "Let’s start talking about your requirements." [level=2] [ref=e58]
+          - generic [ref=e59]:
+            - article [ref=e60]:
+              - generic [ref=e61]: "01"
+              - generic [ref=e62]:
+                - generic [ref=e63]: Location
+                - strong [ref=e64]: Nahda Road, Exit 17, Al Faisaliyyah, Riyadh 17225, Saudi Arabia
+            - article [ref=e65]:
+              - generic [ref=e66]: "02"
+              - generic [ref=e67]:
+                - generic [ref=e68]: Call us
+                - link "+966 59 720 4394" [ref=e69] [cursor=pointer]:
+                  - /url: tel:+966597204394
+            - article [ref=e70]:
+              - generic [ref=e71]: "03"
+              - generic [ref=e72]:
+                - generic [ref=e73]: Email us
+                - link "info@rosamedical.org" [ref=e74] [cursor=pointer]:
+                  - /url: mailto:info@rosamedical.org
+          - generic "Social media links" [ref=e75]:
+            - generic [ref=e76]: Follow Rosa Medical
+            - generic [ref=e77]:
+              - link "Instagram" [ref=e78] [cursor=pointer]:
+                - /url: https://www.instagram.com/rosa_international/
+              - link "Facebook" [ref=e83] [cursor=pointer]:
+                - /url: https://www.facebook.com/profile.php?id=61581294504389
+              - link "X" [ref=e86] [cursor=pointer]:
+                - /url: https://x.com/rosamedical_sa
+              - link "LinkedIn" [ref=e89] [cursor=pointer]:
+                - /url: https://www.linkedin.com/in/rosa-int-l-trading-co-370a74398/?isSelfProfile=true
+        - article [ref=e93]:
+          - heading "Send us a message" [level=2] [ref=e94]
+          - generic [ref=e95]:
+            - generic [ref=e96]:
+              - text: Name
+              - textbox "Name" [ref=e97]
+            - generic [ref=e98]:
+              - text: Phone
+              - textbox "Phone" [ref=e99]
+            - generic [ref=e100]:
+              - text: Subject
+              - textbox "Subject" [ref=e101]
+            - generic [ref=e102]:
+              - text: Email
+              - textbox "Email" [ref=e103]
+            - generic [ref=e104]:
+              - text: Message
+              - textbox "Message" [ref=e105]
+            - link "Send Message" [ref=e106] [cursor=pointer]:
+              - /url: mailto:info@rosamedical.org
+      - generic [ref=e110]:
+        - generic [ref=e111]:
+          - paragraph [ref=e112]: Location
+          - heading "Find our Riyadh location" [level=2] [ref=e113]
+          - paragraph [ref=e114]: Nahda Road, Exit 17, Al Faisaliyyah, Riyadh 17225, Saudi Arabia
+        - generic [ref=e115]:
+          - iframe [ref=e116]:
+            - generic [ref=f1e3]:
+              - region "Map" [ref=f1e7]
+              - iframe [aria-hidden] [ref=f1e12]
+          - generic [ref=e117]:
+            - generic [ref=e118]: Nahda Road, Exit 17, Al Faisaliyyah, Riyadh 17225, Saudi Arabia
+            - link "Open in Google Maps" [ref=e119] [cursor=pointer]:
+              - /url: https://maps.app.goo.gl/uMhszJDthJXUzdPz5
+  - contentinfo [ref=e120]:
+    - generic [ref=e121]:
+      - generic [ref=e122]:
+        - link "ROSA Medical" [ref=e123] [cursor=pointer]:
+          - /url: http://localhost:8088/
+          - img "Rosa Medical logo" [ref=e124]
+        - paragraph [ref=e125]: Medical and surgical instruments with clear catalogue and quotation support.
+      - navigation "Rosa Medical links" [ref=e126]:
+        - heading "Explore" [level=2] [ref=e127]
+        - link "Home" [ref=e128] [cursor=pointer]:
+          - /url: http://localhost:8088/
+        - link "About us" [ref=e129] [cursor=pointer]:
+          - /url: http://localhost:8088/about/
+        - link "Products" [ref=e130] [cursor=pointer]:
+          - /url: http://localhost:8088/shop/
+        - link "News" [ref=e131] [cursor=pointer]:
+          - /url: http://localhost:8088/news/
+      - navigation "Help and contact" [ref=e132]:
+        - heading "Help" [level=2] [ref=e133]
+        - link "Contact us" [ref=e134] [cursor=pointer]:
+          - /url: http://localhost:8088/contact/
+        - link "Request a Quote" [ref=e135] [cursor=pointer]:
+          - /url: http://localhost:8088/quote-request/
+          - text: Request a Quote
+          - generic [aria-hidden] [ref=e136]: →
+      - generic [ref=e137]:
+        - heading "Get in touch" [level=2] [ref=e138]
+        - paragraph [ref=e139]:
+          - generic [ref=e142]: Nahda Road, Exit 17, Al Faisaliyyah, Riyadh 17225, Saudi Arabia
+        - link "+966 59 720 4394" [ref=e143] [cursor=pointer]:
+          - /url: tel:+966597204394
+        - link "info@rosamedical.org" [ref=e147] [cursor=pointer]:
+          - /url: mailto:info@rosamedical.org
+        - generic "Social media links" [ref=e151]:
+          - generic [ref=e152]: Follow Rosa Medical
+          - generic [ref=e153]:
+            - link "Instagram" [ref=e154] [cursor=pointer]:
+              - /url: https://www.instagram.com/rosa_international/
+            - link "Facebook" [ref=e159] [cursor=pointer]:
+              - /url: https://www.facebook.com/profile.php?id=61581294504389
+            - link "X" [ref=e162] [cursor=pointer]:
+              - /url: https://x.com/rosamedical_sa
+            - link "LinkedIn" [ref=e165] [cursor=pointer]:
+              - /url: https://www.linkedin.com/in/rosa-int-l-trading-co-370a74398/?isSelfProfile=true
+    - generic [ref=e169]:
+      - generic [ref=e170]: © 2026 ROSA Medical
+      - generic [ref=e171]: Riyadh, Saudi Arabia
+  - generic [ref=e172]: desktop
+  - status [ref=e173]

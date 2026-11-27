@@ -2,6 +2,9 @@
 /**
  * Virtual quotation-request routes, canonical Woo presentation data and protected handoff submission.
  */
+use RosaMedical\Core\Inquiry\Submission;
+use RosaMedical\Core\Inquiry\VerificationService;
+
 if (! defined('ABSPATH')) {
     exit;
 }
@@ -76,12 +79,19 @@ function rosa_quote_request_catalog_payload(): array
                     continue;
                 }
 
+                $variationImageId = (int) $variation->get_image_id();
+                $imageId = $variationImageId > 0 ? $variationImageId : (int) $product->get_image_id();
+                $imageUrl = $imageId > 0
+                    ? (string) (wp_get_attachment_image_url($imageId, 'medium') ?: '')
+                    : '';
+
                 $rows[] = [
                     'productId' => $productId,
                     'variationId' => (int) $variation->get_id(),
                     'sku' => $sku,
                     'title' => $title,
                     'configuration' => rosa_quote_request_variation_configuration($product, $variation, $sku),
+                    'imageUrl' => $imageUrl,
                 ];
             }
             continue;
@@ -92,12 +102,114 @@ function rosa_quote_request_catalog_payload(): array
             continue;
         }
 
+        $imageUrl = $product->get_image_id() > 0
+            ? (string) (wp_get_attachment_image_url($product->get_image_id(), 'medium') ?: '')
+            : '';
+
         $rows[] = [
             'productId' => $productId,
             'variationId' => 0,
             'sku' => $sku,
             'title' => $title,
-            'configuration' => $sku,
+            'configuration' => rosa_quote_request_workbook_configuration($productId) ?: $sku,
+            'imageUrl' => $imageUrl,
+        ];
+    }
+
+    return $rows;
+}
+
+/**
+ * Publish only the narrow identity/display mapping needed to rehydrate old
+ * persisted quote lines after a source-verified duplicate is archived.
+ * These values are presentation hints; the submission endpoint validates the
+ * alias and target against WooCommerce again before preparing a request.
+ *
+ * @return list<array<string, mixed>>
+ */
+function rosa_quote_request_legacy_alias_payload(): array
+{
+    if (! function_exists('get_posts') || ! function_exists('wc_get_product')) {
+        return [];
+    }
+
+    $aliases = get_posts([
+        'post_type' => 'product',
+        'post_status' => 'any',
+        'post_parent' => 0,
+        'posts_per_page' => -1,
+        'fields' => 'ids',
+        'meta_query' => [
+            [
+                'key' => '_rosa_legacy_alias_to_product_id',
+                'compare' => 'EXISTS',
+            ],
+            [
+                'relation' => 'OR',
+                [
+                    'key' => '_rosa_legacy_alias_reference',
+                    'compare' => 'EXISTS',
+                ],
+                [
+                    'key' => '_rosa_legacy_alias_variations',
+                    'compare' => 'EXISTS',
+                ],
+            ],
+        ],
+    ]);
+
+    $rows = [];
+    foreach (is_array($aliases) ? $aliases : [] as $aliasId) {
+        $aliasId = (int) $aliasId;
+        $targetId = (int) get_post_meta($aliasId, '_rosa_legacy_alias_to_product_id', true);
+        $reference = trim((string) get_post_meta($aliasId, '_rosa_legacy_alias_reference', true));
+        $legacyVariations = get_post_meta($aliasId, '_rosa_legacy_alias_variations', true);
+        $target = $targetId > 0 ? wc_get_product($targetId) : null;
+        if ($aliasId <= 0 || ! ($target instanceof WC_Product) || $target->get_status() !== 'publish') {
+            continue;
+        }
+
+        if ($target instanceof WC_Product_Variable && is_array($legacyVariations)) {
+            foreach ($legacyVariations as $legacyVariation) {
+                $variationId = (int) ($legacyVariation['variationId'] ?? 0);
+                $sku = trim((string) ($legacyVariation['sku'] ?? ''));
+                $variation = $variationId > 0 ? wc_get_product($variationId) : null;
+                if ($variationId <= 0 || $sku === '' || ! ($variation instanceof WC_Product_Variation)
+                    || $variation->get_status() !== 'publish'
+                    || (int) $variation->get_parent_id() !== $targetId
+                    || trim((string) $variation->get_sku()) !== $sku) {
+                    continue;
+                }
+
+                $variationImageId = (int) $variation->get_image_id();
+                $imageId = $variationImageId > 0 ? $variationImageId : (int) $target->get_image_id();
+                $configuration = rosa_quote_request_variation_configuration($target, $variation, '');
+                $rows[] = [
+                    'source' => ['productId' => $aliasId, 'variationId' => $variationId, 'sku' => $sku],
+                    'target' => ['productId' => $targetId, 'variationId' => $variationId, 'sku' => $sku],
+                    'title' => trim((string) $target->get_name()),
+                    'configuration' => $configuration === $sku ? '' : $configuration,
+                    'imageUrl' => $imageId > 0
+                        ? (string) (wp_get_attachment_image_url($imageId, 'medium') ?: '')
+                        : '',
+                ];
+            }
+            continue;
+        }
+
+        if ($reference === '' || $target instanceof WC_Product_Variable
+            || rosa_preview_product_reference($target) !== $reference) {
+            continue;
+        }
+        $imageId = (int) $target->get_image_id();
+        $rows[] = [
+            'source' => ['productId' => $aliasId, 'variationId' => 0, 'sku' => $reference],
+            'target' => ['productId' => $targetId, 'variationId' => 0, 'sku' => $reference],
+            'title' => trim((string) $target->get_name()),
+            'configuration' => '',
+            'imageUrl' => $imageId > 0
+                ? (string) (wp_get_attachment_image_url($imageId, 'medium') ?: '')
+                : '',
         ];
     }
 
@@ -136,17 +248,14 @@ function rosa_quote_submission_endpoint(): string
     return admin_url('admin-ajax.php?action=' . rawurlencode(ROSA_QUOTE_SUBMIT_ACTION));
 }
 
+function rosa_quote_request_workbook_configuration(int $productId): string
+{
+    return trim((string) get_post_meta($productId, '_rosa_workbook_configuration', true));
+}
+
 function rosa_quote_submission_nonce(): string
 {
     return wp_create_nonce(ROSA_QUOTE_SUBMIT_NONCE_ACTION);
-}
-
-function rosa_quote_submission_reject(string $message, int $status = 422): void
-{
-    wp_send_json([
-        'accepted' => false,
-        'message' => $message,
-    ], $status);
 }
 
 function rosa_quote_submission_clean_text($value, int $maxLength): string
@@ -189,7 +298,42 @@ function rosa_quote_submission_canonical_item(array $candidate): ?array
     }
 
     $product = wc_get_product((int) $productId);
-    if (! ($product instanceof WC_Product) || $product->get_status() !== 'publish') {
+    if (! ($product instanceof WC_Product)) {
+        return null;
+    }
+
+    if ($product->get_status() !== 'publish') {
+        $aliasTargetId = (int) get_post_meta((int) $productId, '_rosa_legacy_alias_to_product_id', true);
+        $aliasReference = trim((string) get_post_meta((int) $productId, '_rosa_legacy_alias_reference', true));
+        $target = $aliasTargetId > 0 ? wc_get_product($aliasTargetId) : null;
+        if (! ($target instanceof WC_Product) || $target->get_status() !== 'publish') {
+            return null;
+        }
+
+        if ((int) $variationId > 0) {
+            $legacyVariations = get_post_meta((int) $productId, '_rosa_legacy_alias_variations', true);
+            $mappedVariation = null;
+            foreach (is_array($legacyVariations) ? $legacyVariations : [] as $legacyVariation) {
+                if ((int) ($legacyVariation['variationId'] ?? 0) === (int) $variationId
+                    && trim((string) ($legacyVariation['sku'] ?? '')) === $sku) {
+                    $mappedVariation = $legacyVariation;
+                    break;
+                }
+            }
+            if (! $target instanceof WC_Product_Variable || ! is_array($mappedVariation)) {
+                return null;
+            }
+        } elseif ($aliasReference === '' || $aliasReference !== $sku
+            || $target instanceof WC_Product_Variable
+            || rosa_preview_product_reference($target) !== $aliasReference) {
+            return null;
+        }
+
+        $product = $target;
+        $productId = $aliasTargetId;
+    }
+
+    if ($product->get_status() !== 'publish') {
         return null;
     }
 
@@ -236,7 +380,7 @@ function rosa_quote_submission_canonical_item(array $candidate): ?array
         'sku' => $canonicalSku,
         'quantity' => (int) $quantity,
         'title' => $title,
-        'configuration' => $canonicalSku,
+        'configuration' => rosa_quote_request_workbook_configuration((int) $productId),
     ];
 }
 
@@ -245,7 +389,7 @@ function rosa_quote_submission_message(array $customer, array $items, string $lo
     $isArabic = $locale === 'ar';
     $labels = $isArabic
         ? [
-            'heading' => 'طلب عرض سعر من ROSA Medical',
+            'heading' => 'طلب عرض سعر من روسا الطبية',
             'name' => 'الاسم',
             'email' => 'البريد الإلكتروني',
             'phone' => 'واتساب / الهاتف',
@@ -295,71 +439,50 @@ function rosa_quote_submission_message(array $customer, array $items, string $lo
     return trim(implode("\n", $lines));
 }
 
-function rosa_quote_submission_recipient(): string
+function rosa_inquiry_handle_quote(array $decoded, string $locale, string $source): array|WP_Error
 {
-    $configured = function_exists('rosa_theme_business_value')
-        ? trim((string) rosa_theme_business_value('email', ''))
-        : '';
-    if ($configured !== '' && is_email($configured)) {
-        return $configured;
+    $error = Submission::validateForm($decoded, ROSA_QUOTE_SUBMIT_NONCE_ACTION);
+    if ($error !== null) {
+        return $error;
     }
 
-    return sanitize_email((string) get_option('admin_email', ''));
-}
-
-function rosa_quote_submission_handle(): void
-{
-    if (strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? '')) !== 'POST') {
-        rosa_quote_submission_reject('POST required.', 405);
+    $operation = $decoded['operation'] ?? 'email';
+    if (! in_array($operation, ['email', 'whatsapp'], true)) {
+        return VerificationService::error('invalid_submission', 422);
     }
-
-    $decoded = json_decode((string) file_get_contents('php://input'), true);
-    if (! is_array($decoded)) {
-        rosa_quote_submission_reject('Invalid request payload.', 400);
-    }
-
-    $nonce = rosa_quote_submission_clean_text($decoded['nonce'] ?? '', 128);
-    if ($nonce === '' || ! wp_verify_nonce($nonce, ROSA_QUOTE_SUBMIT_NONCE_ACTION)) {
-        rosa_quote_submission_reject('Invalid quotation nonce.', 403);
-    }
-
-    if (rosa_quote_submission_clean_text($decoded['website'] ?? '', 255) !== '') {
-        rosa_quote_submission_reject('Invalid submission.', 422);
+    if ($operation === 'email' && ! VerificationService::enabled()) {
+        return VerificationService::error('unavailable', 503);
     }
 
     $customerRaw = isset($decoded['customer']) && is_array($decoded['customer']) ? $decoded['customer'] : [];
     $customer = [
         'name' => rosa_quote_submission_clean_text($customerRaw['name'] ?? '', 160),
-        'email' => sanitize_email(is_scalar($customerRaw['email'] ?? null) ? (string) $customerRaw['email'] : ''),
+        'email' => Submission::email($customerRaw['email'] ?? null),
         'phone' => rosa_quote_submission_clean_text($customerRaw['phone'] ?? '', 80),
         'institution' => rosa_quote_submission_clean_text($customerRaw['institution'] ?? '', 200),
         'location' => rosa_quote_submission_clean_text($customerRaw['location'] ?? '', 200),
         'notes' => rosa_quote_submission_clean_notes($customerRaw['notes'] ?? ''),
     ];
 
-    if ($customer['name'] === '') {
-        rosa_quote_submission_reject('Name is required.', 422);
-    }
-    if ($customer['email'] === '' || ! is_email($customer['email'])) {
-        rosa_quote_submission_reject('A valid email address is required.', 422);
+    if ($customer['name'] === '' || $customer['email'] === '') {
+        return VerificationService::error('invalid_submission', 422);
     }
 
-    $locale = ($decoded['locale'] ?? '') === 'ar' ? 'ar' : 'en';
     $incomingItems = isset($decoded['items']) && is_array($decoded['items']) ? $decoded['items'] : [];
     if ($incomingItems === [] || count($incomingItems) > ROSA_QUOTE_SUBMIT_MAX_ITEMS) {
-        rosa_quote_submission_reject('Select at least one valid instrument.', 422);
+        return VerificationService::error('invalid_selection', 422);
     }
 
     $canonicalItems = [];
     $indexByIdentity = [];
     foreach ($incomingItems as $candidate) {
         if (! is_array($candidate)) {
-            rosa_quote_submission_reject('Invalid instrument selection.', 422);
+            return VerificationService::error('invalid_selection', 422);
         }
 
         $item = rosa_quote_submission_canonical_item($candidate);
         if ($item === null) {
-            rosa_quote_submission_reject('Instrument identity could not be verified.', 422);
+            return VerificationService::error('invalid_selection', 422);
         }
 
         $key = $item['productId'] . ':' . $item['variationId'] . ':' . $item['sku'];
@@ -367,7 +490,7 @@ function rosa_quote_submission_handle(): void
             $index = $indexByIdentity[$key];
             $nextQuantity = $canonicalItems[$index]['quantity'] + $item['quantity'];
             if ($nextQuantity > ROSA_QUOTE_SUBMIT_MAX_QUANTITY) {
-                rosa_quote_submission_reject('Instrument quantity is too large.', 422);
+                return VerificationService::error('invalid_selection', 422);
             }
             $canonicalItems[$index]['quantity'] = $nextQuantity;
             continue;
@@ -378,34 +501,24 @@ function rosa_quote_submission_handle(): void
     }
 
     $message = rosa_quote_submission_message($customer, $canonicalItems, $locale);
-    $recipient = rosa_quote_submission_recipient();
-    $subjectInstitution = $customer['institution'] !== '' ? $customer['institution'] : $customer['name'];
-    $subject = $locale === 'ar'
-        ? 'طلب عرض سعر - ' . $subjectInstitution
-        : 'Quotation inquiry - ' . $subjectInstitution;
-    $headers = [
-        'Content-Type: text/plain; charset=UTF-8',
-        'Reply-To: ' . $customer['name'] . ' <' . $customer['email'] . '>',
+    $whatsapp = [
+        'prepared' => true,
+        'url' => 'https://wa.me/' . ROSA_QUOTE_WHATSAPP_NUMBER . '?text=' . rawurlencode($message),
     ];
+    if ($operation === 'whatsapp') {
+        return ['state' => 'whatsapp_prepared', 'whatsapp' => $whatsapp];
+    }
 
-    $mailSent = (bool) wp_mail($recipient, $subject, $message, $headers);
-    $whatsappUrl = 'https://wa.me/' . ROSA_QUOTE_WHATSAPP_NUMBER . '?text=' . rawurlencode($message);
-
-    wp_send_json([
-        'accepted' => true,
-        'email' => [
-            'attempted' => true,
-            'sent' => $mailSent,
-        ],
-        'whatsapp' => [
-            'prepared' => true,
-            'url' => $whatsappUrl,
-        ],
-    ], 200);
+    $institution = $customer['institution'] !== '' ? $customer['institution'] : $customer['name'];
+    $subject = ($locale === 'ar' ? 'طلب عرض سعر - ' : 'Quotation inquiry - ') . $institution;
+    return VerificationService::start('quote', $locale, [
+        'email' => $customer['email'],
+        'subject' => $subject,
+        'body' => $message,
+        'items' => $canonicalItems,
+    ], is_string($decoded['attempt'] ?? null) ? $decoded['attempt'] : '',
+        is_string($decoded['challenge'] ?? null) ? $decoded['challenge'] : '', $source);
 }
-
-add_action('wp_ajax_nopriv_' . ROSA_QUOTE_SUBMIT_ACTION, 'rosa_quote_submission_handle');
-add_action('wp_ajax_' . ROSA_QUOTE_SUBMIT_ACTION, 'rosa_quote_submission_handle');
 
 add_action('init', static function (): void {
     add_rewrite_rule('^quote-request/?$', 'index.php?rosa_quote_request=1&rosa_quote_locale=en', 'top');

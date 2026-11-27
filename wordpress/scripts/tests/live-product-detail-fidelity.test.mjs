@@ -30,12 +30,10 @@ async function assertProductDetailTopology(page) {
   assert.equal(await page.locator('.rosa-product-detail').count(), 1, `${productPath} must render the Rosa product-detail surface`);
   assert.equal(await page.locator('[data-preview-product-breadcrumb]').count(), 1, `${productPath} must render the frozen live breadcrumb`);
   assert.equal(await page.locator('[data-preview-product-gallery]').count(), 1, `${productPath} must render the frozen live product/gallery block`);
-  assert.equal(await page.locator('[data-preview-product-thumbnails]').count(), 1, `${productPath} must render the product thumbnail strip`);
+  assert.ok(await page.locator('[data-preview-product-gallery] img, [data-preview-product-gallery] .rosa-preview-media-slot').count() >= 1, `${productPath} must render the primary product image or trusted fallback`);
   assert.equal(await page.locator('[data-preview-product-summary]').count(), 1, `${productPath} must render the main product information column`);
-  assert.equal(await page.locator('[data-preview-product-support]').count(), 1, `${productPath} must render the numbered procurement-support panel`);
-  assert.equal(await page.locator('[data-preview-product-configurations]').count(), 1, `${productPath} must render the description/configuration section`);
-  assert.equal(await page.locator('[data-preview-product-related]').count(), 1, `${productPath} must render related products before the shared quotation CTA`);
-  assert.equal(await page.locator('.rosa-preview-prefooter').count(), 1, `${productPath} must preserve the shared quotation CTA`);
+  assert.equal(await page.locator('[data-preview-product-support], [data-preview-product-configurations], [data-preview-product-related], .rosa-product-detail__tabs').count(), 0, `${productPath} must not render redundant lower Product Detail sections`);
+  assert.equal(await page.locator('.rosa-preview-prefooter').count(), 0, `${productPath} must not render the retired shared quotation CTA`);
 
   const text = (await page.locator('.rosa-product-detail').textContent()) || '';
   assert.match(text, /Stevens Scissors/, `${productPath} must preserve the Woo product name`);
@@ -43,20 +41,6 @@ async function assertProductDetailTopology(page) {
   assert.match(text, /04-0911/, `${productPath} must preserve curved SKU 04-0911`);
   assert.match(text, /Straight/, `${productPath} must preserve the Straight configuration`);
   assert.match(text, /Curved/, `${productPath} must preserve the Curved configuration`);
-
-  const supportSteps = await page.locator('[data-preview-product-support] [data-preview-product-support-step]').count();
-  assert.ok(supportSteps >= 3, `${productPath} must expose the numbered procurement-support steps; found ${supportSteps}`);
-
-  const configurations = await page.locator('[data-preview-product-configurations] article[data-variation-id]').count();
-  assert.equal(configurations, 2, `${productPath} must render exactly the two real Woo variations for the representative fixture`);
-
-  const order = await page.evaluate(() => {
-    const related = document.querySelector('[data-preview-product-related]');
-    const prefooter = document.querySelector('.rosa-preview-prefooter');
-    if (!related || !prefooter) return false;
-    return Boolean(related.compareDocumentPosition(prefooter) & Node.DOCUMENT_POSITION_FOLLOWING);
-  });
-  assert.equal(order, true, `${productPath} must render related products before the shared quotation CTA`);
 
   await assertNoHorizontalOverflow(page);
 }

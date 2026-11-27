@@ -44,7 +44,7 @@ $controlsClasses = 'home-family-gallery__controls home-family-gallery__mobile-co
                 <button type="button" class="home-family-gallery__arrow" data-family-gallery-prev aria-label="<?php echo esc_attr($locale === 'ar' ? 'العائلة السابقة' : 'Previous family'); ?>"><span aria-hidden="true">←</span></button>
                 <button type="button" class="home-family-gallery__arrow" data-family-gallery-next aria-label="<?php echo esc_attr($locale === 'ar' ? 'العائلة التالية' : 'Next family'); ?>"><span aria-hidden="true">→</span></button>
             </div>
-            <ul class="<?php echo esc_attr($galleryClasses); ?>" data-home-family-gallery aria-label="<?php echo esc_attr($locale === 'ar' ? 'منتجات روزا' : 'ROSA products'); ?>">
+            <ul class="<?php echo esc_attr($galleryClasses); ?>" data-home-family-gallery aria-label="<?php echo esc_attr($locale === 'ar' ? 'منتجات روسا' : 'ROSA products'); ?>">
                 <?php foreach ($families as $family) :
                     $slug = (string) $family->slug;
                     $name = $family instanceof \RosaMedical\Core\Catalogue\FamilyModel ? $family->getDisplayName($locale) : (string) $family->name;

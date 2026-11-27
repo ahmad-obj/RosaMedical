@@ -1,0 +1,242 @@
+- generic [active] [ref=f14e1]:
+  - generic [ref=f14e4]:
+    - link "info@rosamedical.org" [ref=f14e5] [cursor=pointer]:
+      - /url: mailto:info@rosamedical.org
+    - link "+966 59 720 4394" [ref=f14e9] [cursor=pointer]:
+      - /url: tel:+966597204394
+  - banner [ref=f14e13]:
+    - generic [ref=f14e14]:
+      - button "Menu" [ref=f14e15] [cursor=pointer]
+      - link "ROSA Medical" [ref=f14e18] [cursor=pointer]:
+        - /url: http://localhost:8088/
+        - img "ROSA Medical" [ref=f14e19]
+      - generic [ref=f14e20]:
+        - link "العربية" [ref=f14e21] [cursor=pointer]:
+          - /url: http://localhost:8088/ar/
+        - link "Request a Quote" [ref=f14e22] [cursor=pointer]:
+          - /url: http://localhost:8088/quote-request/
+  - main [ref=f14e26]:
+    - generic [ref=f14e29]:
+      - region "Homepage banners" [ref=f14e32]:
+        - generic "1 of 4" [ref=f14e33]:
+          - img "Gloved hand selecting a surgical instrument from an arranged set" [ref=f14e36]
+        - generic [ref=f14e38]:
+          - heading "Surgical instruments for professional procurement." [level=1] [ref=f14e39]
+          - paragraph [ref=f14e40]: Explore Rosa instrument families and contact our team for catalogue and quotation support.
+          - link "Browse products" [ref=f14e41] [cursor=pointer]:
+            - /url: http://localhost:8088/shop/
+        - group "Homepage banner slides" [ref=f14e42]:
+          - button "Go to slide 1" [ref=f14e43] [cursor=pointer]:
+            - generic [ref=f14e44]: Slide 1
+          - button "Go to slide 2" [ref=f14e45] [cursor=pointer]:
+            - generic [ref=f14e46]: Slide 2
+          - button "Go to slide 3" [ref=f14e47] [cursor=pointer]:
+            - generic [ref=f14e48]: Slide 3
+          - button "Go to slide 4" [ref=f14e49] [cursor=pointer]:
+            - generic [ref=f14e50]: Slide 4
+      - generic [ref=f14e54]:
+        - generic [ref=f14e55]:
+          - paragraph [ref=f14e56]: Who we are
+          - heading "Expect more than an instrument catalogue." [level=2] [ref=f14e57]
+          - paragraph [ref=f14e58]: Rosa helps professional buyers identify instrument families, confirm catalogue references and prepare a clear quotation request.
+          - link "Discover Rosa" [ref=f14e59] [cursor=pointer]:
+            - /url: http://localhost:8088/about/
+        - img "Rosa procurement team media" [ref=f14e61]
+        - generic [ref=f14e62]:
+          - generic [ref=f14e63]:
+            - strong [ref=f14e64]: 1000+
+            - generic [ref=f14e65]: Happy Customers
+          - generic [ref=f14e66]:
+            - strong [ref=f14e67]: 10K+
+            - generic [ref=f14e68]: Products Sold
+          - generic [ref=f14e69]:
+            - strong [ref=f14e70]: 8+
+            - generic [ref=f14e71]: Years Experience
+      - generic [ref=f14e75]:
+        - generic [ref=f14e76]:
+          - generic [ref=f14e77]:
+            - generic [ref=f14e78]:
+              - paragraph [ref=f14e79]: Rosa catalogue
+              - heading "Featured Products" [level=2] [ref=f14e80]
+            - link "View all products" [ref=f14e81] [cursor=pointer]:
+              - /url: http://localhost:8088/shop/
+          - generic [ref=f14e82]:
+            - article [ref=f14e83]:
+              - link [ref=f14e84] [cursor=pointer]:
+                - /url: http://localhost:8088/product/long-handle/
+                - img "Adjustable Scalpel Handle" [ref=f14e85]
+              - generic [ref=f14e86]:
+                - generic [ref=f14e87]:
+                  - generic [ref=f14e88]: Knives
+                  - generic [ref=f14e89]: "REF: 18-0647"
+                - heading [level=3] [ref=f14e90]:
+                  - link "Adjustable Scalpel Handle" [ref=f14e91] [cursor=pointer]:
+                    - /url: http://localhost:8088/product/long-handle/
+                - paragraph [ref=f14e92]: Price on request
+                - button "Add to Quote" [ref=f14e94] [cursor=pointer]: + Add to Quote
+            - article [ref=f14e95]:
+              - link [ref=f14e96] [cursor=pointer]:
+                - /url: http://localhost:8088/product/bandage-scissors-regular/
+                - img "Bandage Scissors, Regular" [ref=f14e97]
+              - generic [ref=f14e98]:
+                - generic [ref=f14e99]:
+                  - generic [ref=f14e100]: Scissors
+                  - generic [ref=f14e101]: "REF: 04-3101"
+                - heading [level=3] [ref=f14e102]:
+                  - link "Bandage Scissors, Regular" [ref=f14e103] [cursor=pointer]:
+                    - /url: http://localhost:8088/product/bandage-scissors-regular/
+                - paragraph [ref=f14e104]: Price on request
+                - button "Add to Quote" [ref=f14e106] [cursor=pointer]: + Add to Quote
+            - article [ref=f14e107]:
+              - link [ref=f14e108] [cursor=pointer]:
+                - /url: http://localhost:8088/product/landolt-tumor-grasping-forceps/
+                - img "Landolt Tumor Grasping Forceps" [ref=f14e109]
+                - generic: Reference image
+              - generic [ref=f14e110]:
+                - generic [ref=f14e111]:
+                  - generic [ref=f14e112]: Punches
+                  - generic [ref=f14e113]: "REF: 38-5102"
+                - heading [level=3] [ref=f14e114]:
+                  - link "Landolt Tumor Grasping Forceps" [ref=f14e115] [cursor=pointer]:
+                    - /url: http://localhost:8088/product/landolt-tumor-grasping-forceps/
+                - paragraph [ref=f14e116]: Price on request
+                - button "Add to Quote" [ref=f14e118] [cursor=pointer]: + Add to Quote
+            - article [ref=f14e119]:
+              - link [ref=f14e120] [cursor=pointer]:
+                - /url: http://localhost:8088/product/alexander-chisel/
+                - img "Alexander Chisel" [ref=f14e121]
+              - generic [ref=f14e122]:
+                - generic [ref=f14e123]:
+                  - generic [ref=f14e124]: Chisels & Osteotomes
+                  - generic [ref=f14e125]: "REF: 36-6831"
+                - heading [level=3] [ref=f14e126]:
+                  - link "Alexander Chisel" [ref=f14e127] [cursor=pointer]:
+                    - /url: http://localhost:8088/product/alexander-chisel/
+                - paragraph [ref=f14e128]: Price on request
+                - button "Add to Quote" [ref=f14e130] [cursor=pointer]: + Add to Quote
+        - complementary "Procurement support" [ref=f14e131]:
+          - article [ref=f14e132]:
+            - generic [ref=f14e136]:
+              - heading "Catalogue references" [level=3] [ref=f14e137]
+              - paragraph [ref=f14e138]: Find the right family and reference.
+          - article [ref=f14e139]:
+            - generic [ref=f14e143]:
+              - heading "Configuration clarity" [level=3] [ref=f14e144]
+              - paragraph [ref=f14e145]: Review available instrument options before you request a quote.
+          - article [ref=f14e146]:
+            - generic [ref=f14e150]:
+              - heading "Quotation support" [level=3] [ref=f14e151]
+              - paragraph [ref=f14e152]: Share your requirement for a clear procurement conversation.
+      - generic [ref=f14e155]:
+        - img "Rosa catalogue support media" [ref=f14e156]
+        - generic [ref=f14e157]:
+          - paragraph [ref=f14e158]: Procurement support
+          - heading "From catalogue reference to a clear quotation request." [level=2] [ref=f14e159]
+          - paragraph [ref=f14e160]: Browse instruments by family and share the exact references your procurement team needs.
+          - link "Contact us" [ref=f14e161] [cursor=pointer]:
+            - /url: http://localhost:8088/contact/
+      - region [ref=f14e164]:
+        - generic [ref=f14e165]:
+          - heading "Our range of products" [level=2] [ref=f14e166]
+          - generic [ref=f14e167]:
+            - generic "Product family navigation" [ref=f14e168]:
+              - button "Previous family" [ref=f14e169] [cursor=pointer]: ←
+              - button "Next family" [ref=f14e170] [cursor=pointer]: →
+            - list "ROSA products" [ref=f14e171]:
+              - listitem [ref=f14e172]:
+                - link "Open Scissors catalogue" [ref=f14e173] [cursor=pointer]:
+                  - /url: http://localhost:8088/wp-content/uploads/2026/09/rosa-scissors-catalogue-1.pdf
+                  - img "Scissors" [ref=f14e175]
+              - listitem [ref=f14e176]:
+                - link "Open Cutters catalogue" [ref=f14e177] [cursor=pointer]:
+                  - /url: http://localhost:8088/wp-content/uploads/2026/09/rosa-cutters-catalogue-1.pdf
+                  - img "Cutters" [ref=f14e179]
+              - listitem [ref=f14e180]:
+                - link "Open Punches catalogue" [ref=f14e181] [cursor=pointer]:
+                  - /url: http://localhost:8088/wp-content/uploads/2026/09/rosa-punches-catalogue-1.pdf
+                  - img "Punches" [ref=f14e183]
+              - listitem [ref=f14e184]:
+                - link "Open Chisels & Osteotomes catalogue" [ref=f14e185] [cursor=pointer]:
+                  - /url: http://localhost:8088/wp-content/uploads/2026/09/rosa-chisels-catalogue-1.pdf
+                  - img "Chisels & Osteotomes" [ref=f14e187]
+              - listitem [ref=f14e188]:
+                - link "Open Knives catalogue" [ref=f14e189] [cursor=pointer]:
+                  - /url: http://localhost:8088/wp-content/uploads/2026/09/rosa-knives-catalogue-1.pdf
+                  - img "Knives" [ref=f14e191]
+      - generic [ref=f14e195]:
+        - generic [ref=f14e196]:
+          - paragraph [ref=f14e197]: ROSA
+          - heading "Support built around instrument procurement" [level=2] [ref=f14e198]
+          - img "Rosa instrument procurement"
+        - generic [ref=f14e199]:
+          - article [ref=f14e200]:
+            - generic [ref=f14e204]:
+              - heading "Clear references" [level=3] [ref=f14e205]
+              - paragraph [ref=f14e206]: Work with family names and product references.
+          - article [ref=f14e207]:
+            - generic [ref=f14e211]:
+              - heading "Exact configurations" [level=3] [ref=f14e212]
+              - paragraph [ref=f14e213]: Review the real options available for each instrument.
+          - article [ref=f14e214]:
+            - generic [ref=f14e218]:
+              - heading "Direct support" [level=3] [ref=f14e219]
+              - paragraph [ref=f14e220]: Share requirements for quotation support.
+      - region "Partner logo placeholders" [ref=f14e223]:
+        - generic [ref=f14e224]:
+          - generic [ref=f14e225]: Logo 1
+          - generic [ref=f14e227]: Logo 2
+          - generic [ref=f14e229]: Logo 3
+          - generic [ref=f14e231]: Logo 4
+          - generic [ref=f14e233]: Logo 5
+  - contentinfo [ref=f14e235]:
+    - generic [ref=f14e236]:
+      - generic [ref=f14e237]:
+        - link "ROSA Medical" [ref=f14e238] [cursor=pointer]:
+          - /url: http://localhost:8088/
+          - img "Rosa Medical logo" [ref=f14e239]
+        - paragraph [ref=f14e240]: Medical and surgical instruments with clear catalogue and quotation support.
+      - navigation "Rosa Medical links" [ref=f14e241]:
+        - heading "Explore" [level=2] [ref=f14e242]
+        - link "Home" [ref=f14e243] [cursor=pointer]:
+          - /url: http://localhost:8088/
+        - link "About us" [ref=f14e244] [cursor=pointer]:
+          - /url: http://localhost:8088/about/
+        - link "Products" [ref=f14e245] [cursor=pointer]:
+          - /url: http://localhost:8088/shop/
+        - link "News" [ref=f14e246] [cursor=pointer]:
+          - /url: http://localhost:8088/news/
+      - navigation "Help and contact" [ref=f14e247]:
+        - heading "Help" [level=2] [ref=f14e248]
+        - link "Contact us" [ref=f14e249] [cursor=pointer]:
+          - /url: http://localhost:8088/contact/
+        - link "Request a Quote" [ref=f14e250] [cursor=pointer]:
+          - /url: http://localhost:8088/quote-request/
+          - text: Request a Quote
+          - generic [aria-hidden] [ref=f14e251]: →
+      - generic [ref=f14e252]:
+        - heading "Get in touch" [level=2] [ref=f14e253]
+        - paragraph [ref=f14e254]:
+          - generic [ref=f14e257]: Nahda Road, Exit 17, Al Faisaliyyah, Riyadh 17225, Saudi Arabia
+        - link "+966 59 720 4394" [ref=f14e258] [cursor=pointer]:
+          - /url: tel:+966597204394
+        - link "info@rosamedical.org" [ref=f14e262] [cursor=pointer]:
+          - /url: mailto:info@rosamedical.org
+        - generic "Social media links" [ref=f14e266]:
+          - generic [ref=f14e267]: Follow Rosa Medical
+          - generic [ref=f14e268]:
+            - link "Instagram" [ref=f14e269] [cursor=pointer]:
+              - /url: https://www.instagram.com/rosa_international/
+            - link "Facebook" [ref=f14e274] [cursor=pointer]:
+              - /url: https://www.facebook.com/profile.php?id=61581294504389
+            - link "X" [ref=f14e277] [cursor=pointer]:
+              - /url: https://x.com/rosamedical_sa
+            - link "LinkedIn" [ref=f14e280] [cursor=pointer]:
+              - /url: https://www.linkedin.com/in/rosa-int-l-trading-co-370a74398/?isSelfProfile=true
+    - generic [ref=f14e284]:
+      - generic [ref=f14e285]: © 2026 ROSA Medical
+      - generic [ref=f14e286]: Riyadh, Saudi Arabia
+  - 'button "Review quote request: 0" [ref=f14e287] [cursor=pointer]':
+    - generic [ref=f14e293]: Review quote request
+    - generic [aria-hidden] [ref=f14e294]: "0"
+  - generic [ref=f14e295]: mobile
+  - status [ref=f14e296]

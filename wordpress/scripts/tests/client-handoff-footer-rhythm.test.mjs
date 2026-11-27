@@ -92,8 +92,12 @@ async function assertFooter(page, path, viewport) {
   const support = columns.nth(2);
   const contact = columns.nth(3);
 
-  await assertCompactLinkStack(company, 3, 'Company', path, viewport);
-  await assertCompactLinkStack(support, 5, 'Support', path, viewport);
+  const footerLogo = columns.nth(0).locator('.rosa-preview-footer__brand-logo');
+  assert.equal(await footerLogo.count(), 1, `${path} ${viewport.width}x${viewport.height} footer must use the Rosa Medical logo asset as its brand headline`);
+  assert.ok(await footerLogo.getAttribute('src'), `${path} ${viewport.width}x${viewport.height} footer logo must have a source`);
+
+  await assertCompactLinkStack(company, 4, 'Explore', path, viewport);
+  await assertCompactLinkStack(support, 2, 'Help', path, viewport);
 
   assert.ok(
     (await contact.locator(':scope > p').first().innerText()).trim().length > 0,
@@ -110,7 +114,7 @@ async function assertFooter(page, path, viewport) {
     `${path} ${viewport.width}x${viewport.height} footer must preserve the contact email link`,
   );
 
-  const allDirectLinks = footer.locator('.rosa-preview-footer__column > a');
+  const allDirectLinks = footer.locator('.rosa-preview-footer__column > a:not(.rosa-preview-footer__brand)');
   for (let index = 0; index < await allDirectLinks.count(); index += 1) {
     const box = await visibleBox(allDirectLinks.nth(index), `footer direct link ${index + 1}`);
     if (viewport.width >= 768) {
@@ -150,11 +154,13 @@ async function assertFooter(page, path, viewport) {
     2,
     `${path} ${viewport.width}x${viewport.height} footer must preserve copyright and location`,
   );
-  assert.match(
-    (await bottom.locator(':scope > span').nth(0).innerText()).trim(),
-    /ROSA Medical/,
-    `${path} ${viewport.width}x${viewport.height} footer copyright must preserve ROSA Medical branding`,
-  );
+  const copyright = (await bottom.locator(':scope > span').nth(0).innerText()).trim();
+  if (path.startsWith('/ar/')) {
+    assert.match(copyright, /روسا الطبية/, `${path} ${viewport.width}x${viewport.height} Arabic footer copyright must use corrected Arabic Rosa branding`);
+    assert.doesNotMatch(copyright, /\bROSA\b/, `${path} ${viewport.width}x${viewport.height} Arabic footer copyright must not expose standalone Latin ROSA`);
+  } else {
+    assert.match(copyright, /ROSA Medical/, `${path} ${viewport.width}x${viewport.height} footer copyright must preserve Rosa Medical branding`);
+  }
   assert.ok(
     (await bottom.locator(':scope > span').nth(1).innerText()).trim().length > 0,
     `${path} ${viewport.width}x${viewport.height} footer location must remain populated`,

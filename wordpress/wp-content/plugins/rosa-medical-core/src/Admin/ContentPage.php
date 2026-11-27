@@ -29,6 +29,7 @@ final class ContentPage
             'about' => __('Edit Rosa About page content. Section structure and responsive layout remain managed by the Rosa theme.', 'rosa-medical'),
             'contact' => __('Edit Contact page labels and copy. Phone, email and addresses are managed under Business.', 'rosa-medical'),
             'shop' => __('Edit Shop interface copy here. Add or edit actual products under WooCommerce → Products.', 'rosa-medical'),
+            'news' => __('Edit the bilingual News page introduction and empty state here. Announcements can be added later without changing the page shell.', 'rosa-medical'),
             'site' => __('Edit shared header, navigation, footer and quotation CTA labels used across the Rosa website.', 'rosa-medical'),
         ];
         ?>
@@ -100,6 +101,7 @@ final class ContentPage
             'about' => ['View English' => '/about/', 'View العربية' => '/ar/about/'],
             'contact' => ['View English' => '/contact/', 'View العربية' => '/ar/contact/'],
             'shop' => ['View English' => '/shop/', 'View العربية' => '/ar/shop/'],
+            'news' => ['View English' => '/news/', 'View العربية' => '/ar/news/'],
             'site' => ['View homepage' => '/', 'View العربية' => '/ar/'],
         ];
         $result = [];

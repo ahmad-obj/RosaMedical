@@ -1,54 +1,8 @@
 /**
- * Rosa Medical - Shop Filters, Autocomplete & Steppers
+ * Rosa Medical - Shop Filters & Autocomplete
  */
 (() => {
   'use strict';
-
-  // ==========================================================================
-  // Quantity Stepper Click Handlers
-  // ==========================================================================
-  document.addEventListener('click', (event) => {
-    const target = event.target;
-    if (!(target instanceof HTMLElement)) return;
-
-    const plusBtn = target.closest('[data-rosa-qty-plus]');
-    if (plusBtn) {
-      const stepper = plusBtn.closest('.rosa-qty-stepper');
-      const input = stepper?.querySelector('input[data-rosa-quote-quantity]');
-      if (input instanceof HTMLInputElement) {
-        const current = parseInt(input.value, 10) || 1;
-        input.value = String(current + 1);
-        input.dispatchEvent(new Event('change', { bubbles: true }));
-      }
-      return;
-    }
-
-    const minusBtn = target.closest('[data-rosa-qty-minus]');
-    if (minusBtn) {
-      const stepper = minusBtn.closest('.rosa-qty-stepper');
-      const input = stepper?.querySelector('input[data-rosa-quote-quantity]');
-      if (input instanceof HTMLInputElement) {
-        const current = parseInt(input.value, 10) || 1;
-        if (current > 1) {
-          input.value = String(current - 1);
-          input.dispatchEvent(new Event('change', { bubbles: true }));
-        }
-      }
-      return;
-    }
-  });
-
-  document.addEventListener('change', (event) => {
-    const target = event.target;
-    if (target instanceof HTMLInputElement && target.matches('input[data-rosa-quote-quantity]')) {
-      let val = parseInt(target.value, 10);
-      if (isNaN(val) || val < 1) {
-        target.value = '1';
-      } else {
-        target.value = String(val);
-      }
-    }
-  });
 
   // ==========================================================================
   // Live Search Autocomplete Dropdown
@@ -105,11 +59,12 @@
       currentResults = items;
       activeIndex = -1;
       if (!dropdown) return;
+      const queryLabel = escapeHtml(query);
 
       if (!items || items.length === 0) {
         dropdown.innerHTML = `
           <div class="rosa-search-autocomplete__empty">
-            ${isArabic ? `لم يتم العثور على أدوات تطابق "${query}"` : `No instruments found matching "${query}"`}
+            ${isArabic ? `لم يتم العثور على أدوات تطابق "${queryLabel}"` : `No instruments found matching "${queryLabel}"`}
           </div>`;
         dropdown.hidden = false;
         return;
@@ -118,13 +73,13 @@
       const itemsHtml = items.map((item, idx) => `
         <a href="${escapeHtml(safeProductUrl(item.url))}" class="rosa-search-autocomplete__item" role="option" data-index="${idx}">
           <div class="rosa-search-autocomplete__thumb">
-            ${item.thumbnail ? `<img src="${escapeHtml(item.thumbnail)}" alt="" loading="lazy">` : `<span class="rosa-search-autocomplete__no-thumb" aria-hidden="true">ROSA</span>`}
+            ${item.thumbnail ? `<img src="${escapeHtml(item.thumbnail)}" alt="" loading="lazy">` : `<span class="rosa-search-autocomplete__no-thumb" aria-hidden="true">${isArabic ? 'روسا' : 'ROSA'}</span>`}
           </div>
           <div class="rosa-search-autocomplete__info">
             <span class="rosa-search-autocomplete__title">${escapeHtml(item.name)}</span>
             <div class="rosa-search-autocomplete__meta">
               ${item.family ? `<span class="rosa-search-autocomplete__family">${escapeHtml(item.family)}</span>` : ''}
-              ${item.sku ? `<span class="rosa-search-autocomplete__sku">REF: ${escapeHtml(item.sku)}</span>` : ''}
+              ${(item.matchedSku || item.sku) ? `<span class="rosa-search-autocomplete__sku">REF: ${escapeHtml(item.matchedSku || item.sku)}</span>` : ''}
             </div>
           </div>
           <span class="rosa-search-autocomplete__arrow" aria-hidden="true">${isArabic ? '←' : '→'}</span>
@@ -140,7 +95,7 @@
         </div>
         <div class="rosa-search-autocomplete__footer">
           <a href="${form?.getAttribute('action') || '/shop/'}?s=${encodeURIComponent(query)}" class="rosa-search-autocomplete__all">
-            ${isArabic ? `عرض جميع النتائج لـ "${query}"` : `View all results for "${query}"`} ${isArabic ? '←' : '→'}
+            ${isArabic ? `عرض جميع النتائج لـ "${queryLabel}"` : `View all results for "${queryLabel}"`} ${isArabic ? '←' : '→'}
           </a>
         </div>
       `;
@@ -239,6 +194,13 @@
     const toggleBtn = shopContainer.querySelector('[data-rosa-filter-toggle]');
     const closeBtn = shopContainer.querySelector('[data-rosa-filter-close]');
     const activeCountBadge = shopContainer.querySelector('[data-rosa-active-count]');
+    const pagination = shopContainer.querySelector('[data-rosa-shop-pagination]');
+    const paginationPages = shopContainer.querySelector('[data-rosa-page-pages]');
+    const previousPageButton = shopContainer.querySelector('[data-rosa-page-prev]');
+    const nextPageButton = shopContainer.querySelector('[data-rosa-page-next]');
+    const pageSize = 16;
+    let currentPage = 1;
+    let filteredItems = [];
     let previouslyFocused = null;
     let lockedBodyOverflow = null;
 
@@ -345,16 +307,21 @@
     };
 
     const itemMatches = (item, filters) => {
+      const matchesAnyFacetValue = (itemValues, selectedValues) => {
+        const values = itemValues.split(',').filter(Boolean);
+        return selectedValues.some(value => values.includes(value));
+      };
+
       if (filters.family !== 'all' && item.family !== filters.family) {
         return false;
       }
-      if (filters.profiles.length > 0 && !filters.profiles.includes(item.profile)) {
+      if (filters.profiles.length > 0 && !matchesAnyFacetValue(item.profile, filters.profiles)) {
         return false;
       }
-      if (filters.grades.length > 0 && !filters.grades.includes(item.grade)) {
+      if (filters.grades.length > 0 && !matchesAnyFacetValue(item.grade, filters.grades)) {
         return false;
       }
-      if (filters.lengths.length > 0 && !filters.lengths.includes(item.length)) {
+      if (filters.lengths.length > 0 && !matchesAnyFacetValue(item.length, filters.lengths)) {
         return false;
       }
       return true;
@@ -477,10 +444,75 @@
       });
     };
 
+    const featuredOrder = (products) => {
+      const familyOrder = ['knives', 'scissors', 'punches', 'chisels', 'cutters'];
+      const productsByFamily = new Map();
+      products.forEach((product) => {
+        const family = product.family || 'other';
+        if (!productsByFamily.has(family)) {
+          productsByFamily.set(family, { products: [], next: 0 });
+        }
+        productsByFamily.get(family).products.push(product);
+      });
+
+      const families = [...new Set([...familyOrder, ...productsByFamily.keys()])]
+        .map((family) => productsByFamily.get(family))
+        .filter(Boolean);
+      const featured = [];
+      while (featured.length < products.length) {
+        const totalLeft = products.length - featured.length;
+        const seats = Math.min(pageSize, totalLeft);
+        const afterThisPage = totalLeft - seats;
+        const active = families.filter((family) => family.next < family.products.length);
+        const remainder = afterThisPage % pageSize;
+        const futurePages = Math.floor(afterThisPage / pageSize) + Number(remainder >= active.length);
+        const canMix = active.length <= pageSize;
+
+        // Reserve one card per family on later pages when stock and page size
+        // allow it, then distribute the extra seats across the larger families.
+        const quotas = active.map((family) => {
+          const remaining = family.products.length - family.next;
+          const canReserve = canMix && remaining > futurePages;
+          return {
+            family,
+            target: remaining * seats / totalLeft,
+            limit: canReserve ? remaining - futurePages : remaining,
+            count: canReserve || featured.length === 0 ? 1 : 0,
+          };
+        });
+        let used = 0;
+        quotas.forEach((quota) => {
+          if (used < seats) used += quota.count;
+          else quota.count = 0;
+        });
+        while (used < seats) {
+          const best = quotas.reduce((current, quota) => {
+            if (quota.count >= quota.limit) return current;
+            return current === null || quota.target - quota.count > current.target - current.count
+              ? quota : current;
+          }, null);
+          best.count += 1;
+          used += 1;
+        }
+
+        // Round robin within the page, keeping the original order of products
+        // within each family.
+        for (let position = 0; position < seats; position += 1) {
+          quotas.forEach(({ family, count }) => {
+            if (position < count) {
+              featured.push(family.products[family.next]);
+              family.next += 1;
+            }
+          });
+        }
+      }
+      return featured;
+    };
+
     const sortGrid = () => {
       if (!grid || !sortSelect) return;
       const val = sortSelect.value;
-      const sorted = [...items];
+      let sorted = [...items];
 
       if (val === 'alpha-asc') {
         sorted.sort((a, b) => a.name.localeCompare(b.name));
@@ -489,11 +521,94 @@
       } else if (val === 'sku') {
         sorted.sort((a, b) => a.sku.localeCompare(b.sku));
       } else {
-        // Featured / original
-        sorted.sort((a, b) => a.originalIndex - b.originalIndex);
+        sorted = featuredOrder(sorted.sort((a, b) => a.originalIndex - b.originalIndex));
       }
 
-      sorted.forEach(item => grid.appendChild(item.el));
+      const orderedCards = document.createDocumentFragment();
+      sorted.forEach((item) => orderedCards.appendChild(item.el));
+      grid.appendChild(orderedCards);
+      items.splice(0, items.length, ...sorted);
+    };
+
+    const fitCardTitles = () => {
+      const titles = grid?.querySelectorAll('.rosa-preview-product__title') || [];
+      titles.forEach((title) => {
+        if (!(title instanceof HTMLElement)) return;
+        if (title.clientWidth === 0) return;
+        const link = title.querySelector('a');
+        title.style.removeProperty('--rosa-card-title-size');
+        const baseSize = Math.min(15, parseFloat(getComputedStyle(title).fontSize) || 14);
+        let size = baseSize;
+        const minimum = 10;
+        title.style.setProperty('--rosa-card-title-size', `${size}px`);
+        while (title.scrollWidth > title.clientWidth + 1 && size > minimum) {
+          size = Math.max(minimum, size - .25);
+          title.style.setProperty('--rosa-card-title-size', `${size}px`);
+        }
+        if (link instanceof HTMLElement) {
+          const fullTitle = link.textContent?.trim() || '';
+          if (fullTitle !== '') link.setAttribute('title', fullTitle);
+        }
+      });
+    };
+
+    const renderPagination = (total) => {
+      if (!(pagination instanceof HTMLElement) || !(paginationPages instanceof HTMLElement)) return;
+      const pageCount = Math.ceil(total / pageSize);
+      pagination.hidden = pageCount <= 1;
+      paginationPages.innerHTML = '';
+      if (pageCount <= 1) {
+        previousPageButton?.setAttribute('disabled', 'disabled');
+        nextPageButton?.setAttribute('disabled', 'disabled');
+        return;
+      }
+
+      const visiblePageNumbers = new Set([1, pageCount, currentPage - 1, currentPage, currentPage + 1]);
+      const pageNumbers = [...visiblePageNumbers]
+        .filter((pageNumber) => pageNumber >= 1 && pageNumber <= pageCount)
+        .sort((a, b) => a - b);
+      let previousPageNumber = 0;
+      pageNumbers.forEach((pageNumber) => {
+        if (previousPageNumber > 0 && pageNumber - previousPageNumber > 1) {
+          const ellipsis = document.createElement('span');
+          ellipsis.className = 'rosa-shop-pagination__ellipsis';
+          ellipsis.setAttribute('aria-hidden', 'true');
+          ellipsis.textContent = '…';
+          paginationPages.appendChild(ellipsis);
+        }
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'rosa-shop-pagination__page';
+        button.textContent = String(pageNumber);
+        button.setAttribute('aria-label', isArabic ? `الصفحة ${pageNumber}` : `Page ${pageNumber}`);
+        if (pageNumber === currentPage) button.setAttribute('aria-current', 'page');
+        button.addEventListener('click', () => {
+          currentPage = pageNumber;
+          filterProducts('none', false);
+          button.focus();
+        });
+        paginationPages.appendChild(button);
+        previousPageNumber = pageNumber;
+      });
+
+      if (previousPageButton instanceof HTMLButtonElement) {
+        previousPageButton.disabled = currentPage <= 1;
+        previousPageButton.onclick = () => {
+          if (currentPage <= 1) return;
+          currentPage -= 1;
+          filterProducts('none', false);
+          previousPageButton.focus();
+        };
+      }
+      if (nextPageButton instanceof HTMLButtonElement) {
+        nextPageButton.disabled = currentPage >= pageCount;
+        nextPageButton.onclick = () => {
+          if (currentPage >= pageCount) return;
+          currentPage += 1;
+          filterProducts('none', false);
+          nextPageButton.focus();
+        };
+      }
     };
 
     const updateUrlParams = (filters, historyMode = 'push') => {
@@ -527,19 +642,25 @@
       window.history[historyMode === 'replace' ? 'replaceState' : 'pushState']({}, '', url.toString());
     };
 
-    const filterProducts = (historyMode = 'push') => {
+    const filterProducts = (historyMode = 'push', resetPage = true) => {
       const filters = getActiveFilters();
-      let visibleCount = 0;
+      if (resetPage) currentPage = 1;
+      filteredItems = items.filter((item) => itemMatches(item, filters));
+      const pageCount = Math.max(1, Math.ceil(filteredItems.length / pageSize));
+      currentPage = Math.min(currentPage, pageCount);
+      const pageStart = (currentPage - 1) * pageSize;
+      const visibleItems = new Set(filteredItems.slice(pageStart, pageStart + pageSize));
 
       items.forEach((item) => {
-        const visible = itemMatches(item, filters);
+        const visible = visibleItems.has(item);
         if (visible) {
           item.el.classList.remove('is-hidden');
-          visibleCount++;
         } else {
           item.el.classList.add('is-hidden');
         }
       });
+
+      const visibleCount = filteredItems.length;
 
       if (countLabel) {
         if (isArabic) {
@@ -561,13 +682,15 @@
 
       updateFilterCounts(filters);
       renderActiveChips(filters);
+      renderPagination(visibleCount);
+      requestAnimationFrame(fitCardTitles);
       updateUrlParams(filters, historyMode);
     };
 
     // Event listeners for filter changes
     filterInputs.forEach((input) => {
       input.addEventListener('change', () => {
-        filterProducts();
+        filterProducts('push', true);
       });
     });
 
@@ -581,13 +704,14 @@
             input.checked = false;
           }
         });
-        filterProducts();
+        filterProducts('push', true);
       });
     });
 
     // Sorting
     sortSelect?.addEventListener('change', () => {
       sortGrid();
+      filterProducts('none', true);
     });
 
     const restoreFiltersFromUrl = (historyMode) => {
@@ -624,7 +748,10 @@
 
     // Normalise a direct/shared URL once at load. Back/Forward restores state
     // without writing a competing history entry.
+    sortGrid();
     restoreFiltersFromUrl('replace');
     window.addEventListener('popstate', () => restoreFiltersFromUrl('none'));
+    window.addEventListener('resize', () => requestAnimationFrame(fitCardTitles));
+    if (document.fonts?.ready) document.fonts.ready.then(() => requestAnimationFrame(fitCardTitles));
   }
 })();

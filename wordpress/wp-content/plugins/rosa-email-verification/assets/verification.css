@@ -1,0 +1,85 @@
+.rosa-email-dialog {
+  box-sizing: border-box;
+  width: min(28rem, calc(100% - 2rem));
+  max-height: calc(100% - 2rem);
+  padding: clamp(1.1rem, 5vw, 1.8rem);
+  border: 1px solid var(--rosa-border, #d9dce1);
+  border-radius: 1rem;
+  background: #fff;
+  color: var(--rosa-ink, #1e2634);
+  box-shadow: 0 1rem 3rem #10182730;
+  text-align: start;
+}
+.rosa-email-dialog::backdrop { background: #17213380; }
+.rosa-email-receipt { position: fixed; z-index: 50; inset: auto 1rem 1rem; margin-inline: auto; max-width: 28rem; }
+.rosa-email-receipt p { margin: 0; padding: .8rem 1rem; background: #fff; color: #1e2634; border: 1px solid #d9dce1; border-radius: .5rem; }
+.rosa-email-dialog h2, .rosa-email-card h1 {
+  margin: 0 0 .6rem;
+  color: inherit;
+  font-size: clamp(1.25rem, 4vw, 1.6rem);
+  line-height: 1.3;
+}
+.rosa-email-dialog p, .rosa-email-card p { margin: 0 0 1rem; line-height: 1.6; }
+.rosa-email-dialog bdi { overflow-wrap: anywhere; font-weight: 700; }
+.rosa-email-dialog .rosa-email-spinner:not([hidden]) {
+  display: block;
+  width: 1.4rem;
+  height: 1.4rem;
+  margin-block-end: 1rem;
+  border: .2rem solid var(--rosa-border, #d9dce1);
+  border-inline-start-color: var(--rosa-red-strong, #b90a14);
+  border-radius: 50%;
+  animation: rosa-email-spin .8s linear infinite;
+}
+@keyframes rosa-email-spin { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) {
+  .rosa-email-dialog .rosa-email-spinner:not([hidden]) { animation: none; }
+}
+.rosa-email-dialog .rosa-email-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; }
+.rosa-email-dialog .rosa-email-challenge:not(:empty) { margin-block-end: .75rem; }
+.rosa-email-dialog .rosa-email-actions button, .rosa-email-dialog .rosa-email-actions a, .rosa-email-card .rosa-email-primary {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: .55rem .95rem;
+  border: 1px solid var(--rosa-border, #d9dce1);
+  border-radius: .45rem;
+  color: #1e2634;
+  background: #fff;
+  text-decoration: none;
+  font: 600 1rem/1.25 system-ui, sans-serif;
+  cursor: pointer;
+}
+.rosa-email-dialog .rosa-email-actions .rosa-email-primary, .rosa-email-card .rosa-email-primary {
+  background: var(--rosa-red-strong, #b90a14);
+  border-color: transparent;
+  color: #fff;
+}
+.rosa-email-dialog :is(button,a):focus-visible, .rosa-email-card :is(button,a):focus-visible {
+  outline: 3px solid #0b66d4;
+  outline-offset: 3px;
+}
+.rosa-email-screen {
+  display: grid;
+  box-sizing: border-box;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  padding: 1rem;
+  place-items: center;
+  color: #1e2634;
+  background: #f4f6f9;
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+.rosa-email-card {
+  box-sizing: border-box;
+  width: min(100%, 33rem);
+  padding: clamp(1.25rem, 5vw, 2.25rem);
+  border: 1px solid #dbe1e9;
+  border-top: .25rem solid #e50012;
+  border-radius: .75rem;
+  background: #fff;
+  box-shadow: 0 .5rem 1.5rem #10182714;
+}
+.rosa-email-card .rosa-email-brand { color: #ae1720; font-weight: 700; }

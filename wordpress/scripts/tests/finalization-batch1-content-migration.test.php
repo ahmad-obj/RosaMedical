@@ -86,6 +86,10 @@ $GLOBALS['rosa_finalization_options']['rosa_about_content'] = [
     ],
     'ar' => [],
 ];
+$GLOBALS['rosa_finalization_options']['rosa_site_content'] = [
+    'en' => ['nav_shop' => 'Shop'],
+    'ar' => [],
+];
 
 $GLOBALS['rosa_finalization_meta'][11]['_elementor_data'] = json_encode([
     [
@@ -112,6 +116,10 @@ $GLOBALS['rosa_finalization_meta'][12]['_elementor_data'] = json_encode([
                 'card_1_title' => 'Product Families',
                 'card_1_body' => 'Five focused catalogue families for instrument discovery.',
             ], 'elements' => []],
+            ['id' => 'hero', 'elType' => 'widget', 'widgetType' => 'rosa-page-hero-about', 'settings' => [
+                'page_eyebrow' => 'ROSA',
+                'page_title' => 'من نحن',
+            ], 'elements' => []],
             ['id' => 'proof', 'elType' => 'widget', 'widgetType' => 'rosa-about-proof', 'settings' => [
                 'proof_1' => 'Clear catalogue references',
             ], 'elements' => []],
@@ -133,6 +141,9 @@ if (($GLOBALS['rosa_finalization_options']['rosa_home_content']['en']['who_title
 if (($GLOBALS['rosa_finalization_options']['rosa_about_content']['en']['card_1_title'] ?? null) !== 'Focused Expertise') {
     fail_batch_one_migration('unchanged legacy About card copy did not receive the approved replacement');
 }
+if (($GLOBALS['rosa_finalization_options']['rosa_site_content']['en']['nav_shop'] ?? null) !== 'Products') {
+    fail_batch_one_migration('legacy English Shop navigation label did not migrate to Products');
+}
 
 $home = json_decode((string) $GLOBALS['rosa_finalization_meta'][11]['_elementor_data'], true);
 $homeWidgets = $home[0]['elements'] ?? [];
@@ -147,9 +158,12 @@ $about = json_decode((string) $GLOBALS['rosa_finalization_meta'][12]['_elementor
 if (($about[0]['elements'][0]['settings']['card_1_body'] ?? null) !== 'Our work centers on surgical and dental instrumentation, with careful attention to product type, specification, and intended use.') {
     fail_batch_one_migration('migration did not update generated About card body copy');
 }
-if (($about[0]['elements'][1]['settings']['proof_1_title'] ?? null) !== 'Attention to Detail'
-    || ($about[0]['elements'][1]['settings']['proof_1_body'] ?? null) !== 'We take the small differences in instruments and specifications seriously.') {
+if (($about[0]['elements'][2]['settings']['proof_1_title'] ?? null) !== 'Attention to Detail'
+    || ($about[0]['elements'][2]['settings']['proof_1_body'] ?? null) !== 'We take the small differences in instruments and specifications seriously.') {
     fail_batch_one_migration('migration did not establish title and body content for About evidence points');
+}
+if (($about[0]['elements'][1]['settings']['page_eyebrow'] ?? null) !== 'روسا') {
+    fail_batch_one_migration('Arabic Elementor brand eyebrow did not migrate from standalone ROSA');
 }
 if (($GLOBALS['rosa_finalization_meta'][13]['_elementor_data'] ?? '') === '') {
     fail_batch_one_migration('migration touched an unrelated Elementor document');

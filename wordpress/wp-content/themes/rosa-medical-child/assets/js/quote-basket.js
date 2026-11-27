@@ -3,6 +3,35 @@
 
   const storageKey = 'rosa_quote_basket_v1';
   const version = 1;
+  const legacyAliases = new Map();
+  const aliasRows = window.RosaQuoteBasketConfig?.legacyAliases;
+
+  if (Array.isArray(aliasRows)) {
+    aliasRows.forEach((alias) => {
+      const source = alias?.source;
+      const target = alias?.target;
+      const sourceProductId = Number(source?.productId);
+      const sourceVariationId = source?.variationId == null ? 0 : Number(source.variationId);
+      const sourceSku = typeof source?.sku === 'string' ? source.sku.trim() : '';
+      const targetIdentity = target && typeof target === 'object' ? {
+        productId: Number(target.productId),
+        variationId: target.variationId == null ? 0 : Number(target.variationId),
+        sku: typeof target.sku === 'string' ? target.sku.trim() : '',
+      } : null;
+      if (!Number.isInteger(sourceProductId) || sourceProductId <= 0
+        || !Number.isInteger(sourceVariationId) || sourceVariationId < 0 || sourceSku === ''
+        || !targetIdentity || !Number.isInteger(targetIdentity.productId) || targetIdentity.productId <= 0
+        || !Number.isInteger(targetIdentity.variationId) || targetIdentity.variationId < 0
+        || (sourceVariationId === 0) !== (targetIdentity.variationId === 0)
+        || targetIdentity.sku === '') return;
+      legacyAliases.set(JSON.stringify([sourceProductId, sourceVariationId, sourceSku]), {
+        target: targetIdentity,
+        title: typeof alias.title === 'string' ? alias.title.trim().slice(0, 180) : '',
+        configuration: typeof alias.configuration === 'string' ? alias.configuration.trim().slice(0, 240) : '',
+        image: typeof alias.imageUrl === 'string' ? alias.imageUrl.trim().slice(0, 500) : '',
+      });
+    });
+  }
 
   const emptyState = () => ({ version, items: [] });
 
@@ -31,12 +60,30 @@
   };
 
   const normalizeItem = (value) => {
-    const identity = normalizeIdentity(value);
+    const sourceIdentity = normalizeIdentity(value);
+    if (!sourceIdentity) return null;
+    const alias = legacyAliases.get(JSON.stringify([sourceIdentity.productId, sourceIdentity.variationId, sourceIdentity.sku]));
+    const identity = alias ? alias.target : sourceIdentity;
     if (!identity) return null;
+
+    const displayTitle = alias?.title || (typeof value.displayTitle === 'string'
+      ? value.displayTitle.trim().slice(0, 180)
+      : '');
+    const displayConfiguration = alias
+      ? alias.configuration
+      : (typeof value.displayConfiguration === 'string'
+      ? value.displayConfiguration.trim().slice(0, 240)
+      : '');
+    const displayImage = alias?.image || (typeof value.displayImage === 'string'
+      ? value.displayImage.trim().slice(0, 500)
+      : '');
 
     return {
       ...identity,
       quantity: normalizeQuantity(value.quantity, 1),
+      ...(displayTitle ? { displayTitle } : {}),
+      ...(displayConfiguration ? { displayConfiguration } : {}),
+      ...(displayImage ? { displayImage } : {}),
     };
   };
 
@@ -90,6 +137,11 @@
   };
 
   let state = hydrate();
+  if (legacyAliases.size > 0) {
+    // Migrate matching persisted identities immediately so future pages/reloads
+    // no longer depend on the legacy source record being present.
+    state = persist(state);
+  }
 
   const getState = () => cloneState(state);
 

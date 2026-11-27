@@ -18,6 +18,12 @@
         empty: 'طلب عرض السعر فارغ. أضف أدوات من الكتالوج للبدء.',
         sku: 'SKU',
         configuration: 'التكوين',
+        quickTitle: 'إضافة إلى طلب عرض السعر',
+        quickClose: 'إغلاق اختيار المنتج',
+        quickDescription: 'تفاصيل المنتج',
+        quickConfiguration: 'اختر التكوين',
+        quickChoose: 'اختر خياراً',
+        requestQuote: 'اطلب عرض سعر',
       }
     : {
         quantity: 'Quantity',
@@ -30,7 +36,23 @@
         empty: 'Your quote request is empty. Add catalogue items to begin.',
         sku: 'SKU',
         configuration: 'Configuration',
+        quickTitle: 'Add to your quote request',
+        quickClose: 'Close product selection',
+        quickDescription: 'Product details',
+        quickConfiguration: 'Choose configuration',
+        quickChoose: 'Select an option',
+        requestQuote: 'Request a Quote',
       };
+  const brandLabel = isArabic ? 'روسا' : 'ROSA';
+  const normalizeBrandCopy = (value) => {
+    const text = String(value ?? '');
+    if (!isArabic) return text;
+    const arabicSpelling = text.replaceAll('روزا', 'روسا');
+    return arabicSpelling.replace(/(^|[^\p{L}\p{N}_@./+\-])rosa(?:\s+medical)?(?=$|[^\p{L}\p{N}_@./\-])/giu, (match) => {
+      const brand = match.slice(match.search(/rosa/i));
+      return `${match.slice(0, match.length - brand.length)}${/\s+medical$/i.test(brand) ? 'روسا الطبية' : 'روسا'}`;
+    });
+  };
 
   const identityKey = (item) => `${Number(item.productId) || 0}:${Number(item.variationId) || 0}:${String(item.sku || '').trim()}`;
   const metadata = new Map();
@@ -70,7 +92,7 @@
           const variationId = Number(option.dataset.variationId || '0');
           const sku = (option.dataset.sku || '').trim();
           if (productId > 0 && variationId > 0 && sku !== '') {
-            rememberMetadata({ productId, variationId, sku }, title, option.textContent || sku);
+            rememberMetadata({ productId, variationId, sku }, title, option.dataset.configurationLabel || option.textContent || sku);
           }
         });
         return;
@@ -134,7 +156,7 @@
       trigger.setAttribute('aria-controls', 'rosa-quote-review-drawer');
       trigger.setAttribute('aria-expanded', 'false');
       trigger.setAttribute('aria-label', copy.review);
-      trigger.innerHTML = `<span class="rosa-preview-quote-review-trigger__label">${copy.review}</span><span class="rosa-preview-quote-review-trigger__count" data-rosa-quote-review-count aria-hidden="true">0</span>`;
+      trigger.innerHTML = `<span class="rosa-preview-quote-review-trigger__icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M3 4h2l2.1 10.1a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 1.9-1.4L21 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg></span><span class="rosa-preview-quote-review-trigger__label">${copy.review}</span><span class="rosa-preview-quote-review-trigger__count" data-rosa-quote-review-count aria-hidden="true">0</span>`;
       document.body.append(trigger);
     }
 
@@ -158,7 +180,7 @@
       drawer.innerHTML = `
         <div class="rosa-preview-quote-drawer__header">
           <div>
-            <p class="rosa-preview-quote-drawer__eyebrow">ROSA</p>
+            <p class="rosa-preview-quote-drawer__eyebrow">${brandLabel}</p>
             <h2 id="rosa-quote-review-title" data-rosa-quote-drawer-title>${copy.drawerTitle}</h2>
           </div>
           <button type="button" class="rosa-preview-quote-drawer__close" data-rosa-quote-drawer-close aria-label="${copy.close}"><span aria-hidden="true">×</span></button>
@@ -166,6 +188,9 @@
         <div class="rosa-preview-quote-drawer__body">
           <div class="rosa-preview-quote-drawer__items" data-rosa-quote-drawer-items></div>
           <p class="rosa-preview-quote-drawer__empty" data-rosa-quote-drawer-empty>${copy.empty}</p>
+        </div>
+        <div class="rosa-preview-quote-drawer__footer">
+          <a class="rosa-preview-quote-drawer__request" href="${isArabic ? '/ar/quote-request/' : '/quote-request/'}" data-rosa-quote-review-continue>${copy.requestQuote}</a>
         </div>`;
       document.body.append(drawer);
     }
@@ -173,19 +198,223 @@
     return { trigger, drawer, backdrop };
   };
 
+  const ensureQuickShell = () => {
+    let dialog = document.querySelector('[data-rosa-quote-quick-dialog]');
+    if (dialog instanceof HTMLElement) return dialog;
+
+    dialog = document.createElement('div');
+    dialog.className = 'rosa-preview-quote-quick-dialog';
+    dialog.setAttribute('data-rosa-quote-quick-dialog', '');
+    dialog.setAttribute('role', 'dialog');
+    dialog.setAttribute('aria-modal', 'true');
+    dialog.setAttribute('aria-labelledby', 'rosa-quote-quick-title');
+    dialog.hidden = true;
+    dialog.innerHTML = `
+      <div class="rosa-preview-quote-quick-dialog__backdrop" data-rosa-quick-backdrop></div>
+      <div class="rosa-preview-quote-quick-dialog__panel" role="document">
+        <div class="rosa-preview-quote-quick-dialog__header">
+          <div>
+            <p class="rosa-preview-quote-quick-dialog__eyebrow">${brandLabel}</p>
+            <h2 id="rosa-quote-quick-title" data-rosa-quick-title>${copy.quickTitle}</h2>
+          </div>
+          <button type="button" class="rosa-preview-quote-quick-dialog__close" data-rosa-quick-close aria-label="${copy.quickClose}"><span aria-hidden="true">×</span></button>
+        </div>
+        <div class="rosa-preview-quote-quick-dialog__body">
+          <div class="rosa-preview-quote-quick-dialog__product">
+            <div class="rosa-preview-quote-quick-dialog__media" data-rosa-quick-media hidden></div>
+            <div class="rosa-preview-quote-quick-dialog__copy">
+              <p class="rosa-preview-quote-quick-dialog__reference" data-rosa-quick-reference></p>
+              <p class="rosa-preview-quote-quick-dialog__description" data-rosa-quick-description></p>
+            </div>
+          </div>
+          <label class="rosa-preview-quote-quick-dialog__field" data-rosa-quick-configuration-field hidden>
+            <span data-rosa-quick-configuration-label>${copy.quickConfiguration}</span>
+            <select data-rosa-quick-configuration aria-describedby="rosa-quick-configuration-help">
+              <option value="">${copy.quickChoose}</option>
+            </select>
+          </label>
+          <p id="rosa-quick-configuration-help" class="rosa-preview-quote-quick-dialog__hint" data-rosa-quick-configuration-hint hidden></p>
+          <label class="rosa-preview-quote-quick-dialog__field">
+            <span>${copy.quantity}</span>
+            <input type="number" min="1" step="1" inputmode="numeric" value="1" data-rosa-quick-quantity>
+          </label>
+          <button type="button" class="rosa-preview-button rosa-preview-button--accent rosa-preview-quote-quick-dialog__confirm" data-rosa-quick-confirm>${copy.add}</button>
+        </div>
+      </div>`;
+    document.body.append(dialog);
+    return dialog;
+  };
+
   const feedback = ensureFeedback();
   const reviewShell = ensureReviewShell();
+  const quickDialog = ensureQuickShell();
   const { trigger: reviewTrigger, drawer, backdrop } = reviewShell;
   const isDedicatedQuoteRequestPage = document.querySelector('[data-rosa-quote-request-page]') instanceof HTMLElement;
   const isContactFormPage = document.querySelector('[data-preview-contact-layout]') instanceof HTMLElement;
+  const productQuotePanel = document.querySelector('.rosa-product-detail__summary .rosa-product-detail__quote-panel');
+  if (productQuotePanel instanceof HTMLElement) {
+    reviewTrigger.setAttribute('data-rosa-inline-review', '');
+    productQuotePanel.append(reviewTrigger);
+  }
   // Form-led routes already give the visitor an in-flow action. A second fixed
-  // review button obscures mobile form headings, while Shop/Product remain the
-  // right places for persistent quote review during catalogue selection.
+  // review button obscures mobile form headings. Product Detail keeps review
+  // next to its quotation controls; Shop retains the compact fixed action.
   if (isDedicatedQuoteRequestPage || isContactFormPage) reviewTrigger.hidden = true;
   const reviewCount = reviewTrigger.querySelector('[data-rosa-quote-review-count]');
   const drawerItems = drawer.querySelector('[data-rosa-quote-drawer-items]');
   const drawerEmpty = drawer.querySelector('[data-rosa-quote-drawer-empty]');
   let feedbackTimer = null;
+  let quickPreviousFocus = null;
+  let quickSelection = null;
+
+  const quickFields = {
+    title: quickDialog.querySelector('[data-rosa-quick-title]'),
+    reference: quickDialog.querySelector('[data-rosa-quick-reference]'),
+    description: quickDialog.querySelector('[data-rosa-quick-description]'),
+    media: quickDialog.querySelector('[data-rosa-quick-media]'),
+    configurationField: quickDialog.querySelector('[data-rosa-quick-configuration-field]'),
+    configuration: quickDialog.querySelector('[data-rosa-quick-configuration]'),
+    configurationHint: quickDialog.querySelector('[data-rosa-quick-configuration-hint]'),
+    quantity: quickDialog.querySelector('[data-rosa-quick-quantity]'),
+    confirm: quickDialog.querySelector('[data-rosa-quick-confirm]'),
+  };
+
+  const quickFocusables = () => Array.from(quickDialog.querySelectorAll(
+    'button:not([disabled]), input:not([disabled]), select:not([disabled]), [href], [tabindex]:not([tabindex="-1"])',
+  )).filter((node) => node instanceof HTMLElement && !node.hidden && node.getClientRects().length > 0);
+
+  const updateQuickConfirmState = () => {
+    if (!(quickFields.confirm instanceof HTMLButtonElement)) return;
+    const hasConfiguration = !quickSelection?.isVariable
+      || (quickFields.configuration instanceof HTMLSelectElement && quickFields.configuration.value !== '');
+    quickFields.confirm.disabled = !hasConfiguration;
+  };
+
+  const updateQuickSelectionImage = () => {
+    if (!(quickFields.media instanceof HTMLElement)) return;
+    const selected = quickFields.configuration instanceof HTMLSelectElement
+      ? quickFields.configuration.selectedOptions[0]
+      : null;
+    const imageUrl = String(selected?.dataset.imageUrl || quickSelection?.image || '').trim();
+    quickFields.media.replaceChildren();
+    if (imageUrl === '') {
+      quickFields.media.hidden = true;
+      return;
+    }
+    const image = document.createElement('img');
+    image.src = imageUrl;
+    image.alt = '';
+    image.loading = 'lazy';
+    quickFields.media.append(image);
+    quickFields.media.hidden = false;
+  };
+
+  const closeQuickDialog = ({ restoreFocus = true } = {}) => {
+    if (quickDialog.hidden) return;
+    quickDialog.hidden = true;
+    document.body.classList.remove('rosa-quote-quick-dialog-open');
+    const target = quickPreviousFocus instanceof HTMLElement && quickPreviousFocus.isConnected
+      ? quickPreviousFocus
+      : null;
+    quickPreviousFocus = null;
+    quickSelection = null;
+    if (restoreFocus) target?.focus();
+  };
+
+  const openQuickDialog = (button) => {
+    if (!(button instanceof HTMLButtonElement)) return;
+    const card = button.closest('.rosa-preview-product:not(.rosa-preview-product--family)');
+    if (!(card instanceof HTMLElement)) return;
+    const productId = Number(button.dataset.productId || '0');
+    const productType = button.dataset.productType === 'variable' ? 'variable' : 'simple';
+    const sku = String(button.dataset.sku || '').trim();
+    if (!Number.isInteger(productId) || productId <= 0 || sku === '') return;
+
+    quickSelection = {
+      productId,
+      productType,
+      sku,
+      title: normalizeBrandCopy(String(button.dataset.productName || card.querySelector('h3')?.textContent || '').trim()),
+      description: normalizeBrandCopy(String(button.dataset.productDescription || '').trim()),
+      image: String(button.dataset.productImage || '').trim(),
+      isVariable: productType === 'variable',
+    };
+    quickPreviousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : button;
+
+    if (quickFields.title) quickFields.title.textContent = normalizeBrandCopy(quickSelection.title);
+    if (quickFields.reference) quickFields.reference.textContent = `${copy.sku}: ${sku}`;
+    if (quickFields.description) {
+      quickFields.description.textContent = normalizeBrandCopy(quickSelection.description);
+      quickFields.description.hidden = quickSelection.description === '';
+    }
+    updateQuickSelectionImage();
+    if (quickFields.quantity instanceof HTMLInputElement) quickFields.quantity.value = '1';
+    if (quickFields.configuration instanceof HTMLSelectElement) {
+      quickFields.configuration.replaceChildren();
+      const choose = document.createElement('option');
+      choose.value = '';
+      choose.textContent = copy.quickChoose;
+      quickFields.configuration.append(choose);
+      const template = card.querySelector('template[data-rosa-quick-configurations]');
+      if (template instanceof HTMLTemplateElement) {
+        quickFields.configuration.append(...Array.from(template.content.querySelectorAll('option')).map((option) => option.cloneNode(true)));
+      }
+      const hasOptions = quickFields.configuration.options.length > 1;
+      if (quickFields.configurationField instanceof HTMLElement) quickFields.configurationField.hidden = !quickSelection.isVariable;
+      if (quickFields.configurationHint instanceof HTMLElement) {
+        quickFields.configurationHint.textContent = hasOptions ? '' : (isArabic ? 'لا تتوفر تكوينات منشورة لهذا المنتج.' : 'No published configurations are available for this product.');
+        quickFields.configurationHint.hidden = !quickSelection.isVariable || hasOptions;
+      }
+      quickFields.configuration.disabled = !hasOptions;
+    } else if (quickFields.configurationField instanceof HTMLElement) {
+      quickFields.configurationField.hidden = true;
+    }
+    updateQuickConfirmState();
+    quickDialog.hidden = false;
+    document.body.classList.add('rosa-quote-quick-dialog-open');
+    requestAnimationFrame(() => {
+      const focusTarget = quickSelection.isVariable && quickFields.configuration instanceof HTMLSelectElement && !quickFields.configuration.disabled
+        ? quickFields.configuration
+        : quickDialog.querySelector('[data-rosa-quick-quantity]');
+      (focusTarget instanceof HTMLElement ? focusTarget : quickDialog.querySelector('[data-rosa-quick-close]'))?.focus();
+    });
+  };
+
+  const confirmQuickSelection = () => {
+    if (!quickSelection || !(quickFields.quantity instanceof HTMLInputElement)) return;
+    const quantity = Number(quickFields.quantity.value);
+    if (!Number.isInteger(quantity) || quantity <= 0) {
+      quickFields.quantity.value = '1';
+      return;
+    }
+    let variationId = 0;
+    let sku = quickSelection.sku;
+    let configuration = '';
+    if (quickSelection.isVariable) {
+      const selected = quickFields.configuration instanceof HTMLSelectElement ? quickFields.configuration.selectedOptions[0] : null;
+      variationId = Number(selected?.dataset.variationId || '0');
+      sku = String(selected?.dataset.sku || '').trim();
+      configuration = String(selected?.dataset.configurationLabel || selected?.textContent || '').trim();
+      if (!Number.isInteger(variationId) || variationId <= 0 || sku === '') return;
+    }
+    const selectedImage = quickSelection.isVariable && quickFields.configuration instanceof HTMLSelectElement
+      ? String(quickFields.configuration.selectedOptions[0]?.dataset.imageUrl || quickSelection.image).trim()
+      : quickSelection.image;
+    const item = {
+      productId: quickSelection.productId,
+      variationId,
+      sku,
+      quantity,
+      displayTitle: quickSelection.title,
+      ...(configuration ? { displayConfiguration: configuration } : {}),
+      ...(selectedImage ? { displayImage: selectedImage } : {}),
+    };
+    rememberMetadata(item, quickSelection.title, configuration);
+    basket.add(item);
+    syncReviewUi();
+    showFeedback();
+    closeQuickDialog();
+  };
 
   const renderDrawer = () => {
     if (!(drawerItems instanceof HTMLElement) || !(drawerEmpty instanceof HTMLElement)) return;
@@ -196,8 +425,9 @@
 
     state.items.forEach((item) => {
       const details = metadata.get(identityKey(item)) || {};
-      const title = details.title || item.sku;
-      const configuration = details.configuration || `${copy.configuration}: ${item.sku}`;
+      const displayTitle = details.title || item.displayTitle || '';
+      const title = displayTitle ? normalizeBrandCopy(displayTitle) : item.sku;
+      const configuration = normalizeBrandCopy(details.configuration || item.displayConfiguration || '');
 
       const article = document.createElement('article');
       article.className = 'rosa-preview-quote-drawer__item';
@@ -226,7 +456,12 @@
 
       if (titleNode) titleNode.textContent = title;
       if (skuNode) skuNode.textContent = `${copy.sku}: ${item.sku}`;
-      if (configurationNode) configurationNode.textContent = configuration;
+      if (configurationNode) {
+        configurationNode.textContent = configuration !== '' && configuration !== item.sku
+          ? `${copy.configuration}: ${configuration}`
+          : '';
+        configurationNode.hidden = configurationNode.textContent === '';
+      }
       if (quantity instanceof HTMLInputElement) {
         const inputId = `rosa-quote-drawer-quantity-${item.productId}-${item.variationId}`;
         quantity.id = inputId;
@@ -327,7 +562,7 @@
       const option = selector.selectedOptions[0];
       variationId = Number(option?.dataset.variationId || '0');
       sku = (option?.dataset.sku || '').trim();
-      configuration = (option?.textContent || sku).trim();
+      configuration = (option?.dataset.configurationLabel || option?.textContent || sku).trim();
     }
 
     if (!Number.isInteger(productId) || productId <= 0) return null;
@@ -337,8 +572,12 @@
 
     const cardTitle = (container.closest('.rosa-preview-product')?.querySelector('h3')?.textContent || '').trim();
     const productTitle = (document.querySelector('.rosa-product-detail__summary h1')?.textContent || '').trim();
-    const title = cardTitle || productTitle || sku;
-    return { item: { productId, variationId, sku, quantity }, title, configuration };
+    const title = cardTitle || productTitle ? normalizeBrandCopy(cardTitle || productTitle) : sku;
+    let image = (button.dataset.productImage || '').trim();
+    if (selector instanceof HTMLSelectElement) {
+      image = (selector.selectedOptions[0]?.dataset.imageUrl || image).trim();
+    }
+    return { item: { productId, variationId, sku, quantity, ...(image ? { displayImage: image } : {}) }, title, configuration: normalizeBrandCopy(configuration) };
   };
 
   const closeDrawer = () => {
@@ -372,6 +611,33 @@
 
   reviewTrigger.addEventListener('click', openDrawer);
   backdrop.addEventListener('click', closeDrawer);
+
+  document.addEventListener('click', (event) => {
+    if (!(event.target instanceof Element)) return;
+    const quickButton = event.target.closest('[data-rosa-quick-add]');
+    if (quickButton instanceof HTMLButtonElement) {
+      event.preventDefault();
+      openQuickDialog(quickButton);
+      return;
+    }
+    if (event.target.closest('[data-rosa-quick-close], [data-rosa-quick-backdrop]')) {
+      closeQuickDialog();
+      return;
+    }
+    if (event.target.closest('[data-rosa-quick-confirm]')) {
+      confirmQuickSelection();
+    }
+  });
+
+  quickFields.configuration?.addEventListener('change', () => {
+    updateQuickConfirmState();
+    updateQuickSelectionImage();
+  });
+  quickFields.quantity?.addEventListener('input', () => {
+    if (!(quickFields.quantity instanceof HTMLInputElement)) return;
+    const numeric = Number(quickFields.quantity.value);
+    if (!Number.isInteger(numeric) || numeric < 1) quickFields.quantity.value = '1';
+  });
 
   drawer.addEventListener('click', (event) => {
     if (!(event.target instanceof Element)) return;
@@ -408,6 +674,31 @@
   });
 
   document.addEventListener('keydown', (event) => {
+    if (!quickDialog.hidden) {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeQuickDialog();
+        return;
+      }
+      if (event.key === 'Tab') {
+        const focusable = quickFocusables();
+        if (focusable.length === 0) {
+          event.preventDefault();
+          quickDialog.querySelector('[data-rosa-quick-close]')?.focus();
+          return;
+        }
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+      return;
+    }
     if (drawer.hidden) return;
     if (event.key === 'Escape') {
       event.preventDefault();
@@ -442,7 +733,14 @@
     if (!selection) return;
 
     rememberMetadata(selection.item, selection.title, selection.configuration);
-    basket.add(selection.item);
+    basket.add({
+      ...selection.item,
+      displayTitle: selection.title,
+      ...(selection.item.displayImage ? { displayImage: selection.item.displayImage } : {}),
+      ...(selection.configuration && selection.configuration !== selection.item.sku
+        ? { displayConfiguration: selection.configuration }
+        : {}),
+    });
     syncReviewUi();
     showFeedback();
   });

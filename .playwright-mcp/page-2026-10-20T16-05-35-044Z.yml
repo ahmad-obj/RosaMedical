@@ -1,0 +1,90 @@
+- generic [active] [ref=f20e1]:
+  - generic [ref=f20e4]:
+    - link "info@rosamedical.org" [ref=f20e5] [cursor=pointer]:
+      - /url: mailto:info@rosamedical.org
+    - link "+966 59 720 4394" [ref=f20e9] [cursor=pointer]:
+      - /url: tel:+966597204394
+  - banner [ref=f20e13]:
+    - generic [ref=f20e14]:
+      - button "Menu" [ref=f20e15] [cursor=pointer]
+      - link "ROSA Medical" [ref=f20e18] [cursor=pointer]:
+        - /url: http://localhost:8088/
+        - img "ROSA Medical" [ref=f20e19]
+      - generic [ref=f20e20]:
+        - link "العربية" [ref=f20e21] [cursor=pointer]:
+          - /url: http://localhost:8088/ar/news/sample-catalogue-note-replace-before-launch/
+        - link "Request a Quote" [ref=f20e22] [cursor=pointer]:
+          - /url: http://localhost:8088/quote-request/
+  - main [ref=f20e26]:
+    - region [ref=f20e27]:
+      - article [ref=f20e29]:
+        - link "A clearer way to explore the Rosa Medical range" [ref=f20e30] [cursor=pointer]:
+          - /url: http://localhost:8088/news/sample-catalogue-note-replace-before-launch/
+          - img "A clearer way to explore the Rosa Medical range" [ref=f20e31]
+        - generic [ref=f20e32]:
+          - paragraph [ref=f20e33]:
+            - time [ref=f20e34]: 4 October 2026
+          - heading [level=2] [ref=f20e35]:
+            - link "A clearer way to explore the Rosa Medical range" [ref=f20e36] [cursor=pointer]:
+              - /url: http://localhost:8088/news/sample-catalogue-note-replace-before-launch/
+          - generic [ref=f20e37]:
+            - paragraph [ref=f20e38]: "Finding the right medical instrument often begins with a small detail: a family name, a catalogue reference, a curve, an edge, or a measurement. This announcement explains how to use those details together when exploring the Rosa Medical range."
+            - paragraph [ref=f20e39]: Start with the instrument family that best matches your requirement. Family names provide a useful first step because they narrow the catalogue to a more focused group of products. From there, compare the product name and the catalogue or reference code shown with each item. The reference is especially useful when you need to discuss one exact instrument with the Rosa team.
+            - paragraph [ref=f20e40]: When a product has more than one configuration, review the available options before preparing a quotation request. Small differences in length, profile, curve, or working end can matter. Selecting the exact configuration helps keep the conversation clear and avoids relying on an assumption about which option is needed.
+            - paragraph [ref=f20e41]: Rosa Medical presents commercial information as price on request. This keeps the public catalogue focused on identification and selection while allowing each enquiry to be reviewed with the relevant reference and configuration details. When contacting the team, include the family, product name, reference code, selected configuration, and the quantity you are considering whenever those details are available.
+            - paragraph [ref=f20e42]: "The aim is a straightforward procurement conversation: identify the instrument, confirm the reference, and share the requirement. The News page will be used for future Rosa Medical announcements and updates. Until a specific update is published, the sample entries on this page can be replaced with the announcements and images the Rosa team wants customers to see."
+          - link "Back to News" [ref=f20e43] [cursor=pointer]:
+            - /url: http://localhost:8088/news/
+            - generic [aria-hidden] [ref=f20e44]: ←
+            - text: Back to News
+  - contentinfo [ref=f20e45]:
+    - generic [ref=f20e46]:
+      - generic [ref=f20e47]:
+        - link "ROSA Medical" [ref=f20e48] [cursor=pointer]:
+          - /url: http://localhost:8088/
+          - img "Rosa Medical logo" [ref=f20e49]
+        - paragraph [ref=f20e50]: Medical and surgical instruments with clear catalogue and quotation support.
+      - navigation "Rosa Medical links" [ref=f20e51]:
+        - heading "Explore" [level=2] [ref=f20e52]
+        - link "Home" [ref=f20e53] [cursor=pointer]:
+          - /url: http://localhost:8088/
+        - link "About us" [ref=f20e54] [cursor=pointer]:
+          - /url: http://localhost:8088/about/
+        - link "Products" [ref=f20e55] [cursor=pointer]:
+          - /url: http://localhost:8088/shop/
+        - link "News" [ref=f20e56] [cursor=pointer]:
+          - /url: http://localhost:8088/news/
+      - navigation "Help and contact" [ref=f20e57]:
+        - heading "Help" [level=2] [ref=f20e58]
+        - link "Contact us" [ref=f20e59] [cursor=pointer]:
+          - /url: http://localhost:8088/contact/
+        - link "Request a Quote" [ref=f20e60] [cursor=pointer]:
+          - /url: http://localhost:8088/quote-request/
+          - text: Request a Quote
+          - generic [aria-hidden] [ref=f20e61]: →
+      - generic [ref=f20e62]:
+        - heading "Get in touch" [level=2] [ref=f20e63]
+        - paragraph [ref=f20e64]:
+          - generic [ref=f20e67]: Nahda Road, Exit 17, Al Faisaliyyah, Riyadh 17225, Saudi Arabia
+        - link "+966 59 720 4394" [ref=f20e68] [cursor=pointer]:
+          - /url: tel:+966597204394
+        - link "info@rosamedical.org" [ref=f20e72] [cursor=pointer]:
+          - /url: mailto:info@rosamedical.org
+        - generic "Social media links" [ref=f20e76]:
+          - generic [ref=f20e77]: Follow Rosa Medical
+          - generic [ref=f20e78]:
+            - link "Instagram" [ref=f20e79] [cursor=pointer]:
+              - /url: https://www.instagram.com/rosa_international/
+            - link "Facebook" [ref=f20e84] [cursor=pointer]:
+              - /url: https://www.facebook.com/profile.php?id=61581294504389
+            - link "X" [ref=f20e87] [cursor=pointer]:
+              - /url: https://x.com/rosamedical_sa
+            - link "LinkedIn" [ref=f20e90] [cursor=pointer]:
+              - /url: https://www.linkedin.com/in/rosa-int-l-trading-co-370a74398/?isSelfProfile=true
+    - generic [ref=f20e94]:
+      - generic [ref=f20e95]: © 2026 ROSA Medical
+      - generic [ref=f20e96]: Riyadh, Saudi Arabia
+  - 'button "Review quote request: 0" [ref=f20e97] [cursor=pointer]':
+    - generic [ref=f20e103]: Review quote request
+    - generic [aria-hidden] [ref=f20e104]: "0"
+  - status [ref=f20e105]

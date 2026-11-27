@@ -31,8 +31,7 @@ async function assertHealthyDetail(page, sample, locale, viewportLabel) {
   assert.equal(await page.locator('.rosa-product-detail').count(), 1, `${label} must render one Product Detail surface`);
   assert.equal(await page.locator('[data-preview-product-gallery]').count(), 1, `${label} must render a gallery/fallback surface`);
   assert.equal(await page.locator('[data-preview-product-summary]').count(), 1, `${label} must render product summary`);
-  assert.equal(await page.locator('[data-preview-product-configurations]').count(), 1, `${label} must render configuration catalogue`);
-  assert.equal(await page.locator('[data-preview-product-support]').count(), 1, `${label} must render procurement support`);
+  assert.equal(await page.locator('[data-preview-product-configurations], [data-preview-product-support], [data-preview-product-related], .rosa-product-detail__tabs').count(), 0, `${label} must omit redundant lower Product Detail sections`);
   assert.equal(await page.locator('h1').first().textContent(), sample.name, `${label} must retain its Woo product name`);
   assert.match(route.pathname, /\/product\//, `${label} must remain on a Product Detail route`);
   assert.equal(await page.locator('html').getAttribute('dir'), locale === 'ar' ? 'rtl' : 'ltr', `${label} document direction mismatch`);

@@ -3,6 +3,7 @@
 
   const surface = document.querySelector('[data-rosa-quote-request-page]');
   const basket = window.RosaQuoteBasket;
+  const feedback = window.RosaInquiryFeedback;
   if (!(surface instanceof HTMLElement) || !basket || typeof basket.getState !== 'function') return;
 
   const isArabic = surface.dataset.rosaQuoteRequestLocale === 'ar'
@@ -14,10 +15,7 @@
         quantity: 'الكمية',
         remove: 'إزالة',
         pending: 'جارٍ تجهيز طلب عرض السعر والتحقق من الأدوات المحددة…',
-        emailSent: 'تم إرسال البريد الإلكتروني. تم إفراغ قائمة طلب عرض السعر ويمكنك بدء طلب جديد.',
-        emailUnconfirmed: 'تم تجهيز الطلب، لكن تعذر تأكيد إرسال البريد الإلكتروني. افتح رسالة واتساب المجهزة لإكمال التسليم.',
         whatsappOpened: 'تم فتح رسالة واتساب المجهزة. تم إفراغ قائمة الطلب، ولم يتم تأكيد التسليم أو الاستلام عبر واتساب.',
-        confirmationEmail: 'تم إرسال طلب عرض السعر عبر البريد الإلكتروني. تم إفراغ قائمة الطلب ويمكنك بدء طلب جديد.',
         confirmationWhatsapp: 'تم فتح رسالة واتساب المجهزة لطلب عرض السعر. تم إفراغ القائمة، وهذا لا يؤكد تسليم رسالة واتساب أو استلامها.',
         failed: 'تعذر تجهيز طلب عرض السعر. تحقق من البيانات وحاول مرة أخرى.',
         empty: 'أضف أداة واحدة على الأقل قبل تجهيز طلب عرض السعر.',
@@ -28,16 +26,33 @@
         quantity: 'Quantity',
         remove: 'Remove',
         pending: 'Preparing your quote request and validating selected instruments…',
-        emailSent: 'Email sent. Your quote basket has been cleared and is ready for a new request.',
-        emailUnconfirmed: 'Request prepared, but email delivery could not be confirmed. Open the prepared WhatsApp message to complete the handoff.',
         whatsappOpened: 'Prepared WhatsApp message opened. Your quote basket was cleared; WhatsApp delivery or receipt has not been confirmed.',
-        confirmationEmail: 'Your quote request was sent by email. The quotation basket is cleared and ready for a new request.',
         confirmationWhatsapp: 'Your prepared WhatsApp quote message was opened. The basket is cleared; this does not confirm WhatsApp delivery or receipt.',
         failed: 'The quote request could not be prepared. Check your details and try again.',
         empty: 'Add at least one instrument before preparing your quote request.',
       };
 
+  const normalizeBrandCopy = (value) => {
+    const text = String(value ?? '');
+    if (!isArabic) return text;
+    const arabicSpelling = text.replaceAll('روزا', 'روسا');
+    return arabicSpelling.replace(/(^|[^\p{L}\p{N}_@./+\-])rosa(?:\s+medical)?(?=$|[^\p{L}\p{N}_@./\-])/giu, (match) => {
+      const brand = match.slice(match.search(/rosa/i));
+      return `${match.slice(0, match.length - brand.length)}${/\s+medical$/i.test(brand) ? 'روسا الطبية' : 'روسا'}`;
+    });
+  };
+
   const identityKey = (item) => `${Number(item.productId) || 0}:${Number(item.variationId) || 0}:${String(item.sku || '').trim()}`;
+  const safeImageUrl = (value) => {
+    try {
+      const url = new URL(String(value || ''), window.location.origin);
+      return (url.protocol === 'http:' || url.protocol === 'https:') && url.origin === window.location.origin
+        ? url.href
+        : '';
+    } catch {
+      return '';
+    }
+  };
   const catalog = new Map();
   const catalogNode = surface.querySelector('[data-rosa-quote-request-catalog]');
 
@@ -52,8 +67,9 @@
           const sku = String(entry.sku || '').trim();
           if (!Number.isInteger(productId) || productId <= 0 || !Number.isInteger(variationId) || variationId < 0 || sku === '') return;
           catalog.set(identityKey({ productId, variationId, sku }), {
-            title: String(entry.title || sku).trim() || sku,
-            configuration: String(entry.configuration || sku).trim() || sku,
+            title: String(entry.title || sku).trim() ? normalizeBrandCopy(String(entry.title || sku).trim()) : sku,
+            configuration: String(entry.configuration || sku).trim() ? normalizeBrandCopy(String(entry.configuration || sku).trim()) : sku,
+            imageUrl: safeImageUrl(entry.imageUrl),
           });
         });
       }
@@ -68,7 +84,8 @@
   const status = surface.querySelector('[data-rosa-quote-submit-status]');
   const whatsappLink = surface.querySelector('[data-rosa-quote-whatsapp-link]');
   const confirmation = surface.querySelector('[data-rosa-quote-confirmation]');
-  const submitButton = surface.querySelector('[data-rosa-quote-request-submit]');
+  const submitButtons = form?.querySelectorAll('button[type="submit"]') || [];
+  let submitting = false;
   let whatsappAwaitingActivation = false;
 
   const render = () => {
@@ -79,9 +96,12 @@
     emptyState.hidden = state.items.length > 0;
 
     state.items.forEach((item) => {
+      const displayTitle = String(item.displayTitle || '').trim();
+      const displayConfiguration = String(item.displayConfiguration || '').trim();
       const details = catalog.get(identityKey(item)) || {
-        title: item.sku,
-        configuration: item.sku,
+        title: displayTitle ? normalizeBrandCopy(displayTitle) : item.sku,
+        configuration: normalizeBrandCopy(displayConfiguration),
+        imageUrl: String(item.displayImage || '').trim(),
       };
 
       const article = document.createElement('article');
@@ -91,6 +111,7 @@
       article.dataset.variationId = String(item.variationId);
       article.dataset.sku = item.sku;
       article.innerHTML = `
+        <div class="rosa-quote-request-item__media" data-rosa-quote-request-item-media></div>
         <div class="rosa-quote-request-item__copy">
           <h3 data-rosa-quote-request-item-title></h3>
           <p data-rosa-quote-request-item-sku></p>
@@ -103,6 +124,7 @@
         </div>`;
 
       const title = article.querySelector('[data-rosa-quote-request-item-title]');
+      const media = article.querySelector('[data-rosa-quote-request-item-media]');
       const sku = article.querySelector('[data-rosa-quote-request-item-sku]');
       const configuration = article.querySelector('[data-rosa-quote-request-item-configuration]');
       const quantity = article.querySelector('[data-rosa-quote-request-quantity]');
@@ -110,8 +132,28 @@
       const remove = article.querySelector('[data-rosa-quote-request-remove]');
 
       if (title) title.textContent = details.title;
+      if (media instanceof HTMLElement) {
+        const imageUrl = safeImageUrl(details.imageUrl || item.displayImage);
+        if (imageUrl !== '') {
+          const image = document.createElement('img');
+          image.src = imageUrl;
+          image.alt = '';
+          image.loading = 'lazy';
+          media.append(image);
+        } else {
+          const fallback = document.createElement('span');
+          fallback.textContent = isArabic ? 'روسا' : 'ROSA';
+          fallback.setAttribute('aria-hidden', 'true');
+          media.append(fallback);
+        }
+      }
       if (sku) sku.textContent = `${copy.sku}: ${item.sku}`;
-      if (configuration) configuration.textContent = `${copy.configuration}: ${details.configuration}`;
+      if (configuration) {
+        configuration.textContent = details.configuration && details.configuration !== item.sku
+          ? `${copy.configuration}: ${details.configuration}`
+          : '';
+        configuration.hidden = configuration.textContent === '';
+      }
 
       if (quantity instanceof HTMLInputElement) {
         const id = `rosa-quote-request-quantity-${item.productId}-${item.variationId}`;
@@ -175,7 +217,7 @@
 
   const showConfirmation = (channel) => {
     if (!(confirmation instanceof HTMLElement)) return;
-    confirmation.textContent = channel === 'email' ? copy.confirmationEmail : copy.confirmationWhatsapp;
+    confirmation.textContent = copy.confirmationWhatsapp;
     confirmation.setAttribute('data-rosa-quote-confirmation-channel', channel);
     confirmation.hidden = false;
   };
@@ -205,6 +247,8 @@
   if (form instanceof HTMLFormElement) {
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
+      if (submitting || !feedback) return;
+      const operation = event.submitter?.dataset.inquiryWhatsapp === '1' ? 'whatsapp' : 'email';
 
       const endpoint = (form.dataset.rosaQuoteSubmitEndpoint || '').trim();
       const nonce = (form.querySelector('input[name="rosa_quote_nonce"]')?.value || '').trim();
@@ -226,7 +270,7 @@
 
       const payload = {
         locale: isArabic ? 'ar' : 'en',
-        nonce,
+        operation,
         customer: {
           name: fieldValue('name'),
           email: fieldValue('email'),
@@ -241,10 +285,10 @@
           sku: item.sku,
           quantity: item.quantity,
         })),
-        website: fieldValue('website'),
       };
 
-      if (submitButton instanceof HTMLButtonElement) submitButton.disabled = true;
+      submitting = true;
+      submitButtons.forEach((button) => { button.disabled = true; });
       setStatus(copy.pending);
 
       try {
@@ -255,34 +299,49 @@
             Accept: 'application/json',
             'Content-Type': 'application/json',
           },
-          body: JSON.stringify(payload),
+          body: JSON.stringify({
+            ...payload,
+            nonce,
+            website: fieldValue('website'),
+            ...(operation === 'email' ? {
+              attempt: feedback.attempt(form, payload),
+              challenge: feedback.challenge(form),
+            } : {}),
+          }),
         });
         const result = await response.json().catch(() => null);
 
         if (!response.ok || !result || result.accepted !== true) {
-          setStatus(copy.failed);
+          setStatus(typeof result?.message === 'string' ? result.message : copy.failed);
+          if (result?.code === 'expired_form' && await feedback.refreshNonce(form, 'quote')) {
+            setStatus(isArabic ? 'تم تحديث النموذج. حاول الإرسال مرة أخرى.' : 'The form was refreshed. Try submitting again.');
+          }
+          if (['attempt_finished', 'verification_mail_failed'].includes(result?.code)) feedback.forgetAttempt(form);
           return;
         }
 
-        const prepared = result.whatsapp?.prepared === true && typeof result.whatsapp?.url === 'string';
-        if (prepared && whatsappLink instanceof HTMLAnchorElement) {
+        if (result.state === 'pending_verification') {
+          feedback.rememberQuote(result.reference, payload.items);
+          feedback.pending(form, payload.customer.email, status);
+          return;
+        }
+
+        if (result.state === 'whatsapp_prepared' && result.whatsapp?.prepared === true
+          && typeof result.whatsapp.url === 'string' && whatsappLink instanceof HTMLAnchorElement) {
           whatsappLink.href = result.whatsapp.url;
           whatsappLink.hidden = false;
-        }
-
-        if (result.email?.sent === true) {
-          whatsappAwaitingActivation = false;
-          clearCompletedHandoff('email');
-          setStatus(copy.emailSent);
+          whatsappAwaitingActivation = true;
+          setStatus(isArabic ? 'افتح رسالة واتساب المجهزة لإكمال طلبك.' : 'Open the prepared WhatsApp message to complete your request.');
+          whatsappLink.focus();
           return;
         }
-
-        whatsappAwaitingActivation = prepared;
-        setStatus(copy.emailUnconfirmed);
+        setStatus(copy.failed);
       } catch {
         setStatus(copy.failed);
       } finally {
-        if (submitButton instanceof HTMLButtonElement) submitButton.disabled = false;
+        if (operation === 'email') feedback.resetChallenge(form);
+        submitting = false;
+        submitButtons.forEach((button) => { button.disabled = false; });
       }
     });
   }

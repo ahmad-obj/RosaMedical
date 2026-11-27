@@ -8,7 +8,7 @@ TARGET_URL="${TARGET_URL:-}"
 BASE="${TARGET_URL%/}"
 PHONE="${ROSA_PREVIEW_PHONE:-+966 59 720 4394}"
 EMAIL="${ROSA_PREVIEW_EMAIL:-info@rosamedical.org}"
-ADDRESS="${ROSA_PREVIEW_ADDRESS:-King Fahd Road, Al Olaya, Riyadh 12214, Saudi Arabia}"
+ADDRESS="${ROSA_PREVIEW_ADDRESS:-Nahda Road, Exit 17, Al Faisaliyyah, Riyadh 17225, Saudi Arabia}"
 
 fail(){ printf 'FAIL: %s\n' "$1" >&2; exit 1; }
 pass(){ printf 'PASS: %s\n' "$1"; }
@@ -50,15 +50,26 @@ assert_page 'English Home' '/' en
 assert_page 'English About' '/about/' en
 assert_page 'English Contact' '/contact/' en "$EMAIL"
 assert_page 'English Shop' '/shop/' en
+assert_page 'English Quote Request' '/quote-request/' en
 assert_page 'Arabic Home' '/ar/' ar
 assert_page 'Arabic About' '/ar/about/' ar
 assert_page 'Arabic Contact' '/ar/contact/' ar
 assert_page 'Arabic Shop' '/ar/shop/' ar
-assert_page 'Stevens Product Detail' '/product/rosa-foundation-stevens-scissors-regular/' en 'Stevens Scissors'
+assert_page 'Arabic Quote Request' '/ar/quote-request/' ar
+assert_page 'Stevens Product Detail' '/product/stevens-scissors-regular/' en 'Stevens Scissors'
 
 home_html="$(fetch '/')"
 contact_html="$(fetch '/contact/')"
-product_html="$(fetch '/product/rosa-foundation-stevens-scissors-regular/')"
+product_html="$(fetch '/product/stevens-scissors-regular/')"
+quote_html="$(fetch '/quote-request/')"
+ar_quote_html="$(fetch '/ar/quote-request/')"
+
+for quote_surface in "$quote_html" "$ar_quote_html"; do
+  grep -Fq 'data-rosa-quote-request-form' <<<"$quote_surface" || fail 'quotation request form is missing after deployment'
+  grep -Fq 'data-rosa-quote-submit-endpoint' <<<"$quote_surface" || fail 'quotation request endpoint is missing after deployment'
+  grep -Fq 'rosa_quote_nonce' <<<"$quote_surface" || fail 'quotation request nonce is missing after deployment'
+done
+pass 'English and Arabic quotation forms expose protected submission endpoints and nonces'
 
 for value in "$PHONE" "$EMAIL" "$ADDRESS"; do
   if grep -Fq -- "$value" <<<"$home_html" || grep -Fq -- "$value" <<<"$contact_html"; then

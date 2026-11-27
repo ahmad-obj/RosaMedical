@@ -42,7 +42,7 @@
   width: 100%;
   height: 180px;
   max-height: 180px;
-  background: #fbfbfb;
+  background: #fff;
   border-radius: 6px;
   overflow: hidden;
   margin-bottom: 0.75rem;
@@ -50,14 +50,39 @@
 }
 
 .rosa-preview-product__media img {
-  max-width: 90%;
-  max-height: 90%;
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
   object-fit: contain;
+  object-position: center;
   transition: transform 0.3s cubic-bezier(0.2, 0.6, 0.35, 1);
 }
 
-.rosa-preview-product:hover .rosa-preview-product__media img {
-  transform: scale(1.05);
+.rosa-preview-product__image-note {
+  position: absolute;
+  inset-inline-start: 5px;
+  bottom: 4px;
+  z-index: 2;
+  padding: .15rem .3rem;
+  background: rgb(255 255 255 / .94);
+  color: #58616b;
+  font-size: .66rem;
+  line-height: 1.25;
+  pointer-events: none;
+}
+
+.rosa-product-detail__image-note {
+  margin: .5rem 0 0;
+  color: #58616b;
+  font-size: .8rem;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .rosa-preview-product:hover .rosa-preview-product__media img {
+    transform: scale(1.05);
+  }
 }
 
 .rosa-preview-product__body {
@@ -123,74 +148,15 @@
 }
 
 /* ==========================================================================
-   Quoting Bar & Stepper
+   Card quotation action
    ========================================================================== */
 
 .rosa-preview-product__quote-bar {
   margin-top: auto;
   display: flex;
-  align-items: center;
-  gap: 0.45rem;
+  align-items: stretch;
   padding-top: 0.65rem;
   border-top: 1px solid #f1f5f9;
-}
-
-.rosa-qty-stepper {
-  display: inline-flex;
-  align-items: center;
-  border: 1px solid #cbd5e1;
-  border-radius: 6px;
-  background: #f8fafc;
-  overflow: hidden;
-  height: 34px;
-  flex: 0 0 82px;
-}
-
-.rosa-qty-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 100%;
-  border: 0;
-  background: transparent;
-  color: #334155;
-  font-size: 1rem;
-  font-weight: 700;
-  cursor: pointer;
-  padding: 0;
-  transition: background-color 0.15s ease;
-  user-select: none;
-}
-
-.rosa-qty-btn:hover {
-  background: #e2e8f0;
-}
-
-.rosa-qty-btn:active {
-  background: #cbd5e1;
-}
-
-.rosa-qty-input {
-  width: 34px;
-  height: 100%;
-  border: 0;
-  border-left: 1px solid #e2e8f0;
-  border-right: 1px solid #e2e8f0;
-  background: #fff;
-  text-align: center;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: #0f172a;
-  padding: 0;
-  margin: 0;
-  -moz-appearance: textfield;
-}
-
-.rosa-qty-input::-webkit-outer-spin-button,
-.rosa-qty-input::-webkit-inner-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
 }
 
 .rosa-card-quote-btn {
@@ -199,9 +165,9 @@
   justify-content: center;
   gap: 0.35rem;
   flex: 1 1 auto;
-  height: 34px;
+  min-height: 44px;
   padding: 0 0.65rem !important;
-  font-size: 0.8rem !important;
+  font-size: 0.82rem !important;
   font-weight: 600 !important;
   border-radius: 6px !important;
   white-space: nowrap;
@@ -211,12 +177,6 @@
   cursor: pointer;
   box-shadow: 0 1px 3px rgb(183 25 32 / 0.2);
   transition: background-color 0.15s ease, transform 0.15s ease;
-}
-
-.rosa-card-quote-btn--configuration {
-  margin-top: auto;
-  min-height: 34px;
-  text-decoration: none;
 }
 
 .rosa-card-quote-btn:hover {
@@ -246,10 +206,6 @@
   flex-direction: row-reverse;
 }
 
-[dir="rtl"] .rosa-qty-input {
-  border-left: 1px solid #e2e8f0;
-  border-right: 1px solid #e2e8f0;
-}
 
 
 /* ==========================================================================
@@ -786,16 +742,13 @@
     align-items: stretch;
   }
 
-  .rosa-qty-stepper {
-    width: 100%;
-    flex-basis: 36px;
-    justify-content: space-between;
-  }
-
   .rosa-card-quote-btn {
     width: 100%;
     min-width: 0;
     min-height: 44px;
+    white-space: normal !important;
+    line-height: 1.2;
+    padding-inline: 0.4rem !important;
   }
 }
 
@@ -832,4 +785,131 @@
   font-weight: 600;
   color: #475569;
   margin: 0 0 1rem 0;
+}
+
+/* Dense catalogue pass: keep the cards calm and scannable while reclaiming
+ * the empty vertical space between the image, metadata and action. */
+.rosa-shop-products-grid .rosa-preview-product {
+  padding: .62rem;
+}
+.rosa-shop-products-grid .rosa-preview-product__media {
+  height: 136px;
+  max-height: 136px;
+  margin-bottom: .42rem;
+  border-radius: 5px;
+}
+.rosa-shop-products-grid .rosa-preview-product__media img {
+  max-width: 100%;
+  max-height: 100%;
+}
+.rosa-shop-products-grid .rosa-preview-product__meta-top {
+  gap: .3rem;
+  margin-bottom: .22rem;
+}
+.rosa-shop-products-grid .rosa-preview-product__family,
+.rosa-shop-products-grid .rosa-preview-product__sku {
+  font-size: .61rem;
+  line-height: 1.2;
+}
+.rosa-shop-products-grid .rosa-preview-product__sku { padding: .11rem .28rem; }
+.rosa-shop-products-grid .rosa-preview-product__title {
+  min-height: 0;
+  margin: 0 0 .28rem;
+  font-size: var(--rosa-card-title-size, .86rem);
+  line-height: 1.18;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  display: block;
+}
+.rosa-shop-products-grid .rosa-preview-product__title a {
+  display: block;
+  overflow: hidden;
+  white-space: inherit;
+  text-overflow: inherit;
+}
+.rosa-shop-products-grid .rosa-preview-product__price {
+  margin: 0 0 .35rem;
+  font-size: .7rem;
+  line-height: 1.25;
+}
+.rosa-shop-products-grid .rosa-preview-product__quote-bar {
+  padding-top: .35rem;
+}
+.rosa-shop-products-grid .rosa-card-quote-btn {
+  min-height: 44px;
+  font-size: .75rem !important;
+  line-height: 1.15;
+}
+
+.rosa-shop-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .35rem;
+  margin: 1.4rem 0 .1rem;
+}
+.rosa-shop-pagination[hidden] { display: none !important; }
+.rosa-shop-pagination__pages { display: flex; align-items: center; gap: .25rem; }
+.rosa-shop-pagination__ellipsis { min-width: 1rem; color: var(--preview-muted, #667085); text-align: center; }
+.rosa-shop-pagination__arrow,
+.rosa-shop-pagination__page {
+  display: inline-grid;
+  min-width: 2.55rem;
+  min-height: 2.55rem;
+  place-items: center;
+  border: 1px solid var(--preview-border, #d8dde3);
+  border-radius: .35rem;
+  background: #fff;
+  color: var(--preview-ink, #191917);
+  font: inherit;
+  font-size: .82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+.rosa-shop-pagination__arrow { font-size: 1.35rem; line-height: 1; }
+.rosa-shop-pagination__arrow:hover:not(:disabled),
+.rosa-shop-pagination__page:hover,
+.rosa-shop-pagination__page[aria-current="page"] {
+  border-color: var(--preview-accent, #b71920);
+  background: var(--preview-accent, #b71920);
+  color: #fff;
+}
+.rosa-shop-pagination__arrow:disabled { cursor: not-allowed; opacity: .38; }
+.rosa-shop-pagination__page[aria-current="page"] { cursor: default; }
+
+@media (max-width: 768px) {
+  .rosa-shop-products-grid .rosa-preview-product { padding: .48rem; }
+  .rosa-shop-products-grid .rosa-preview-product__media {
+    height: 112px;
+    max-height: 112px;
+    margin-bottom: .3rem;
+  }
+  .rosa-shop-products-grid .rosa-preview-product__body { min-width: 0; }
+  .rosa-shop-products-grid .rosa-preview-product__meta-top { gap: .18rem; }
+  .rosa-shop-products-grid .rosa-preview-product__family,
+  .rosa-shop-products-grid .rosa-preview-product__sku { font-size: .54rem; }
+  .rosa-shop-products-grid .rosa-preview-product__sku { max-width: 58%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rosa-shop-products-grid .rosa-preview-product__price { font-size: .65rem; margin-bottom: .28rem; }
+  .rosa-shop-products-grid .rosa-card-quote-btn { min-height: 44px; padding-inline: .3rem !important; }
+  .rosa-shop-pagination { margin-top: 1rem; }
+  .rosa-shop-pagination__arrow,
+  .rosa-shop-pagination__page { min-width: 2.35rem; min-height: 2.35rem; }
+}
+
+@media (max-width: 480px) {
+  .rosa-shop-toolbar {
+    align-items: stretch;
+    flex-wrap: wrap;
+  }
+
+  .rosa-shop-results-info,
+  .rosa-shop-sort-wrap {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .rosa-shop-sort-select {
+    width: 100%;
+  }
 }

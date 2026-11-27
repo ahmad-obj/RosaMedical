@@ -48,7 +48,8 @@ try {
     assert.equal(await toggle.evaluate((element) => document.activeElement === element), true, `${path} Escape must restore focus to filter trigger`);
 
     await toggle.click();
-    await backdrop.click({ position: { x: 380, y: 820 } });
+    const backdropPoint = expectedDirection === 'rtl' ? { x: 10, y: 820 } : { x: 380, y: 820 };
+    await backdrop.click({ position: backdropPoint });
     await drawer.waitFor({ state: 'hidden' });
     assert.equal(await toggle.evaluate((element) => document.activeElement === element), true, `${path} backdrop close must restore focus to filter trigger`);
 

@@ -75,12 +75,36 @@ body[data-rosa-preview-shell] .rosa-quote-request-page__inquiry h2 {
 
 .rosa-quote-request-item {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: 4.5rem minmax(0, 1fr) auto;
   gap: 1rem;
   align-items: center;
   border: 1px solid var(--preview-line);
   border-radius: .5rem;
   padding: 1rem;
+}
+
+.rosa-quote-request-item__media {
+  width: 4.5rem;
+  height: 4.5rem;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid var(--preview-line);
+  border-radius: .4rem;
+  background: #fafafa;
+}
+
+.rosa-quote-request-item__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.rosa-quote-request-item__media span {
+  color: var(--preview-accent);
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .08em;
 }
 
 body[data-rosa-preview-shell] .rosa-quote-request-item h3 {
@@ -268,7 +292,17 @@ html[dir="rtl"] .rosa-quote-request-form__grid textarea {
   }
 
   .rosa-quote-request-item {
-    grid-template-columns: 1fr;
+    grid-template-columns: 3.75rem minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .rosa-quote-request-item__media {
+    width: 3.75rem;
+    height: 3.75rem;
+  }
+
+  .rosa-quote-request-item__actions {
+    grid-column: 1 / -1;
   }
 
   .rosa-quote-request-item__actions {

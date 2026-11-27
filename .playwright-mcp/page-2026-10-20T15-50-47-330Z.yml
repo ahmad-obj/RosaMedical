@@ -1,0 +1,238 @@
+- generic [active] [ref=f17e1]:
+  - generic [ref=f17e4]:
+    - link "info@rosamedical.org" [ref=f17e5] [cursor=pointer]:
+      - /url: mailto:info@rosamedical.org
+    - link "+966 59 720 4394" [ref=f17e9] [cursor=pointer]:
+      - /url: tel:+966597204394
+  - banner [ref=f17e13]:
+    - generic [ref=f17e14]:
+      - button "القائمة" [ref=f17e15] [cursor=pointer]
+      - link "روسا الطبية" [ref=f17e18] [cursor=pointer]:
+        - /url: http://localhost:8088/ar/
+        - img "روسا الطبية" [ref=f17e19]
+      - generic [ref=f17e20]:
+        - link "English" [ref=f17e21] [cursor=pointer]:
+          - /url: http://localhost:8088/
+        - link "اطلب عرض سعر" [ref=f17e22] [cursor=pointer]:
+          - /url: http://localhost:8088/ar/quote-request/
+  - main [ref=f17e26]:
+    - generic [ref=f17e29]:
+      - region "لافتات الصفحة الرئيسية" [ref=f17e32]:
+        - generic "1 of 4" [ref=f17e33]:
+          - img "يد مرتدية قفازًا تختار أداة جراحية من مجموعة مرتبة" [ref=f17e36]
+        - generic [ref=f17e38]:
+          - heading "أدوات جراحية مخصصة لاحتياجات التوريد المهني." [level=1] [ref=f17e39]
+          - paragraph [ref=f17e40]: استكشف فئات أدوات روسا وتواصل مع فريقنا للحصول على الكتالوج ودعم عروض الأسعار.
+          - link "تصفح المنتجات" [ref=f17e41] [cursor=pointer]:
+            - /url: http://localhost:8088/ar/shop/
+        - group "شرائح الصفحة الرئيسية" [ref=f17e42]:
+          - button "الشريحة 1" [ref=f17e43] [cursor=pointer]
+          - button "الشريحة 2" [ref=f17e45] [cursor=pointer]
+          - button "الشريحة 3" [ref=f17e47] [cursor=pointer]
+          - button "الشريحة 4" [ref=f17e49] [cursor=pointer]
+      - generic [ref=f17e54]:
+        - generic [ref=f17e55]:
+          - paragraph [ref=f17e56]: من نحن
+          - heading "توقع شريكًا يركز على تفاصيل الأدوات." [level=2] [ref=f17e57]
+          - paragraph [ref=f17e58]: نساعد المشترين على استكشاف فئات الأدوات ومراجع الكتالوج والتواصل للحصول على دعم التوريد.
+          - link "تعرف علينا" [ref=f17e59] [cursor=pointer]:
+            - /url: http://localhost:8088/ar/about/
+        - img "روسا procurement team media" [ref=f17e61]
+        - generic [ref=f17e62]:
+          - generic [ref=f17e63]:
+            - strong [ref=f17e64]: 1000+
+            - generic [ref=f17e65]: عملاء سعداء
+          - generic [ref=f17e66]:
+            - strong [ref=f17e67]: 10K+
+            - generic [ref=f17e68]: منتجات مباعة
+          - generic [ref=f17e69]:
+            - strong [ref=f17e70]: 8+
+            - generic [ref=f17e71]: سنوات من الخبرة
+      - generic [ref=f17e75]:
+        - generic [ref=f17e76]:
+          - generic [ref=f17e77]:
+            - generic [ref=f17e78]:
+              - paragraph [ref=f17e79]: كتالوج روسا
+              - heading "منتجات مختارة" [level=2] [ref=f17e80]
+            - link "عرض الكل" [ref=f17e81] [cursor=pointer]:
+              - /url: http://localhost:8088/ar/shop/
+          - generic [ref=f17e82]:
+            - article [ref=f17e83]:
+              - link [ref=f17e84] [cursor=pointer]:
+                - /url: http://localhost:8088/ar/product/long-handle/
+                - img "Adjustable Scalpel Handle" [ref=f17e85]
+              - generic [ref=f17e86]:
+                - generic [ref=f17e87]:
+                  - generic [ref=f17e88]: السكاكين
+                  - generic [ref=f17e89]: "REF: 18-0647"
+                - heading [level=3] [ref=f17e90]:
+                  - link "Adjustable Scalpel Handle" [ref=f17e91] [cursor=pointer]:
+                    - /url: http://localhost:8088/ar/product/long-handle/
+                - paragraph [ref=f17e92]: السعر عند الطلب
+                - button "أضف إلى طلب عرض السعر" [ref=f17e94] [cursor=pointer]: + أضف إلى طلب عرض السعر
+            - article [ref=f17e95]:
+              - link [ref=f17e96] [cursor=pointer]:
+                - /url: http://localhost:8088/ar/product/bandage-scissors-regular/
+                - img "Bandage Scissors, Regular" [ref=f17e97]
+              - generic [ref=f17e98]:
+                - generic [ref=f17e99]:
+                  - generic [ref=f17e100]: المقصات
+                  - generic [ref=f17e101]: "REF: 04-3101"
+                - heading [level=3] [ref=f17e102]:
+                  - link "Bandage Scissors, Regular" [ref=f17e103] [cursor=pointer]:
+                    - /url: http://localhost:8088/ar/product/bandage-scissors-regular/
+                - paragraph [ref=f17e104]: السعر عند الطلب
+                - button "أضف إلى طلب عرض السعر" [ref=f17e106] [cursor=pointer]: + أضف إلى طلب عرض السعر
+            - article [ref=f17e107]:
+              - link [ref=f17e108] [cursor=pointer]:
+                - /url: http://localhost:8088/ar/product/landolt-tumor-grasping-forceps/
+                - img "Landolt Tumor Grasping Forceps" [ref=f17e109]
+                - generic: صورة توضيحية
+              - generic [ref=f17e110]:
+                - generic [ref=f17e111]:
+                  - generic [ref=f17e112]: المثاقب
+                  - generic [ref=f17e113]: "REF: 38-5102"
+                - heading [level=3] [ref=f17e114]:
+                  - link "Landolt Tumor Grasping Forceps" [ref=f17e115] [cursor=pointer]:
+                    - /url: http://localhost:8088/ar/product/landolt-tumor-grasping-forceps/
+                - paragraph [ref=f17e116]: السعر عند الطلب
+                - button "أضف إلى طلب عرض السعر" [ref=f17e118] [cursor=pointer]: + أضف إلى طلب عرض السعر
+            - article [ref=f17e119]:
+              - link [ref=f17e120] [cursor=pointer]:
+                - /url: http://localhost:8088/ar/product/alexander-chisel/
+                - img "Alexander Chisel" [ref=f17e121]
+              - generic [ref=f17e122]:
+                - generic [ref=f17e123]:
+                  - generic [ref=f17e124]: Chisels & Osteotomes
+                  - generic [ref=f17e125]: "REF: 36-6831"
+                - heading [level=3] [ref=f17e126]:
+                  - link "Alexander Chisel" [ref=f17e127] [cursor=pointer]:
+                    - /url: http://localhost:8088/ar/product/alexander-chisel/
+                - paragraph [ref=f17e128]: السعر عند الطلب
+                - button "أضف إلى طلب عرض السعر" [ref=f17e130] [cursor=pointer]: + أضف إلى طلب عرض السعر
+        - complementary "مزايا التوريد" [ref=f17e131]:
+          - article [ref=f17e132]:
+            - generic [ref=f17e136]:
+              - heading "مراجع الكتالوج" [level=3] [ref=f17e137]
+              - paragraph [ref=f17e138]: اعثر على الفئة والمرجع المناسبين.
+          - article [ref=f17e139]:
+            - generic [ref=f17e143]:
+              - heading "وضوح التكوينات" [level=3] [ref=f17e144]
+              - paragraph [ref=f17e145]: راجع خيارات الأداة المتاحة قبل طلب عرض السعر.
+          - article [ref=f17e146]:
+            - generic [ref=f17e150]:
+              - heading "دعم عروض الأسعار" [level=3] [ref=f17e151]
+              - paragraph [ref=f17e152]: شارك متطلباتك لتبدأ محادثة توريد واضحة.
+      - generic [ref=f17e155]:
+        - img "روسا catalogue support media" [ref=f17e156]
+        - generic [ref=f17e157]:
+          - paragraph [ref=f17e158]: دعم التوريد
+          - heading "من مرجع الكتالوج إلى طلب عرض سعر واضح." [level=2] [ref=f17e159]
+          - paragraph [ref=f17e160]: استكشف الأدوات حسب الفئة وشارك المراجع المطلوبة مع فريق روسا.
+          - link "اتصل بنا" [ref=f17e161] [cursor=pointer]:
+            - /url: http://localhost:8088/ar/contact/
+      - region [ref=f17e164]:
+        - generic [ref=f17e165]:
+          - heading "مجموعة منتجاتنا" [level=2] [ref=f17e166]
+          - generic [ref=f17e167]:
+            - generic "التنقل بين عائلات المنتجات" [ref=f17e168]:
+              - button "العائلة السابقة" [ref=f17e169] [cursor=pointer]: ←
+              - button "العائلة التالية" [ref=f17e170] [cursor=pointer]: →
+            - list "منتجات روسا" [ref=f17e171]:
+              - listitem [ref=f17e172]:
+                - link "فتح كتالوج المقصات" [ref=f17e173] [cursor=pointer]:
+                  - /url: http://localhost:8088/wp-content/uploads/2026/09/rosa-scissors-catalogue-1.pdf
+                  - img "المقصات" [ref=f17e175]
+              - listitem [ref=f17e176]:
+                - link "فتح كتالوج القواطع" [ref=f17e177] [cursor=pointer]:
+                  - /url: http://localhost:8088/wp-content/uploads/2026/09/rosa-cutters-catalogue-1.pdf
+                  - img "القواطع" [ref=f17e179]
+              - listitem [ref=f17e180]:
+                - link "فتح كتالوج المثاقب" [ref=f17e181] [cursor=pointer]:
+                  - /url: http://localhost:8088/wp-content/uploads/2026/09/rosa-punches-catalogue-1.pdf
+                  - img "المثاقب" [ref=f17e183]
+              - listitem [ref=f17e184]:
+                - link "فتح كتالوج الأزاميل ومناشير العظام" [ref=f17e185] [cursor=pointer]:
+                  - /url: http://localhost:8088/wp-content/uploads/2026/09/rosa-chisels-catalogue-1.pdf
+                  - img "الأزاميل ومناشير العظام" [ref=f17e187]
+              - listitem [ref=f17e188]:
+                - link "فتح كتالوج السكاكين الجراحية" [ref=f17e189] [cursor=pointer]:
+                  - /url: http://localhost:8088/wp-content/uploads/2026/09/rosa-knives-catalogue-1.pdf
+                  - img "السكاكين الجراحية" [ref=f17e191]
+      - generic [ref=f17e195]:
+        - generic [ref=f17e196]:
+          - paragraph [ref=f17e197]: روسا
+          - heading "دعم يركز على احتياجات توريد الأدوات" [level=2] [ref=f17e198]
+          - img "روسا instrument procurement"
+        - generic [ref=f17e199]:
+          - article [ref=f17e200]:
+            - generic [ref=f17e204]:
+              - heading "مراجع واضحة" [level=3] [ref=f17e205]
+              - paragraph [ref=f17e206]: استخدم أسماء الفئات ومراجع المنتجات.
+          - article [ref=f17e207]:
+            - generic [ref=f17e211]:
+              - heading "تكوينات دقيقة" [level=3] [ref=f17e212]
+              - paragraph [ref=f17e213]: راجع الخيارات الفعلية لكل أداة.
+          - article [ref=f17e214]:
+            - generic [ref=f17e218]:
+              - heading "تواصل مباشر" [level=3] [ref=f17e219]
+              - paragraph [ref=f17e220]: شارك متطلباتك لطلب عرض سعر.
+      - region "مساحة شعارات الشركاء" [ref=f17e223]:
+        - generic [ref=f17e224]:
+          - generic [ref=f17e225]: الشعار 1
+          - generic [ref=f17e227]: الشعار 2
+          - generic [ref=f17e229]: الشعار 3
+          - generic [ref=f17e231]: الشعار 4
+          - generic [ref=f17e233]: الشعار 5
+  - contentinfo [ref=f17e235]:
+    - generic [ref=f17e236]:
+      - generic [ref=f17e237]:
+        - link "روسا الطبية" [ref=f17e238] [cursor=pointer]:
+          - /url: http://localhost:8088/ar/
+          - img "شعار روسا الطبية" [ref=f17e239]
+        - paragraph [ref=f17e240]: أدوات طبية وجراحية مع دعم واضح للكتالوج وطلبات عروض الأسعار.
+      - navigation "روابط روسا الطبية" [ref=f17e241]:
+        - heading "استكشف" [level=2] [ref=f17e242]
+        - link "الرئيسية" [ref=f17e243] [cursor=pointer]:
+          - /url: http://localhost:8088/ar/
+        - link "من نحن" [ref=f17e244] [cursor=pointer]:
+          - /url: http://localhost:8088/ar/about/
+        - link "المنتجات" [ref=f17e245] [cursor=pointer]:
+          - /url: http://localhost:8088/ar/shop/
+        - link "الأخبار" [ref=f17e246] [cursor=pointer]:
+          - /url: http://localhost:8088/ar/news/
+      - navigation "المساعدة والتواصل" [ref=f17e247]:
+        - heading "المساعدة" [level=2] [ref=f17e248]
+        - link "اتصل بنا" [ref=f17e249] [cursor=pointer]:
+          - /url: http://localhost:8088/ar/contact/
+        - link "اطلب عرض سعر" [ref=f17e250] [cursor=pointer]:
+          - /url: http://localhost:8088/ar/quote-request/
+          - text: اطلب عرض سعر
+          - generic [aria-hidden] [ref=f17e251]: →
+      - generic [ref=f17e252]:
+        - heading "تواصل معنا" [level=2] [ref=f17e253]
+        - paragraph [ref=f17e254]:
+          - generic [ref=f17e257]: طريق النهضة، مخرج 17، الفيصلية، الرياض 17225، المملكة العربية السعودية
+        - link "+966 59 720 4394" [ref=f17e258] [cursor=pointer]:
+          - /url: tel:+966597204394
+        - link "info@rosamedical.org" [ref=f17e262] [cursor=pointer]:
+          - /url: mailto:info@rosamedical.org
+        - generic "روابط التواصل الاجتماعي" [ref=f17e266]:
+          - generic [ref=f17e267]: تابع روسا الطبية
+          - generic [ref=f17e268]:
+            - link "Instagram" [ref=f17e269] [cursor=pointer]:
+              - /url: https://www.instagram.com/rosa_international/
+            - link "Facebook" [ref=f17e274] [cursor=pointer]:
+              - /url: https://www.facebook.com/profile.php?id=61581294504389
+            - link "X" [ref=f17e277] [cursor=pointer]:
+              - /url: https://x.com/rosamedical_sa
+            - link "LinkedIn" [ref=f17e280] [cursor=pointer]:
+              - /url: https://www.linkedin.com/in/rosa-int-l-trading-co-370a74398/?isSelfProfile=true
+    - generic [ref=f17e284]:
+      - generic [ref=f17e285]: © 2026 روسا الطبية
+      - generic [ref=f17e286]: الرياض، المملكة العربية السعودية
+  - 'button "مراجعة طلب عرض السعر: 0" [ref=f17e287] [cursor=pointer]':
+    - generic [ref=f17e293]: مراجعة طلب عرض السعر
+    - generic [aria-hidden] [ref=f17e294]: "0"
+  - generic [ref=f17e295]: mobile
+  - status [ref=f17e296]

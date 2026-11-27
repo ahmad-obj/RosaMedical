@@ -23,6 +23,7 @@ A successful export creates an ignored directory:
 ```text
 wordpress/.hostinger-migration/
 ├── rosa-medical-wordpress-files.tar.gz
+├── rosa-medical-wordpress-files.zip
 ├── rosa-medical-db.sql
 ├── rosa-medical-db.sql.gz
 ├── migration-manifest.txt
@@ -69,7 +70,7 @@ Hostinger's [current migration instructions](https://www.hostinger.com/support/4
 4. Choose the option for an offline site / **Upload Backup Files**.
 5. Select the destination hosting plan/domain.
 6. Upload:
-   - `rosa-medical-wordpress-files.tar.gz`
+   - `rosa-medical-wordpress-files.zip` (primary upload archive)
    - `rosa-medical-db.sql`
 7. Confirm the migration request and let Hostinger finish processing it.
 8. Open the migrated site using the destination domain or temporary domain.
@@ -77,6 +78,30 @@ Hostinger's [current migration instructions](https://www.hostinger.com/support/4
 10. If Hostinger reports that the packaged `wp-config.php` still contains `CHANGE_ME_HOSTINGER_*`, edit it in hPanel File Manager using the database values shown in **Databases → Management**.
 
 The package contains a conventional WordPress `wp-config.php` instead of the Docker image’s environment-driven config. Its database constants are intentionally placeholders, `DB_HOST` is `localhost`, and the security salts are freshly generated during export.
+
+## Inquiry email delivery with Gmail SMTP
+
+The Contact and Quote forms use WordPress mail for verification and staff notifications. The exported production `wp-config.php` includes these Gmail SMTP placeholders. Configure and test the verification gate separately. [Inquiry verification rollout](wordpress-inquiry-verification.md)
+
+```php
+define('ROSA_SMTP_HOST', 'smtp.gmail.com');
+define('ROSA_SMTP_PORT', 587);
+define('ROSA_SMTP_SECURE', 'tls');
+define('ROSA_SMTP_USERNAME', 'CHANGE_ME_GMAIL_ADDRESS');
+define('ROSA_SMTP_PASSWORD', 'CHANGE_ME_GMAIL_APP_PASSWORD');
+define('ROSA_QUOTE_RECIPIENT', 'info@rosamedical.org');
+```
+
+Before accepting real inquiries, complete these steps:
+
+1. Open `public_html/wp-config.php` in Hostinger File Manager. Set `ROSA_SMTP_USERNAME` to the full Gmail/Google Workspace address you created and replace `CHANGE_ME_GMAIL_APP_PASSWORD` in `ROSA_SMTP_PASSWORD` with that account’s Google App Password. Do not use the account’s regular Google password, commit the app password, or send it in a public message.
+2. Keep Gmail’s SMTP host as `smtp.gmail.com`, port `587`, and TLS. The authenticated Gmail account sends verification to the requester and sends verified inquiries to Rosa. Staff replies go to the verified requester.
+3. Google App Passwords require 2-Step Verification. In your Google Account, create an app password for this website, then paste it into `wp-config.php`. Google may not offer app passwords on accounts enrolled in Advanced Protection, security-key-only 2-Step Verification, or some managed Workspace policies; if so, stop and use an approved OAuth-capable mailer or Workspace SMTP relay rather than your normal password.
+4. Confirm the Rosa Business email setting remains `info@rosamedical.org`. `ROSA_QUOTE_RECIPIENT` is the production fallback if the imported setting is empty.
+5. Follow the verification runbook on staging. Submit Contact and Quote in English and Arabic and receive the verification email in a controlled mailbox. Open the link, confirm explicitly, and check the controlled staff inbox and Reply-To. Check the spam folder if either email is missing.
+6. If sending fails, follow the recovery steps in the verification runbook. Customers can still use the published contact details or prepare a manual WhatsApp quote.
+
+WordPress does not create a Gmail mailbox or provide an outgoing mail account automatically; this package uses the Gmail account you created. The app password is a production secret, so it is deliberately not embedded in the ZIP or SQL file. See Google’s instructions for [app passwords](https://support.google.com/accounts/answer/185833?hl=en) and [Gmail/Workspace SMTP](https://support.google.com/a/answer/176600?authuser=2&hl=en).
 
 ## Manual fallback — File Manager + phpMyAdmin
 
@@ -104,7 +129,8 @@ Use this path if the managed migration request is unavailable or rejects the off
 1. Open **File Manager** for the destination website.
 2. Open `public_html`.
 3. Remove only files you intentionally intend to replace. Do not delete a backup.
-4. Upload `rosa-medical-wordpress-files.tar.gz`.
+4. Upload `rosa-medical-wordpress-files.zip` and extract it directly into `public_html`.
+   The generated `rosa-medical-wordpress-files.tar.gz` is a compatible fallback if the file manager or migration form prefers tar archives.
 5. Extract it directly into `public_html`.
 6. Confirm that `public_html/wp-load.php`, `public_html/wp-content/`, `public_html/.htaccess`, and `public_html/wp-config.php` exist.
 7. Make sure the archive was not extracted into an extra nested directory such as `public_html/rosa-medical-wordpress-files/`.

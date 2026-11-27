@@ -1,0 +1,310 @@
+- generic [active] [ref=f15e1]:
+  - generic [ref=f15e4]:
+    - link "info@rosamedical.org" [ref=f15e5] [cursor=pointer]:
+      - /url: mailto:info@rosamedical.org
+    - link "+966 59 720 4394" [ref=f15e9] [cursor=pointer]:
+      - /url: tel:+966597204394
+  - banner [ref=f15e13]:
+    - generic [ref=f15e14]:
+      - button "Menu" [ref=f15e15] [cursor=pointer]
+      - link "ROSA Medical" [ref=f15e18] [cursor=pointer]:
+        - /url: http://localhost:8088/
+        - img "ROSA Medical" [ref=f15e19]
+      - generic [ref=f15e20]:
+        - link "العربية" [ref=f15e21] [cursor=pointer]:
+          - /url: http://localhost:8088/ar/shop/
+        - link "Request a Quote" [ref=f15e22] [cursor=pointer]:
+          - /url: http://localhost:8088/quote-request/
+  - main [ref=f15e26]:
+    - generic [ref=f15e28]:
+      - heading "Products" [level=1] [ref=f15e29]
+      - paragraph [ref=f15e30]: Browse Rosa medical-instrument products and contact us for catalogue and quotation support.
+      - search [ref=f15e31]:
+        - generic [ref=f15e32]: Search products
+        - searchbox "Search products" [ref=f15e33]
+        - button "Search" [ref=f15e34] [cursor=pointer]
+      - button "Download catalogue PDFs" [ref=f15e36] [cursor=pointer]
+    - generic [ref=f15e39]:
+      - button "Filter & Sort" [ref=f15e40] [cursor=pointer]
+      - region "Catalogue results" [ref=f15e44]:
+        - generic [ref=f15e45]:
+          - generic [ref=f15e46]: Showing 212 instruments
+          - generic [ref=f15e47]:
+            - generic [ref=f15e48]: Sort by
+            - combobox "Sort by" [ref=f15e49] [cursor=pointer]:
+              - option "Featured Catalogue Order" [selected]
+              - 'option "Name: A to Z"'
+              - 'option "Name: Z to A"'
+              - option "Catalogue Reference / SKU"
+        - generic [ref=f15e50]:
+          - article [ref=f15e52]:
+            - link [ref=f15e53] [cursor=pointer]:
+              - /url: http://localhost:8088/product/long-handle/
+              - img "Adjustable Scalpel Handle" [ref=f15e54]
+            - generic [ref=f15e55]:
+              - generic [ref=f15e56]:
+                - generic [ref=f15e57]: Knives
+                - generic [ref=f15e58]: "REF: 18-0647"
+              - heading [level=3] [ref=f15e59]:
+                - link "Adjustable Scalpel Handle" [ref=f15e60] [cursor=pointer]:
+                  - /url: http://localhost:8088/product/long-handle/
+              - paragraph [ref=f15e61]: Price on request
+              - button "Add to Quote" [ref=f15e63] [cursor=pointer]: + Add to Quote
+          - article [ref=f15e65]:
+            - link [ref=f15e66] [cursor=pointer]:
+              - /url: http://localhost:8088/product/short-handle/
+              - img "Adjustable Scalpel Handle" [ref=f15e67]
+            - generic [ref=f15e68]:
+              - generic [ref=f15e69]:
+                - generic [ref=f15e70]: Knives
+                - generic [ref=f15e71]: "REF: 18-0648"
+              - heading [level=3] [ref=f15e72]:
+                - link "Adjustable Scalpel Handle" [ref=f15e73] [cursor=pointer]:
+                  - /url: http://localhost:8088/product/short-handle/
+              - paragraph [ref=f15e74]: Price on request
+              - button "Add to Quote" [ref=f15e76] [cursor=pointer]: + Add to Quote
+          - article [ref=f15e78]:
+            - link [ref=f15e79] [cursor=pointer]:
+              - /url: http://localhost:8088/product/alexander-chisel/
+              - img "Alexander Chisel" [ref=f15e80]
+            - generic [ref=f15e81]:
+              - generic [ref=f15e82]:
+                - generic [ref=f15e83]: Chisels & Osteotomes
+                - generic [ref=f15e84]: "REF: 36-6831"
+              - heading [level=3] [ref=f15e85]:
+                - link "Alexander Chisel" [ref=f15e86] [cursor=pointer]:
+                  - /url: http://localhost:8088/product/alexander-chisel/
+              - paragraph [ref=f15e87]: Price on request
+              - button "Add to Quote" [ref=f15e89] [cursor=pointer]: + Add to Quote
+          - article [ref=f15e91]:
+            - link [ref=f15e92] [cursor=pointer]:
+              - /url: http://localhost:8088/product/alexander-gouge/
+              - img "Alexander Gouge" [ref=f15e93]
+            - generic [ref=f15e94]:
+              - generic [ref=f15e95]:
+                - generic [ref=f15e96]: Chisels & Osteotomes
+                - generic [ref=f15e97]: "REF: 36-6821"
+              - heading [level=3] [ref=f15e98]:
+                - link "Alexander Gouge" [ref=f15e99] [cursor=pointer]:
+                  - /url: http://localhost:8088/product/alexander-gouge/
+              - paragraph [ref=f15e100]: Price on request
+              - button "Add to Quote" [ref=f15e102] [cursor=pointer]: + Add to Quote
+          - article [ref=f15e104]:
+            - link [ref=f15e105] [cursor=pointer]:
+              - /url: http://localhost:8088/product/alexander-osteotome/
+              - img "Alexander Osteotome" [ref=f15e106]
+            - generic [ref=f15e107]:
+              - generic [ref=f15e108]:
+                - generic [ref=f15e109]: Chisels & Osteotomes
+                - generic [ref=f15e110]: "REF: 36-6801"
+              - heading [level=3] [ref=f15e111]:
+                - link "Alexander Osteotome" [ref=f15e112] [cursor=pointer]:
+                  - /url: http://localhost:8088/product/alexander-osteotome/
+              - paragraph [ref=f15e113]: Price on request
+              - button "Add to Quote" [ref=f15e115] [cursor=pointer]: + Add to Quote
+          - article [ref=f15e117]:
+            - link [ref=f15e118] [cursor=pointer]:
+              - /url: http://localhost:8088/product/amputation-knife/
+              - img "Amputation Knife" [ref=f15e119]
+            - generic [ref=f15e120]:
+              - generic [ref=f15e121]:
+                - generic [ref=f15e122]: Knives
+                - generic [ref=f15e123]: "REF: 18-1202"
+              - heading [level=3] [ref=f15e124]:
+                - link "Amputation Knife" [ref=f15e125] [cursor=pointer]:
+                  - /url: http://localhost:8088/product/amputation-knife/
+              - paragraph [ref=f15e126]: Price on request
+              - button "Add to Quote" [ref=f15e128] [cursor=pointer]: + Add to Quote
+          - article [ref=f15e130]:
+            - link [ref=f15e131] [cursor=pointer]:
+              - /url: http://localhost:8088/product/andrews-gouge/
+              - img "Andrews Gouge" [ref=f15e132]
+            - generic [ref=f15e133]:
+              - generic [ref=f15e134]:
+                - generic [ref=f15e135]: Chisels & Osteotomes
+                - generic [ref=f15e136]: "REF: 36-6701"
+              - heading [level=3] [ref=f15e137]:
+                - link "Andrews Gouge" [ref=f15e138] [cursor=pointer]:
+                  - /url: http://localhost:8088/product/andrews-gouge/
+              - paragraph [ref=f15e139]: Price on request
+              - button "Add to Quote" [ref=f15e141] [cursor=pointer]: + Add to Quote
+          - article [ref=f15e143]:
+            - link [ref=f15e144] [cursor=pointer]:
+              - /url: http://localhost:8088/product/ballenger-20cm/
+              - img "Ballenger, 20 cm" [ref=f15e145]
+            - generic [ref=f15e146]:
+              - generic [ref=f15e147]:
+                - generic [ref=f15e148]: Knives
+                - generic [ref=f15e149]: "REF: 42-2301"
+              - heading [level=3] [ref=f15e150]:
+                - link "Ballenger, 20 cm" [ref=f15e151] [cursor=pointer]:
+                  - /url: http://localhost:8088/product/ballenger-20cm/
+              - paragraph [ref=f15e152]: Price on request
+              - button "Add to Quote" [ref=f15e154] [cursor=pointer]: + Add to Quote
+          - article [ref=f15e156]:
+            - link [ref=f15e157] [cursor=pointer]:
+              - /url: http://localhost:8088/product/bandage-scissors-regular/
+              - img "Bandage Scissors, Regular" [ref=f15e158]
+            - generic [ref=f15e159]:
+              - generic [ref=f15e160]:
+                - generic [ref=f15e161]: Scissors
+                - generic [ref=f15e162]: "REF: 04-3101"
+              - heading [level=3] [ref=f15e163]:
+                - link "Bandage Scissors, Regular" [ref=f15e164] [cursor=pointer]:
+                  - /url: http://localhost:8088/product/bandage-scissors-regular/
+              - paragraph [ref=f15e165]: Price on request
+              - button "Add to Quote" [ref=f15e167] [cursor=pointer]: + Add to Quote
+          - article [ref=f15e169]:
+            - link [ref=f15e170] [cursor=pointer]:
+              - /url: http://localhost:8088/product/bard-parker-handle/
+              - img "Bard Parker Handle" [ref=f15e171]
+            - generic [ref=f15e172]:
+              - generic [ref=f15e173]:
+                - generic [ref=f15e174]: Knives
+                - generic [ref=f15e175]: "REF: 18-0650"
+              - heading [level=3] [ref=f15e176]:
+                - link "Bard Parker Handle" [ref=f15e177] [cursor=pointer]:
+                  - /url: http://localhost:8088/product/bard-parker-handle/
+              - paragraph [ref=f15e178]: Price on request
+              - button "Add to Quote" [ref=f15e180] [cursor=pointer]: + Add to Quote
+          - article [ref=f15e182]:
+            - link [ref=f15e183] [cursor=pointer]:
+              - /url: http://localhost:8088/product/bee-bee-scissors-regular/
+              - img "Bee Bee Scissors, Regular" [ref=f15e184]
+            - generic [ref=f15e185]:
+              - generic [ref=f15e186]:
+                - generic [ref=f15e187]: Scissors
+                - generic [ref=f15e188]: "REF: 04-3010"
+              - heading [level=3] [ref=f15e189]:
+                - link "Bee Bee Scissors, Regular" [ref=f15e190] [cursor=pointer]:
+                  - /url: http://localhost:8088/product/bee-bee-scissors-regular/
+              - paragraph [ref=f15e191]: Price on request
+              - button "Add to Quote" [ref=f15e193] [cursor=pointer]: + Add to Quote
+          - article [ref=f15e195]:
+            - link [ref=f15e196] [cursor=pointer]:
+              - /url: http://localhost:8088/product/beyer-laminectomy-punch/
+              - img "Beyer Laminectomy Punch" [ref=f15e197]
+            - generic [ref=f15e198]:
+              - generic [ref=f15e199]:
+                - generic [ref=f15e200]: Punches
+                - generic [ref=f15e201]: "REF: 38-2510"
+              - heading [level=3] [ref=f15e202]:
+                - link "Beyer Laminectomy Punch" [ref=f15e203] [cursor=pointer]:
+                  - /url: http://localhost:8088/product/beyer-laminectomy-punch/
+              - paragraph [ref=f15e204]: Price on request
+              - button "Add to Quote" [ref=f15e206] [cursor=pointer]: + Add to Quote
+          - article [ref=f15e208]:
+            - link [ref=f15e209] [cursor=pointer]:
+              - /url: http://localhost:8088/product/bier/
+              - img "Bier, 42 cm" [ref=f15e210]
+            - generic [ref=f15e211]:
+              - generic [ref=f15e212]:
+                - generic [ref=f15e213]: Knives
+                - generic [ref=f15e214]: "REF: 45-6009"
+              - heading [level=3] [ref=f15e215]:
+                - link "Bier, 42 cm" [ref=f15e216] [cursor=pointer]:
+                  - /url: http://localhost:8088/product/bier/
+              - paragraph [ref=f15e217]: Price on request
+              - button "Add to Quote" [ref=f15e219] [cursor=pointer]: + Add to Quote
+          - article [ref=f15e221]:
+            - link [ref=f15e222] [cursor=pointer]:
+              - /url: http://localhost:8088/product/biopsy-punch/
+              - img "Biopsy Punch" [ref=f15e223]
+            - generic [ref=f15e224]:
+              - generic [ref=f15e225]:
+                - generic [ref=f15e226]: Punches
+                - generic [ref=f15e227]: "REF: 23-1204"
+              - heading [level=3] [ref=f15e228]:
+                - link "Biopsy Punch" [ref=f15e229] [cursor=pointer]:
+                  - /url: http://localhost:8088/product/biopsy-punch/
+              - paragraph [ref=f15e230]: Price on request
+              - button "Add to Quote" [ref=f15e232] [cursor=pointer]: + Add to Quote
+          - article [ref=f15e234]:
+            - link [ref=f15e235] [cursor=pointer]:
+              - /url: http://localhost:8088/product/bohler/
+              - img "Bohler" [ref=f15e236]
+            - generic [ref=f15e237]:
+              - generic [ref=f15e238]:
+                - generic [ref=f15e239]: Cutters
+                - generic [ref=f15e240]: "REF: 36-5501"
+              - heading [level=3] [ref=f15e241]:
+                - link "Bohler" [ref=f15e242] [cursor=pointer]:
+                  - /url: http://localhost:8088/product/bohler/
+              - paragraph [ref=f15e243]: Price on request
+              - button "Add to Quote" [ref=f15e245] [cursor=pointer]: + Add to Quote
+          - article [ref=f15e247]:
+            - link [ref=f15e248] [cursor=pointer]:
+              - /url: http://localhost:8088/product/bohler-curved/
+              - img "Bohler" [ref=f15e249]
+            - generic [ref=f15e250]:
+              - generic [ref=f15e251]:
+                - generic [ref=f15e252]: Cutters
+                - generic [ref=f15e253]: "REF: 36-5511"
+              - heading [level=3] [ref=f15e254]:
+                - link "Bohler" [ref=f15e255] [cursor=pointer]:
+                  - /url: http://localhost:8088/product/bohler-curved/
+              - paragraph [ref=f15e256]: Price on request
+              - button "Add to Quote" [ref=f15e258] [cursor=pointer]: + Add to Quote
+        - navigation "Product pages" [ref=f15e259]:
+          - button "Previous page" [disabled] [ref=f15e260]:
+            - text: ‹
+            - generic [ref=f15e261]: Previous
+          - generic [ref=f15e262]:
+            - button "Page 1" [ref=f15e263] [cursor=pointer]: "1"
+            - button "Page 2" [ref=f15e264] [cursor=pointer]: "2"
+            - generic [aria-hidden] [ref=f15e265]: …
+            - button "Page 14" [ref=f15e266] [cursor=pointer]: "14"
+          - button "Next page" [ref=f15e267] [cursor=pointer]:
+            - text: ›
+            - generic [ref=f15e268]: Next
+  - contentinfo [ref=f15e269]:
+    - generic [ref=f15e270]:
+      - generic [ref=f15e271]:
+        - link "ROSA Medical" [ref=f15e272] [cursor=pointer]:
+          - /url: http://localhost:8088/
+          - img "Rosa Medical logo" [ref=f15e273]
+        - paragraph [ref=f15e274]: Medical and surgical instruments with clear catalogue and quotation support.
+      - navigation "Rosa Medical links" [ref=f15e275]:
+        - heading "Explore" [level=2] [ref=f15e276]
+        - link "Home" [ref=f15e277] [cursor=pointer]:
+          - /url: http://localhost:8088/
+        - link "About us" [ref=f15e278] [cursor=pointer]:
+          - /url: http://localhost:8088/about/
+        - link "Products" [ref=f15e279] [cursor=pointer]:
+          - /url: http://localhost:8088/shop/
+        - link "News" [ref=f15e280] [cursor=pointer]:
+          - /url: http://localhost:8088/news/
+      - navigation "Help and contact" [ref=f15e281]:
+        - heading "Help" [level=2] [ref=f15e282]
+        - link "Contact us" [ref=f15e283] [cursor=pointer]:
+          - /url: http://localhost:8088/contact/
+        - link "Request a Quote" [ref=f15e284] [cursor=pointer]:
+          - /url: http://localhost:8088/quote-request/
+          - text: Request a Quote
+          - generic [aria-hidden] [ref=f15e285]: →
+      - generic [ref=f15e286]:
+        - heading "Get in touch" [level=2] [ref=f15e287]
+        - paragraph [ref=f15e288]:
+          - generic [ref=f15e291]: Nahda Road, Exit 17, Al Faisaliyyah, Riyadh 17225, Saudi Arabia
+        - link "+966 59 720 4394" [ref=f15e292] [cursor=pointer]:
+          - /url: tel:+966597204394
+        - link "info@rosamedical.org" [ref=f15e296] [cursor=pointer]:
+          - /url: mailto:info@rosamedical.org
+        - generic "Social media links" [ref=f15e300]:
+          - generic [ref=f15e301]: Follow Rosa Medical
+          - generic [ref=f15e302]:
+            - link "Instagram" [ref=f15e303] [cursor=pointer]:
+              - /url: https://www.instagram.com/rosa_international/
+            - link "Facebook" [ref=f15e308] [cursor=pointer]:
+              - /url: https://www.facebook.com/profile.php?id=61581294504389
+            - link "X" [ref=f15e311] [cursor=pointer]:
+              - /url: https://x.com/rosamedical_sa
+            - link "LinkedIn" [ref=f15e314] [cursor=pointer]:
+              - /url: https://www.linkedin.com/in/rosa-int-l-trading-co-370a74398/?isSelfProfile=true
+    - generic [ref=f15e318]:
+      - generic [ref=f15e319]: © 2026 ROSA Medical
+      - generic [ref=f15e320]: Riyadh, Saudi Arabia
+  - 'button "Review quote request: 0" [ref=f15e321] [cursor=pointer]':
+    - generic [ref=f15e327]: Review quote request
+    - generic [aria-hidden] [ref=f15e328]: "0"
+  - status [ref=f15e329]

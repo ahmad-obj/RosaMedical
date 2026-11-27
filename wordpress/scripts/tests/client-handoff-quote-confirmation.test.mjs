@@ -5,9 +5,9 @@ const require = createRequire(new URL('../../../apps/web/package.json', import.m
 const { chromium } = require('@playwright/test');
 
 const baseUrl = new URL(process.argv[2] || 'http://localhost:8088/');
-const productSlug = 'rosa-foundation-stevens-scissors-regular';
+const productSlug = process.env.ROSA_TEST_QUOTE_PRODUCT || 'rosa-foundation-stevens-scissors-regular';
 
-const launchOptions = { headless: true };
+const launchOptions = { headless: true, executablePath: process.env.ROSA_CHROMIUM || undefined };
 if (process.env.ROSA_PLAYWRIGHT_NO_SANDBOX === '1') {
   launchOptions.args = ['--no-sandbox', '--disable-setuid-sandbox'];
 }
@@ -28,17 +28,19 @@ async function seedSelections(page, quantities = [2, 1]) {
   assert.equal(await page.evaluate(() => typeof window.RosaQuoteBasket?.clear), 'function', 'Product seed must expose RosaQuoteBasket');
   await page.evaluate(() => window.RosaQuoteBasket.clear());
 
-  const rows = page.locator('.rosa-product-detail__configuration[data-variation-id]');
-  assert.ok(await rows.count() >= quantities.length, 'Batch 12 contract requires representative published configurations');
+  const form = page.locator('.rosa-product-detail__quote-form[data-rosa-quote-item]').first();
+  const selector = form.locator('[data-rosa-quote-configuration]');
+  const add = form.locator('[data-rosa-add-to-quote]');
+  const quantity = form.locator('input[data-rosa-quote-quantity]');
+  assert.ok(await selector.locator('option[data-variation-id]').count() >= quantities.length, 'Batch 12 contract requires representative published configurations');
 
   const selected = [];
   for (let index = 0; index < quantities.length; index += 1) {
-    const row = rows.nth(index);
-    const add = row.locator('[data-rosa-add-to-quote]');
-    const quantity = row.locator('input[data-rosa-quote-quantity]');
+    await selector.selectOption({ index });
+    const option = selector.locator('option:checked');
     const productId = Number(await add.getAttribute('data-product-id'));
-    const variationId = Number(await add.getAttribute('data-variation-id'));
-    const sku = ((await add.getAttribute('data-sku')) || '').trim();
+    const variationId = Number(await option.getAttribute('data-variation-id'));
+    const sku = ((await option.getAttribute('data-sku')) || '').trim();
     assert.ok(productId > 0 && variationId > 0 && sku, `seed configuration ${index + 1} must expose canonical identity`);
 
     await quantity.fill(String(quantities[index]));
@@ -89,7 +91,7 @@ async function submitAndRead(page, form, endpoint) {
     (response) => response.url() === endpoint.href && response.request().method() === 'POST',
     { timeout: 15_000 },
   );
-  await form.locator('[data-rosa-quote-request-submit]').click();
+  await form.locator('[data-inquiry-whatsapp]').click();
   const response = await responsePromise;
   const result = await response.json().catch(() => null);
   return { response, result };
@@ -119,13 +121,8 @@ async function assertClearedState(page, surface, confirmation, expectedChannel, 
     assert.match(confirmationText, /quote|request|email|whatsapp/i, `${label} visible confirmation must remain localized English`);
   }
 
-  if (expectedChannel === 'email') {
-    assert.match(confirmationText, /email|بريد|البريد/i, `${label} email confirmation must identify email handoff`);
-    if (locale === 'en') assert.match(confirmationText, /sent|submitted|received/i, `${label} email confirmation must describe successful email handoff`);
-  } else {
-    assert.match(confirmationText, /whatsapp|واتساب/i, `${label} WhatsApp confirmation must identify WhatsApp handoff`);
-    assert.doesNotMatch(confirmationText, /(?:whatsapp\s+(?:was\s+)?sent|whatsapp\s+(?:was\s+)?received|تم\s+استلام\s+رسالة\s+واتساب)/i, `${label} must not falsely claim WhatsApp receipt or delivery`);
-  }
+  assert.match(confirmationText, /whatsapp|واتساب/i, 'WhatsApp confirmation must identify the handoff');
+  assert.doesNotMatch(confirmationText, /(?:whatsapp\s+(?:was\s+)?sent|whatsapp\s+(?:was\s+)?received|تم\s+استلام\s+رسالة\s+واتساب)/i, 'Opening WhatsApp must not imply delivery');
 
   assert.equal(await surface.locator('[data-rosa-quote-request-item]').count(), 0, `${label} review page must remove all line items after basket clear`);
   const empty = surface.locator('[data-rosa-quote-request-empty]');
@@ -133,8 +130,7 @@ async function assertClearedState(page, surface, confirmation, expectedChannel, 
   await empty.waitFor({ state: 'visible', timeout: 5_000 });
 
   const headerCount = page.locator('[data-rosa-quote-count]');
-  assert.equal(await headerCount.count(), 1, `${label} must expose one shared quote badge`);
-  assert.equal(((await headerCount.textContent()) || '').trim(), '0', `${label} shared quote badge must reset to 0`);
+  assert.equal(await headerCount.count(), 0, `${label} must not duplicate the quote count in the header`);
 
   const trigger = page.locator('[data-rosa-quote-review-trigger]');
   assert.equal(await trigger.count(), 1, `${label} must retain one shared review trigger for state synchronization`);
@@ -181,20 +177,17 @@ try {
   attempt = await submitAndRead(page, form, endpoint);
   assert.ok(attempt.response.ok(), `valid quotation handoff must return HTTP 2xx; got ${attempt.response.status()}`);
   assert.equal(attempt.result?.accepted, true, 'valid quotation handoff must report accepted=true');
-  assert.equal(typeof attempt.result?.email?.sent, 'boolean', 'valid quotation handoff must expose truthful email.sent');
+  assert.equal(attempt.result?.state, 'whatsapp_prepared');
+  assert.equal(attempt.result?.email, undefined);
   assert.equal(attempt.result?.whatsapp?.prepared, true, 'valid quotation handoff must prepare WhatsApp continuation');
 
   const whatsapp = surface.locator('[data-rosa-quote-whatsapp-link]');
   await whatsapp.waitFor({ state: 'visible', timeout: 5_000 });
 
-  if (attempt.result.email.sent === true) {
-    await assertClearedState(page, surface, confirmation, 'email', 'en', 'Quote Confirmation EN email success');
-  } else {
-    assert.equal(await page.evaluate(() => window.RosaQuoteBasket.getState().items.length), 2, 'email failure with WhatsApp merely prepared must preserve basket until the user activates WhatsApp handoff');
-    assert.equal(await confirmation.isVisible(), false, 'prepared-only WhatsApp must not expose completed confirmation before activation');
-    await clickWhatsappWithoutLeaving(page, whatsapp);
-    await assertClearedState(page, surface, confirmation, 'whatsapp', 'en', 'Quote Confirmation EN WhatsApp activation');
-  }
+  assert.equal(await page.evaluate(() => window.RosaQuoteBasket.getState().items.length), 2, 'Preparing WhatsApp must preserve the basket');
+  assert.equal(await confirmation.isVisible(), false, 'Preparing WhatsApp must not show completion');
+  await clickWhatsappWithoutLeaving(page, whatsapp);
+  await assertClearedState(page, surface, confirmation, 'whatsapp', 'en', 'Quote Confirmation EN WhatsApp activation');
 
   await seedSelections(page, [1]);
   surface = await quoteSurface(page, '/ar/quote-request/', 'Quote Confirmation AR');
@@ -210,18 +203,15 @@ try {
   const arWhatsapp = surface.locator('[data-rosa-quote-whatsapp-link]');
   await arWhatsapp.waitFor({ state: 'visible', timeout: 5_000 });
 
-  if (attempt.result.email.sent === true) {
-    await assertClearedState(page, surface, confirmation, 'email', 'ar', 'Quote Confirmation AR email success');
-  } else {
-    assert.equal(await page.evaluate(() => window.RosaQuoteBasket.getState().items.length), 1, 'Arabic prepared-only WhatsApp must preserve basket before activation');
-    await clickWhatsappWithoutLeaving(page, arWhatsapp);
-    await assertClearedState(page, surface, confirmation, 'whatsapp', 'ar', 'Quote Confirmation AR WhatsApp activation');
-  }
+  assert.equal(await page.evaluate(() => window.RosaQuoteBasket.getState().items.length), 1, 'Preparing WhatsApp must preserve the basket');
+  assert.equal(await confirmation.isVisible(), false, 'Preparing WhatsApp must not show completion');
+  await clickWhatsappWithoutLeaving(page, arWhatsapp);
+  await assertClearedState(page, surface, confirmation, 'whatsapp', 'ar', 'Quote Confirmation AR WhatsApp activation');
 
   assert.deepEqual(forbiddenRequests, [], 'quotation confirmation flow must not call Woo Cart, Checkout or Orders endpoints');
   assert.deepEqual(browserErrors, [], 'quotation confirmation contract must not emit browser errors');
 
-  process.stdout.write('PASS: EN/AR quotation confirmation clears persistent quote state only after a truthful successful email handoff or user-activated WhatsApp continuation, resets shared counts and review surfaces, preserves failed submissions, and remains independent of Woo Cart/Checkout/Orders and pricing state\n');
+  process.stdout.write('PASS: EN/AR quotation confirmation clears persistent quote state after user-activated WhatsApp continuation, resets shared counts and review surfaces, preserves failed submissions, and remains independent of Woo Cart/Checkout/Orders and pricing state\n');
 } finally {
   await context.close();
   await browser.close();

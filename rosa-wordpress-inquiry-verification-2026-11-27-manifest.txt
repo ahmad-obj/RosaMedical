@@ -1,0 +1,33 @@
+Rosa WordPress inquiry verification overlay
+
+Target: an existing Rosa WordPress site with the 2026-11-23 website code baseline.
+Extract at the WordPress root on staging first. Follow docs/runbooks/wordpress-inquiry-verification.md.
+The form email gate is paused until explicitly configured.
+No database dump, credentials, test fixture, product import, or Elementor document is included.
+
+22 files (9 replacements relative to the baseline and 13 additions).
+Archive SHA-256 cb3da94c951b0f9aeacf4321fd5e10ebfbdd6627fe4fd4b9109da43ee0259c56
+
+File SHA-256 and archive path
+9a767baf811077947d8f27858b3eb2f9d55183df36cb800eb3594f80400cb9ce  wp-content/plugins/rosa-medical-core/rosa-medical-core.php
+0ed8eab78eb1694a7d908d1e37125fa2544f2c9f0645417fc9066bc6bf7ee49f  wp-content/plugins/rosa-medical-core/src/Elementor/Widgets/ContactWidgets.php
+89f54cafe89b1cd898ac43b9b0d924d67ea0fd97e3df22a1688fd8568eeaffb0  wp-content/plugins/rosa-medical-core/src/Inquiry/InquiryMailer.php
+f142b677cd00565d298488d5844c4155658babc22a3dc0cf5c5e7810085e64ed  wp-content/plugins/rosa-medical-core/src/Inquiry/RateLimiter.php
+ce5855205b56f6d58672324f90a626ec7c45c9acd65b8f5ade200bb86b0a6551  wp-content/plugins/rosa-medical-core/src/Inquiry/RequestStore.php
+1ec829ff61b5ce032f09f52177d8f01a4eb0fac448676b7f6d1644830e3fa699  wp-content/plugins/rosa-medical-core/src/Inquiry/Schema.php
+d92cf263341b4f8ea22861defebb40ef3548e6e7cf9e651df7fd3fe74e63630c  wp-content/plugins/rosa-medical-core/src/Inquiry/Submission.php
+f888c73fbdc5d75a1f1e0ee5bc3c1b23cede7be3657cd5e8f44954aa315447d2  wp-content/plugins/rosa-medical-core/src/Inquiry/VerificationRoutes.php
+1aa41aa11823421a83a6301f5165e727235ddad783024de69cd98b47f34d46a2  wp-content/plugins/rosa-medical-core/src/Inquiry/VerificationService.php
+91614c34f98dd6a2e94ab122206b891c2e0402df93455b1ed0e4e05738850538  wp-content/plugins/rosa-medical-core/src/Plugin.php
+5b0b7a3a606ec16ef534bf087b88afa06bf05cb17c26ff9d44132cca44663453  wp-content/themes/rosa-medical-child/assets/css/inquiry-feedback.css
+e80bb4a5ac5ccfe8615a6e3d08225f7d78bd90a5fec94d6b53d1d2bad40134f7  wp-content/themes/rosa-medical-child/assets/js/contact-request.js
+aa90186aa8972fde7c6eb3ffd0f5d5fb92db19b4d626b7ed9517645984e759e8  wp-content/themes/rosa-medical-child/assets/js/inquiry-feedback.js
+64d503970f3d30bc9566b22afad99d429f08609c6e661d16d34f76ea9c6032a8  wp-content/themes/rosa-medical-child/assets/js/quote-request.js
+a8d24a0686703402347d2dd07255b21ea13097f44ffbe6a61081f03bb6129d7d  wp-content/themes/rosa-medical-child/functions.php
+41c72dfc4aa1d9cafe6868bf449d675301da45c411f92e72ae3fab6c4eb95624  wp-content/themes/rosa-medical-child/inc/contact-request.php
+d0fb0e2a6018512686af647da59e824c5a8232d7aa1ebd6d6c168a57ebf6ca27  wp-content/themes/rosa-medical-child/inc/mail-config.php
+1c6377572bce08c4e4edd041839927a082193d57bb3218dd254a8e1fc31c0100  wp-content/themes/rosa-medical-child/inc/quote-request.php
+46aebaff5c970a1f666ac21ffd44e21b4bcae9e0a19b93267c24762a5076cb32  wp-content/themes/rosa-medical-child/page-templates/inquiry-verification.php
+bbb1d8dcbffdcd4592d174a50f56facdf65b4f044c45b4cea9c6ae092532aacb  wp-content/themes/rosa-medical-child/page-templates/quote-request.php
+fade4603f827aaa2bc673639f58e68fe97e49c28fb88c5952f720505a16e9ade  wp-content/themes/rosa-medical-child/template-parts/client-preview/contact-layout.php
+ab270d7de6c962bd1a8fdf8c9b35b45c1bf9c1d1b92ddc9eebfc334a829e182c  wp-content/themes/rosa-medical-child/template-parts/client-preview/inquiry-feedback.php

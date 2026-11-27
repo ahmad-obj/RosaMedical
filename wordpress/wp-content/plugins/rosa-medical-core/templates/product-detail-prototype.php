@@ -140,7 +140,7 @@ get_header();
                         }
                     ?>
                         <span class="rosa-product-detail__thumbnail">
-                            <?php echo wp_get_attachment_image($thumbnailImageId, 'woocommerce_thumbnail', false, ['alt' => $product->get_name()]); ?>
+                            <?php echo wp_get_attachment_image($thumbnailImageId, 'medium', false, ['alt' => $product->get_name()]); ?>
                         </span>
                     <?php endforeach; ?>
                 </div>
@@ -169,7 +169,7 @@ get_header();
                     ? [
                         ['حدد التكوين', 'راجع الاتجاه والمقاس أو المتغير المطلوب.'],
                         ['أكد المرجع', 'استخدم رمز الكتالوج أو رقم SKU المتاح.'],
-                        ['اطلب عرض سعر', 'شارك متطلباتك مع فريق روزا للمشتريات.'],
+                        ['اطلب عرض سعر', 'شارك متطلباتك مع فريق روسا للمشتريات.'],
                     ]
                     : [
                         ['Identify the configuration', 'Review the direction, size or variant you need.'],

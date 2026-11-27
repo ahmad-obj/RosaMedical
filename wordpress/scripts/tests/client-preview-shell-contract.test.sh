@@ -10,7 +10,7 @@ grep -Fq 'rosa-preview-announcement' "$THEME/header.php" || fail 'announcement/c
 grep -Fq 'rosa_preview_media_id' "$THEME/header.php" || fail 'Rosa Media Library logo missing'
 grep -Fq 'rosa_preview_nav_items' "$THEME/header.php" || fail 'localized preview nav missing'
 grep -Fq 'rosa_preview_pair_url' "$THEME/header.php" || fail 'language switch target missing'
-grep -Fq 'Inquiry' "$THEME/header.php" || fail 'retail action role not replaced by inquiry role'
+grep -Fq 'rosa-preview-header-action--inquiry' "$THEME/header.php" || fail 'quotation-first header action is missing'
 grep -Fq 'data-rosa-preview-menu-trigger' "$THEME/header.php" || fail 'mobile menu trigger missing'
 grep -Fq 'rosa-preview-footer' "$THEME/footer.php" || fail 'preview footer missing'
 grep -Fq 'rosa_theme_business_value' "$THEME/footer.php" || fail 'centralized business values missing'

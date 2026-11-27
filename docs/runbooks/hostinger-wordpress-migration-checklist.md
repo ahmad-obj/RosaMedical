@@ -9,6 +9,7 @@ Use this while performing the actual migration. For explanations and recovery st
 - [ ] `preflight-report.txt` ends with `MIGRATION STATUS: GO`.
 - [ ] `bash wordpress/scripts/hostinger-export.sh` completes.
 - [ ] `rosa-medical-wordpress-files.tar.gz` exists.
+- [ ] `rosa-medical-wordpress-files.zip` exists (primary Hostinger upload archive).
 - [ ] `rosa-medical-db.sql` exists.
 - [ ] `rosa-medical-db.sql.gz` exists.
 - [ ] `migration-manifest.txt` reviewed.
@@ -23,7 +24,7 @@ Use this while performing the actual migration. For explanations and recovery st
 
 - [ ] Open **Websites → Migrations → Migrate website**.
 - [ ] Choose **Upload Backup Files**.
-- [ ] Upload `rosa-medical-wordpress-files.tar.gz`.
+- [ ] Upload `rosa-medical-wordpress-files.zip`.
 - [ ] Upload standalone `rosa-medical-db.sql`.
 - [ ] Select the correct destination.
 - [ ] Submit and wait for migration completion.
@@ -32,7 +33,8 @@ Use this while performing the actual migration. For explanations and recovery st
 
 - [ ] Open destination **File Manager**.
 - [ ] Confirm correct `public_html`.
-- [ ] Upload and extract `rosa-medical-wordpress-files.tar.gz` directly into `public_html`.
+- [ ] Upload and extract `rosa-medical-wordpress-files.zip` directly into `public_html`.
+- [ ] Use `rosa-medical-wordpress-files.tar.gz` only as the compatible archive fallback.
 - [ ] Confirm there is no accidental extra nested directory.
 - [ ] Go to **Databases → Management**.
 - [ ] Create database + user.
@@ -78,17 +80,25 @@ Use this while performing the actual migration. For explanations and recovery st
 - [ ] `/about/`
 - [ ] `/contact/`
 - [ ] `/shop/`
+- [ ] `/quote-request/`
 - [ ] `/ar/`
 - [ ] `/ar/about/`
 - [ ] `/ar/contact/`
 - [ ] `/ar/shop/`
-- [ ] `/product/rosa-foundation-stevens-scissors-regular/`
+- [ ] `/ar/quote-request/`
+- [ ] `/product/stevens-scissors-regular/`
 - [ ] Arabic pages are RTL.
 - [ ] Rosa logo loads.
 - [ ] Product/media images load.
 - [ ] Stevens variations/codes are present.
 - [ ] Phone is `+966 59 720 4394`.
 - [ ] Email is `info@rosamedical.org`.
+- [ ] `ROSA_SMTP_USERNAME` in `wp-config.php` is the Gmail/Google Workspace address you created.
+- [ ] `ROSA_SMTP_PASSWORD` contains that account’s Google App Password, not its regular password.
+- [ ] SMTP is `smtp.gmail.com`, port `587`, TLS.
+- [ ] The [inquiry verification rollout](wordpress-inquiry-verification.md) passed on staging for both forms in English and Arabic.
+- [ ] Verification mail reached the controlled requester and Rosa received nothing before confirmation.
+- [ ] Each confirmed request reached the staff mailbox once, with the verified requester as Reply-To and no automatic copy.
 - [ ] Riyadh address is correct.
 - [ ] Desktop layout visually checked.
 - [ ] 390–430px mobile layout visually checked.

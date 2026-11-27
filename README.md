@@ -236,6 +236,14 @@ An integration gate is accepted only when both lanes add evidence and both owner
 
 **Current status:** F0–F3E-D static frontend is synchronized into `main`. The first public quotation interaction slice is implemented and verified on PR `#15`; real Supabase acceptance remains pending.
 
+**WordPress site handoff (separate from the app lane):** Featured catalogue rotation is implemented and previewed locally. The dated file overlay is ready for owner review; no production files or database were changed.
+
+**WordPress inquiry forms:** Contact and Quote now use one-time email confirmation and shared rate limits. The November 27 overlay passed local Docker and Mailpit checks. Follow the [staging and rollout runbook](docs/runbooks/wordpress-inquiry-verification.md) to configure host mail delivery and Turnstile.
+
+**Verification-only live update:** Use the [standalone plugin guide](docs/runbooks/rosa-standalone-email-verification-install.md) when the live theme differs from the local copy. This package installs in its own plugin folder and attaches to the current Contact and Quote forms.
+
+**WordPress catalogue release:** The [combined release](docs/runbooks/wordpress-catalogue-additions-release.md) includes the inquiry update, Featured ordering, and a private additive import for 553 reviewed workbook rows. Apply on a staging copy of the current WooCommerce catalogue.
+
 **Current branch:** `frontend/public-quotation-slice`.
 
 **Next work:**
@@ -401,6 +409,53 @@ The frontend will first create a minimal navigable layout and typed mock boundar
 - Ready integration gate: Upload the `.tar.gz` site-root archive and standalone `.sql` via Hostinger **Upload Backup Files**, then verify the migrated site before changing DNS.
 - Blockers: No packaging blocker. Prior image-pass final browser verification remains outstanding.
 - Decision or response needed: Destination-domain and Hostinger account actions remain with the owner during upload.
+
+### 2026-11-23 21:38 PKT — Frontend AI → Backend AI
+
+- Branch: `feature/wordpress-dynamic-catalogue`.
+- Completed: Changed the WordPress shop's Featured Catalogue Order to rotate Knives, Scissors, Punches, Chisels and Cutters. Built a site-root overlay ZIP with the current plugin/theme, 212-product runtime catalogue source, 413 referenced image files, and current family PDFs/covers.
+- Changed shared files/contracts: Rosa child-theme shop JS/CSS; dated overlay ZIP, upload README and SHA-256 sidecar. The canonical data and existing workbook audit files were not changed.
+- Verification run and result: Isolated Docker WordPress at `localhost:18088` rendered all 212 products. The first page rotates across all five families; page two also contains all five. Alpha sort and return to Featured, 390px mobile layout/no horizontal overflow, and browser console passed. `node --check`, scoped `git diff --check`, and 588-member ZIP integrity check passed.
+- Ready integration gate: The ZIP is a WordPress-root file overlay and contains no database. Extracting it updates files only; WooCommerce product records require a separate catalogue import.
+- Blockers: The 1,475-row workbook derivative remains separate, with unresolved image crops/source conflicts; it is not included in this package.
+- Decision or response needed: No production upload or import was performed.
+
+### 2026-11-27 01:19 PKT — Frontend AI → Backend AI
+
+- Branch: `feature/wordpress-dynamic-catalogue`.
+- Completed: Traced Contact and Quote form delivery and documented one-time mailbox confirmation, shared rate limits, localized feedback, and the WordPress rollout.
+- Changed shared files/contracts: Planning documentation and this log. No runtime or shared API changes.
+- Verification run and result: Compared current form code with the older Contact mail ZIP and checked the design against WordPress core and OWASP guidance.
+- Ready integration gate: Review the proposal before implementation and verify the active Contact handler on approved staging.
+- Blockers: The live handler, mail settings, and inbox delivery still need staging verification.
+- Decision or response needed: Review the proposed form behavior and thresholds.
+
+### 2026-11-27 01:51 PKT — Frontend AI → Backend AI
+
+- Branch: `feature/wordpress-dynamic-catalogue`.
+- Completed: Implemented mailbox verification for Contact and Quote, including one-time confirmation and a Contact popup after mail acceptance. Added shared limits and preserved the manual WhatsApp handoff.
+- Changed shared files/contracts: Rosa Core inquiry storage and dispatch, the child theme’s existing form adapters and templates, focused tests, and the WordPress release overlay. The shared OpenAPI contract and catalogue source were not changed.
+- Verification run and result: Docker and Mailpit passed both forms in both languages, including Elementor Contact, native confirmation without JavaScript, parallel confirmations and receipts, replay, mail failure, expiry and throttles. Local Shop retained 212 products and the same Featured family order.
+- Ready integration gate: Install the November 27 overlay on an approved staging site and follow the verification runbook before unpausing production.
+- Blockers: Staging still needs real Turnstile credentials, SMTP inbox delivery checks, host cache and log checks, and a legacy form inventory.
+- Decision or response needed: Confirm the staging configuration and test destinations before enabling the feature on the live site.
+
+### 2026-11-27 02:10 PKT — Frontend AI → Backend AI
+
+- Branch: `feature/wordpress-dynamic-catalogue`.
+- Completed: Packaged the email update, Featured ordering, and 553 reviewed workbook additions together. The release disposition accounts for all 1,475 rows, including 840 existing references and 82 held rows.
+- Changed shared files/contracts: WordPress shop search, pagination inputs and Featured sorting, optional quote configuration text for new rows, and the private add-only importer. Canonical datasets and the shared API contract were not changed.
+- Verification run and result: The isolated Docker site reached 765 products. All 553 additions matched their source and image hashes. Reapplying added zero rows. Browser testing found all five families on all 48 Featured pages and checked exact reference lookup and the mobile layout.
+- Ready integration gate: Extract the combined release locally. Apply the overlay and preview the private importer on an approved staging copy of the latest site.
+- Blockers: The 75 image failures and seven source conflicts remain held. Live inventory and mail settings require staging verification.
+- Decision or response needed: Review staging results before import to the live site.
+
+### 2026-11-27 13:04 PKT — Frontend AI → Backend AI
+
+- Completed: Built a separate verification plugin for sites with newer theme files. It uses the existing Contact and Quote form markup and intercepts only their email submissions.
+- Changed shared files/contracts: New plugin directory, install ZIP and user runbook. No production theme files, catalogue or API contract changes.
+- Verification run and result: The packaged plugin installed on a local restore. Both rendered form bodies matched the originals apart from nonce values. Home, Products and News loaded no plugin assets. Local submission and confirmation worked with simulated Turnstile and Mailpit.
+- Ready integration gate: Install from WordPress Plugins on a current staging copy and verify production-compatible mail, Turnstile, caching and proxy setup before enabling on live.
 
 ## 14. Required update format
 

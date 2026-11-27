@@ -1,0 +1,154 @@
+.rosa-inquiry-dialog {
+  box-sizing: border-box;
+  width: min(29rem, calc(100% - 2rem));
+  max-height: calc(100% - 2rem);
+  padding: clamp(1.25rem, 5vw, 2rem);
+  color: var(--preview-text, #1e2634);
+  background: #fff;
+  border: 1px solid #dbe1e9;
+  border-radius: 1rem;
+  box-shadow: 0 1rem 3rem #10182730;
+  text-align: start;
+}
+
+.rosa-inquiry-dialog::backdrop {
+  background: #17213380;
+}
+
+.rosa-inquiry-dialog h2,
+.rosa-inquiry-card h1 {
+  margin: 0 0 .65rem;
+  color: inherit;
+  font-size: clamp(1.3rem, 4vw, 1.65rem);
+}
+
+.rosa-inquiry-dialog p,
+.rosa-inquiry-card p {
+  margin: 0 0 1.2rem;
+  line-height: 1.6;
+}
+
+.rosa-inquiry-dialog bdi {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.rosa-inquiry-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .65rem;
+  align-items: center;
+}
+
+.rosa-inquiry-secondary,
+.rosa-inquiry-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: .55rem .95rem;
+  border: 1px solid #ccd4df;
+  border-radius: .45rem;
+  color: #1e2634;
+  background: #fff;
+  font: 600 1rem/1.25 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.rosa-inquiry-primary {
+  background: var(--preview-accent, #e50012);
+  border-color: transparent;
+  color: white;
+  text-decoration: none;
+}
+
+.rosa-inquiry-primary:hover {
+  background: var(--preview-accent-dark, #b0121b);
+  color: white;
+}
+
+.rosa-inquiry-actions [hidden] {
+  display: none;
+}
+
+.rosa-inquiry-dialog button.rosa-preview-button--accent {
+  color: #fff;
+  background: var(--rosa-red-strong, #b90a14);
+  border-color: var(--rosa-red-strong, #b90a14);
+  opacity: 1;
+}
+
+.rosa-inquiry-dialog button.rosa-preview-button--accent:hover {
+  background: #9e0b14;
+  border-color: #9e0b14;
+}
+
+.rosa-inquiry-success {
+  position: fixed;
+  z-index: 50;
+  inset: auto 1rem 1rem;
+  width: fit-content;
+  max-width: calc(100% - 2rem);
+  margin-inline: auto;
+}
+
+.rosa-inquiry-inline {
+  margin: 0;
+  padding: .75rem 1rem;
+  border: 1px solid #dbe1e9;
+  border-radius: .5rem;
+  background: #fff;
+  color: #1e2634;
+}
+
+.rosa-inquiry-widget,
+.rosa-inquiry-status {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.rosa-inquiry-status {
+  margin: 0;
+}
+
+.rosa-inquiry-status:empty,
+.rosa-inquiry-widget:empty {
+  display: none;
+}
+
+.rosa-inquiry-trap {
+  position: absolute;
+  inset-inline-start: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.rosa-inquiry-screen {
+  display: grid;
+  box-sizing: border-box;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  padding: 1rem;
+  place-items: center;
+  color: #1e2634;
+  background: #f4f6f9;
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+
+.rosa-inquiry-card {
+  box-sizing: border-box;
+  width: min(100%, 33rem);
+  padding: clamp(1.25rem, 5vw, 2.25rem);
+  border: 1px solid #dbe1e9;
+  border-top: .25rem solid #e50012;
+  border-radius: .75rem;
+  background: #fff;
+  box-shadow: 0 .5rem 1.5rem #10182714;
+}
+
+.rosa-inquiry-brand {
+  color: #ae1720;
+  font-weight: 700;
+}

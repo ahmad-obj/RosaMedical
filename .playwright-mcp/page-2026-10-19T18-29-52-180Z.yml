@@ -1,0 +1,78 @@
+- generic [active] [ref=f12e1]:
+  - generic [ref=f12e3]:
+    - text: Catalogue and quotation support
+    - generic [ref=f12e4]:
+      - link "info@rosamedical.org" [ref=f12e5] [cursor=pointer]:
+        - /url: mailto:info@rosamedical.org
+      - link "+966 59 720 4394" [ref=f12e8] [cursor=pointer]:
+        - /url: tel:+966597204394
+  - banner [ref=f12e11]:
+    - generic [ref=f12e12]:
+      - button "Menu" [ref=f12e13] [cursor=pointer]
+      - link "ROSA Medical" [ref=f12e15] [cursor=pointer]:
+        - /url: http://localhost:8088/
+        - img "ROSA Medical" [ref=f12e16]
+      - navigation "Primary navigation" [ref=f12e17]:
+        - link "Home" [ref=f12e20] [cursor=pointer]:
+          - /url: http://localhost:8088/
+        - link "About us" [ref=f12e23] [cursor=pointer]:
+          - /url: http://localhost:8088/about/
+        - link "Products" [ref=f12e26] [cursor=pointer]:
+          - /url: http://localhost:8088/shop/
+        - link "Contact us" [ref=f12e29] [cursor=pointer]:
+          - /url: http://localhost:8088/contact/
+        - link "News" [ref=f12e32] [cursor=pointer]:
+          - /url: http://localhost:8088/news/
+      - generic [ref=f12e33]:
+        - link "العربية" [ref=f12e34] [cursor=pointer]:
+          - /url: http://localhost:8088/ar/
+        - link "Request a Quote" [ref=f12e35] [cursor=pointer]:
+          - /url: http://localhost:8088/quote-request/
+  - main [ref=f12e38]:
+    - main [ref=f12e39]:
+      - heading "The page can’t be found." [level=1] [ref=f12e41]
+      - paragraph [ref=f12e43]: It looks like nothing was found at this location.
+  - contentinfo [ref=f12e44]:
+    - generic [ref=f12e45]:
+      - generic [ref=f12e46]:
+        - link "ROSA Medical" [ref=f12e47] [cursor=pointer]:
+          - /url: http://localhost:8088/
+          - img "Rosa Medical logo" [ref=f12e48]
+        - paragraph [ref=f12e49]: Medical and surgical instruments with clear catalogue and quotation support.
+      - navigation "Rosa Medical links" [ref=f12e50]:
+        - heading "Explore" [level=2] [ref=f12e51]
+        - link "Home" [ref=f12e52] [cursor=pointer]:
+          - /url: http://localhost:8088/
+        - link "About us" [ref=f12e53] [cursor=pointer]:
+          - /url: http://localhost:8088/about/
+        - link "Products" [ref=f12e54] [cursor=pointer]:
+          - /url: http://localhost:8088/shop/
+        - link "News" [ref=f12e55] [cursor=pointer]:
+          - /url: http://localhost:8088/news/
+      - navigation "Help and contact" [ref=f12e56]:
+        - heading "Help" [level=2] [ref=f12e57]
+        - link "Contact us" [ref=f12e58] [cursor=pointer]:
+          - /url: http://localhost:8088/contact/
+        - link "Request a Quote" [ref=f12e59] [cursor=pointer]:
+          - /url: http://localhost:8088/quote-request/
+          - text: Request a Quote→
+      - generic [ref=f12e60]:
+        - heading "Get in touch" [level=2] [ref=f12e61]
+        - paragraph [ref=f12e62]: Nahda Road, Exit 17, Al Faisaliyyah, Riyadh 17225, Saudi Arabia
+        - link "+966 59 720 4394" [ref=f12e65] [cursor=pointer]:
+          - /url: tel:+966597204394
+        - link "info@rosamedical.org" [ref=f12e68] [cursor=pointer]:
+          - /url: mailto:info@rosamedical.org
+        - generic "Social media links" [ref=f12e71]:
+          - text: Follow Rosa Medical
+          - generic [ref=f12e72]:
+            - link "Instagram" [ref=f12e73] [cursor=pointer]:
+              - /url: https://www.instagram.com/rosa_international/
+            - link "Facebook" [ref=f12e78] [cursor=pointer]:
+              - /url: https://www.facebook.com/profile.php?id=61581294504389
+            - link "X" [ref=f12e81] [cursor=pointer]:
+              - /url: https://x.com/rosamedical_sa
+            - link "LinkedIn" [ref=f12e84] [cursor=pointer]:
+              - /url: https://www.linkedin.com/in/rosa-int-l-trading-co-370a74398/?isSelfProfile=true
+    - generic [ref=f12e88]: © 2026 ROSA MedicalRiyadh, Saudi Arabia
+  - status [ref=f12e89]

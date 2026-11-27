@@ -55,8 +55,8 @@ async function load(page, path, label) {
 }
 
 async function readCount(page, label) {
-  const indicator = page.locator('[data-rosa-quote-count]');
-  assert.equal(await indicator.count(), 1, `${label} must expose exactly one shared quote-count indicator`);
+  const indicator = page.locator('[data-rosa-quote-review-count]');
+  assert.equal(await indicator.count(), 1, `${label} must expose exactly one floating quote-review count indicator`);
   const text = ((await indicator.textContent()) || '').trim();
   const match = text.match(/\d+/);
   assert.ok(match, `${label} quote-count indicator must expose a numeric count; got ${JSON.stringify(text)}`);
@@ -106,20 +106,19 @@ async function assertCatalogueCardActions(page, selector, label) {
     const type = await card.getAttribute('data-product-type');
     if (type === 'variable') {
       inspectedVariable = true;
-      assert.equal(await card.locator('[data-rosa-add-to-quote], [data-rosa-quote-quantity], [data-rosa-quote-item]').count(), 0, `${label} variable card ${index + 1} must not guess a configuration or quantity`);
-      const choose = card.locator('[data-rosa-select-configuration][href]');
-      assert.equal(await choose.count(), 1, `${label} variable card ${index + 1} must require configuration selection on Product Detail`);
-      assert.equal(new URL(await choose.getAttribute('href'), page.url()).href, urls[0].href, `${label} variable card ${index + 1} configuration route must target its Product Detail`);
+      assert.equal(await card.locator('[data-rosa-quick-add]').count(), 1, `${label} variable card ${index + 1} must expose one quick Add to Quote action`);
+      assert.equal(await card.locator('[data-rosa-quick-configurations]').count(), 1, `${label} variable card ${index + 1} must expose real configuration options to the quick dialog`);
+      assert.equal(await card.locator('[data-rosa-add-to-quote], [data-rosa-quote-quantity], [data-rosa-quote-item]').count(), 0, `${label} variable card ${index + 1} must not expose old direct quote controls`);
       continue;
     }
 
     assert.equal(type, 'simple', `${label} card ${index + 1} must expose an explicit product type`);
     inspectedSimple = true;
-    assert.equal(await card.locator('[data-rosa-quote-item]').count(), 1, `${label} simple card ${index + 1} must expose one quote control group`);
-    assert.equal(await card.locator('[data-rosa-quote-quantity]').count(), 1, `${label} simple card ${index + 1} must expose a quantity input`);
-    const add = card.locator('[data-rosa-add-to-quote]');
+    assert.equal(await card.locator('[data-rosa-quick-add]').count(), 1, `${label} simple card ${index + 1} must expose one quick Add to Quote action`);
+    assert.equal(await card.locator('[data-rosa-quote-item], [data-rosa-quote-quantity], [data-rosa-add-to-quote]').count(), 0, `${label} simple card ${index + 1} must not expose old direct quote controls`);
+    const add = card.locator('[data-rosa-quick-add]');
     assert.equal(await add.count(), 1, `${label} simple card ${index + 1} must expose Add to Quote`);
-    assert.equal(await add.getAttribute('data-variation-id'), '0', `${label} simple card ${index + 1} must not invent a variation identity`);
+    assert.equal(await add.getAttribute('data-product-type'), 'simple', `${label} simple card ${index + 1} must identify itself as simple`);
   }
 
   return { inspectedVariable, inspectedSimple };
@@ -180,8 +179,8 @@ try {
   await load(page, '/ar/shop/', 'Shop AR');
   assert.equal(await page.locator('html').getAttribute('dir'), 'rtl', 'Shop AR must remain RTL');
   await assertCatalogueCardActions(page, '.rosa-shop-products-grid .rosa-preview-product:not(.rosa-preview-product--family)', 'Shop AR');
-  const arConfigurationText = ((await page.locator('.rosa-shop-products-grid [data-rosa-select-configuration]').first().textContent()) || '').trim();
-  assert.match(arConfigurationText, /[\u0600-\u06ff]/, 'Shop AR variable-product action must expose Arabic copy');
+  const arQuickText = ((await page.locator('.rosa-shop-products-grid [data-rosa-quick-add]').first().textContent()) || '').trim();
+  assert.match(arQuickText, /[\u0600-\u06ff]/, 'Shop AR quick Add to Quote action must expose Arabic copy');
   assert.equal(await readCount(page, 'Shop AR'), 0, 'Shop AR catalogue previews must not mutate quote state');
 
   await load(page, `/product/${productSlug}/`, 'Product EN');
@@ -225,12 +224,7 @@ try {
   await page.setViewportSize({ width: 390, height: 844 });
   await load(page, '/shop/', 'Shop EN mobile');
   const mobileCard = page.locator('.rosa-shop-products-grid .rosa-preview-product:not(.rosa-preview-product--family)').first();
-  const mobileType = await mobileCard.getAttribute('data-product-type');
-  if (mobileType === 'variable') {
-    await assertTouchTarget(mobileCard.locator('[data-rosa-select-configuration]'), 'Shop EN mobile Select configuration');
-  } else {
-    await assertTouchTarget(mobileCard.locator('[data-rosa-add-to-quote]'), 'Shop EN mobile Add to Quote');
-  }
+  await assertTouchTarget(mobileCard.locator('[data-rosa-quick-add]'), 'Shop EN mobile Add to Quote');
 
   await load(page, `/product/${productSlug}/`, 'Product EN mobile');
   const mobileQuoteForm = page.locator('.rosa-product-detail__quote-form[data-rosa-quote-item]').first();
@@ -243,7 +237,7 @@ try {
   assert.deepEqual(forbiddenRequests, [], 'Product Detail Add to Quote interactions must not call Woo Cart, Checkout or Orders endpoints');
   assert.deepEqual(browserErrors, [], 'Catalogue navigation/Product Detail quote contract must not emit browser errors');
 
-  process.stdout.write('PASS: Home/Shop cards require Product Detail configuration for variable instruments, support direct simple-item quotation, and retain exact Woo-backed quote behavior without Cart/Checkout/Orders\n');
+  process.stdout.write('PASS: Home/Shop cards use shared quick quotation, preserve exact Woo-backed Product Detail quote behavior, and avoid Cart/Checkout/Orders\n');
 } finally {
   await context.close();
   await browser.close();

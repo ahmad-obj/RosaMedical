@@ -45,12 +45,12 @@ try {
     ['/about/', 'العربية', 'About us'],
     ['/ar/', 'English', 'الرئيسية'],
     ['/ar/about/', 'English', 'من نحن'],
-    ['/shop/', 'العربية', 'Shop'],
+    ['/shop/', 'العربية', 'Products'],
     ['/contact/', 'العربية', 'Contact us'],
-    ['/quote-request/', 'العربية', 'Inquiry'],
+    ['/quote-request/', 'العربية', null],
     ['/ar/shop/', 'English', 'المنتجات'],
     ['/ar/contact/', 'English', 'اتصل بنا'],
-    ['/ar/quote-request/', 'English', 'الاستفسار'],
+    ['/ar/quote-request/', 'English', null],
   ]) {
     const page = await load(path, { width: 1440, height: 900 });
     assert.equal(await page.locator('[data-rosa-quote-count]').count(), 0, `${path} must not duplicate quote state in the header`);
@@ -65,8 +65,12 @@ try {
       return { family: body.fontFamily, weight: '500', tracking: 'normal', bodyFamily: body.fontFamily, bodyWeight: body.fontWeight };
     }), `${path} language switch must use the site's local typeface with a medium weight, not stretched tracking`);
     const current = page.locator('.rosa-preview-nav a[aria-current="page"]');
-    assert.equal(await current.count(), 1, `${path} must expose exactly one semantic current navigation item`);
-    assert.equal(await text(page, '.rosa-preview-nav a[aria-current="page"]'), expectedCurrent, `${path} highlights the wrong navigation item`);
+    if (expectedCurrent === null) {
+      assert.equal(await current.count(), 0, `${path} quotation workflow must not masquerade as a primary nav page`);
+    } else {
+      assert.equal(await current.count(), 1, `${path} must expose exactly one semantic current navigation item`);
+      assert.equal(await text(page, '.rosa-preview-nav a[aria-current="page"]'), expectedCurrent, `${path} highlights the wrong navigation item`);
+    }
     const quoteLink = page.locator('.rosa-preview-header-action--inquiry');
     assert.equal(await quoteLink.locator('svg').count(), 1, `${path} quote control must retain a vector cart treatment`);
     assert.match((await quoteLink.getAttribute('aria-label')) || (await text(page, '.rosa-preview-header-action--inquiry')), /quote|عرض سعر/i, `${path} quote control needs a quotation-first accessible name`);

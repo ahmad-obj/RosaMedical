@@ -33,9 +33,9 @@ foreach ([
 }
 
 foreach ([
-    'data-rosa-quote-item',
-    'data-rosa-quote-quantity',
-    'data-rosa-add-to-quote',
+    'data-rosa-quick-add',
+    'data-product-type=',
+    'data-rosa-quick-configurations',
 ] as $required) {
     if (! str_contains($card, $required)) {
         fwrite(STDERR, "Catalogue cards must include quote control: {$required}\n");
@@ -66,4 +66,4 @@ foreach ([
     }
 }
 
-fwrite(STDOUT, "PASS: catalogue cards navigate to Product Detail only while Product Detail retains quote controls\n");
+fwrite(STDOUT, "PASS: catalogue cards retain Product Detail navigation plus shared quick quotation controls\n");

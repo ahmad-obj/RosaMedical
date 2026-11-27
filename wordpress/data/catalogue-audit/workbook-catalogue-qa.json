@@ -1,0 +1,48 @@
+{
+  "status": "PASS",
+  "sourceWorkbook": "All Products List Rosa Website.xlsx",
+  "sourceRows": 1475,
+  "importProducts": 1475,
+  "reviewRows": 1475,
+  "familyCounts": {
+    "Scissors": 276,
+    "Cutters": 73,
+    "Chisels": 387,
+    "Punches": 501,
+    "Knives": 238
+  },
+  "duplicateCodeGroups": 15,
+  "duplicateCodeRows": 30,
+  "blankPrices": 1475,
+  "numericZeroShapeRows": [
+    [
+      1422,
+      "490/0 S1",
+      "Dent Knife Type 1, 18.0cm, 0"
+    ],
+    [
+      1423,
+      "490/0 S2",
+      "Dent Knife Type 2, 18.0cm, 0"
+    ]
+  ],
+  "uniqueImageFiles": 531,
+  "imageSourceTypes": {
+    "approved-canonical-source-image": 850,
+    "source-pdf-segment": 481,
+    "manual-pdf-crop": 113,
+    "reviewed-pdf-group-crop": 29,
+    "visually-reviewed-source-asset": 2
+  },
+  "imageReviewStates": {
+    "previously-approved-canonical-image": 836,
+    "source-page-mapped-file-checked": 481,
+    "visually-selected-full-group-image": 14,
+    "visually-reviewed-source-crop": 113,
+    "visually-reviewed-source-group": 29,
+    "visual-source-assignment-reviewed": 2
+  },
+  "pdfCodeOcrMissRows": 43,
+  "errors": [],
+  "warnings": []
+}

@@ -175,23 +175,16 @@ async function collectLinks(browser, routes, viewport) {
 
 async function assertHeaderRoutes(page, locale) {
   const expected = locale === 'ar'
-    ? ['/ar/', '/ar/about/', '/ar/shop/', '/ar/contact/', '/ar/contact/#inquiry']
-    : ['/', '/about/', '/shop/', '/contact/', '/contact/#inquiry'];
+    ? ['/ar/', '/ar/about/', '/ar/shop/', '/ar/contact/', '/ar/news/']
+    : ['/', '/about/', '/shop/', '/contact/', '/news/'];
   const hrefs = await page.locator('.rosa-preview-nav a').evaluateAll((anchors) => anchors.map((anchor) => anchor.href));
   const paths = hrefs.map(normalizedPath);
   for (const path of expected) assert.ok(paths.includes(path), `header navigation missing ${path}`);
 }
 
 async function assertSharedNewsletter(page, label) {
-  const banner = page.locator('[data-rosa-newsletter-banner]');
-  assert.equal(await banner.count(), 1, `${label} shared newsletter banner is missing or duplicated`);
-
-  const form = banner.locator('[data-rosa-newsletter-form]');
-  assert.equal(await form.count(), 1, `${label} shared newsletter form is missing or duplicated`);
-  assert.equal(await form.locator('input[name="name"]').count(), 1, `${label} newsletter Name field is missing`);
-  assert.equal(await form.locator('input[name="email"][type="email"]').count(), 1, `${label} newsletter Email field is missing or not type=email`);
-  assert.equal(await form.locator('button[type="submit"], input[type="submit"]').count(), 1, `${label} newsletter Sign Up control is missing`);
-  assert.equal(await banner.locator('a[href*="#inquiry"]').count(), 0, `${label} newsletter must not restore the retired quotation prefooter link`);
+  assert.equal(await page.locator('[data-rosa-newsletter-banner], [data-rosa-newsletter-form]').count(), 0, `${label} must not render the retired newsletter form`);
+  assert.equal(await page.locator('[data-rosa-cta-banner], [data-preview-contact-cta], .rosa-preview-prefooter').count(), 0, `${label} must not render the retired quotation prefooter`);
 }
 
 async function assertCoreFlows(browser) {
@@ -228,7 +221,7 @@ async function assertCoreFlows(browser) {
 
   const shop = await openHealthyPage(browser, { label: 'English Shop flow', path: '/shop/', lang: 'en-US', dir: 'ltr', viewport: desktop });
   try {
-    const realProductAction = shop.locator('.rosa-preview-product:not(.rosa-preview-product--family) .rosa-preview-product__action').first();
+    const realProductAction = shop.locator('.rosa-preview-product:not(.rosa-preview-product--family) .rosa-preview-product__title a').first();
     await realProductAction.waitFor({ state: 'visible' });
     const productHref = await realProductAction.getAttribute('href');
     assert.ok(productHref, 'English Shop does not expose a real Woo product destination');

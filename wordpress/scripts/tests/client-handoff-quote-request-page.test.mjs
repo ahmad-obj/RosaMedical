@@ -57,16 +57,19 @@ async function seedTwoConfigurations(page) {
   const productTitle = ((await page.locator('.rosa-product-detail__summary h1').textContent()) || '').trim();
   assert.ok(productTitle.length > 0, 'Product EN seed must expose product title');
 
-  const rows = page.locator('.rosa-product-detail__configuration[data-variation-id]');
-  assert.ok(await rows.count() >= 2, 'Batch 10 contract requires at least two representative published configurations');
+  const selector = page.locator('select[data-rosa-quote-configuration]');
+  assert.equal(await selector.count(), 1, 'Product EN seed must expose one top-level configuration selector');
+  const options = selector.locator('option[data-variation-id]');
+  assert.ok(await options.count() >= 2, 'Batch 10 contract requires at least two representative published configurations');
+  const quantity = page.locator('input[data-rosa-quote-quantity]');
+  const add = page.locator('[data-rosa-add-to-quote]');
+  assert.equal(await quantity.count(), 1, 'Product EN seed must expose one quantity control');
+  assert.equal(await add.count(), 1, 'Product EN seed must expose one Add to Quote control');
 
   const expected = [];
   for (const [index, quantityValue] of [[0, 2], [1, 1]]) {
-    const row = rows.nth(index);
-    const add = row.locator('[data-rosa-add-to-quote]');
-    const quantity = row.locator('input[data-rosa-quote-quantity]');
-    assert.equal(await add.count(), 1, `seed configuration ${index + 1} must expose Add to Quote`);
-    assert.equal(await quantity.count(), 1, `seed configuration ${index + 1} must expose quantity control`);
+    await selector.selectOption({ index });
+    const option = options.nth(index);
 
     const productId = Number(await add.getAttribute('data-product-id'));
     const variationId = Number(await add.getAttribute('data-variation-id'));
@@ -110,6 +113,15 @@ async function assertForm(surface, locale, label) {
     assert.equal(await form.locator(`label[for="${id}"]`).count(), 1, `${label} ${field.label} must expose an associated label`);
     await assertLocalized(form.locator(`label[for="${id}"]`), locale, `${label} ${field.label} label`);
     await assertTouchTarget(control, `${label} ${field.label} field`);
+    if (field.selector === 'textarea[name="notes"]') {
+      const border = await control.evaluate((element) => {
+        const style = getComputedStyle(element);
+        return { style: style.borderStyle, color: style.borderColor, width: style.borderWidth };
+      });
+      assert.notEqual(border.style, 'none', `${label} Notes field must have a visible resting border`);
+      assert.notEqual(border.color, 'rgba(0, 0, 0, 0)', `${label} Notes field resting border must not be transparent`);
+      assert.notEqual(border.width, '0px', `${label} Notes field resting border must be at least 1px`);
+    }
   }
 
   const submit = form.locator('[data-rosa-quote-request-submit]');
@@ -133,6 +145,12 @@ async function assertRenderedItems(surface, expected, label) {
 
     const title = ((await line.locator('[data-rosa-quote-request-item-title]').textContent()) || '').trim();
     assert.ok(title.length > 0, `${label} ${item.sku} must render a product title`);
+    const media = line.locator('.rosa-quote-request-item__media');
+    assert.equal(await media.count(), 1, `${label} ${item.sku} must render a compact product media slot before the name`);
+    const imageCount = await media.locator('img').count();
+    if (imageCount > 0) {
+      assert.ok((await media.locator('img').first().evaluate((image) => image.complete && image.naturalWidth > 0)), `${label} ${item.sku} product image must load when provided`);
+    }
     const skuText = ((await line.locator('[data-rosa-quote-request-item-sku]').textContent()) || '').trim();
     assert.ok(skuText.includes(item.sku), `${label} ${item.sku} must visibly render exact SKU`);
     assert.ok(((await line.locator('[data-rosa-quote-request-item-configuration]').textContent()) || '').trim().length > 0, `${label} ${item.sku} must render configuration detail`);

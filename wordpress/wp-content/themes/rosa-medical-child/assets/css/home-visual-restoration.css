@@ -709,6 +709,18 @@
   }
 }
 
+/* Featured cards now represent several instrument families. Let the family
+ * label wrap before compressing the catalogue reference into broken fragments. */
+.rosa-preview-featured .rosa-preview-product__meta-top {
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+.rosa-preview-featured .rosa-preview-product__sku {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .public-hero-carousel__slide,
   .rosa-preview-hero[data-restored-home-hero] [data-rosa-hero-slide],

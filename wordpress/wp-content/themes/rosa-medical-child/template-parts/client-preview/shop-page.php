@@ -6,7 +6,7 @@ $locale = (string) ($sectionArgs['locale'] ?? rosa_preview_locale());
 $locale = $locale === 'ar' ? 'ar' : 'en';
 $c = static fn(string $key, string $en, string $ar): string => rosa_preview_content('shop', $key, $locale, $locale === 'ar' ? $ar : $en);
 
-$search = isset($_GET['s']) ? sanitize_text_field(wp_unslash((string) $_GET['s'])) : '';
+$search = is_string($_GET['s'] ?? null) ? sanitize_text_field(wp_unslash($_GET['s'])) : '';
 $shopUrl = $locale === 'ar' ? home_url('/ar/shop/') : (get_post_type_archive_link('product') ?: home_url('/shop/'));
 
 $heroTitle = $c('hero_title', 'Find Product', 'اعثر على المنتج');
@@ -46,21 +46,43 @@ if (empty($allFamilies) && taxonomy_exists('product_cat')) {
 $queryArgs = [
     'post_type' => 'product',
     'post_status' => 'publish',
-    'posts_per_page' => 250,
+    'posts_per_page' => -1,
+    'no_found_rows' => true,
     'orderby' => [
         'menu_order' => 'ASC',
         'title' => 'ASC',
     ],
 ];
 if ($search !== '') {
-    $queryArgs['s'] = $search;
+    $referenceParents = [];
+    if (preg_match('~\A(?=.*[0-9])[A-Za-z0-9+./ -]{2,60}\z~', $search)) {
+        $referenceMatches = new WP_Query([
+            'post_type' => ['product', 'product_variation'],
+            'post_status' => 'publish',
+            'posts_per_page' => -1,
+            'no_found_rows' => true,
+            'meta_query' => [
+                'relation' => 'OR',
+                ['key' => '_sku', 'value' => $search],
+                ['key' => '_rosa_primary_code', 'value' => $search],
+            ],
+        ]);
+        foreach ($referenceMatches->posts as $match) {
+            $referenceParents[] = (int) ($match->post_type === 'product_variation' ? $match->post_parent : $match->ID);
+        }
+    }
+    if ($referenceParents !== []) {
+        $queryArgs['post__in'] = array_unique($referenceParents);
+    } else {
+        $queryArgs['s'] = $search;
+    }
 }
 
 $q = new WP_Query($queryArgs);
 $allProducts = [];
 $familyCounts = [];
 $profileCounts = ['straight' => 0, 'curved' => 0, 'angled' => 0];
-$gradeCounts = ['standard' => 0, 'tc' => 0, 'supercut' => 0];
+$gradeCounts = ['regular' => 0, 'tc' => 0, 'supercut' => 0];
 $lengthCounts = ['small' => 0, 'medium' => 0, 'large' => 0, 'xlarge' => 0];
 
 if ($q->have_posts()) {
@@ -72,70 +94,126 @@ if ($q->have_posts()) {
         }
 
         $pTitle = strtolower($p->get_name());
-        $pSku = strtolower(rosa_preview_product_reference($p));
         $pDesc = strtolower($p->get_short_description() . ' ' . $p->get_description());
+
+        // Use WooCommerce's explicit product attribute values first. Some source-backed
+        // dimensions only exist on the product name/description, so those are a fallback
+        // for length only; unknown profile/finish values stay unclassified.
+        $productAttributeText = [];
+        foreach ($p->get_attributes() as $attribute) {
+            if (! $attribute instanceof WC_Product_Attribute) {
+                continue;
+            }
+
+            $attributeValues = $attribute->get_options();
+            if ($attribute->is_taxonomy()) {
+                $termNames = wc_get_product_terms($p->get_id(), $attribute->get_name(), ['fields' => 'names']);
+                if (! is_wp_error($termNames) && is_array($termNames)) {
+                    $attributeValues = $termNames;
+                }
+            }
+
+            $attributeText = array_map(
+                static fn($value): string => is_scalar($value) ? (string) $value : '',
+                $attributeValues
+            );
+            $productAttributeText[] = $attribute->get_name() . ' ' . wc_attribute_label($attribute->get_name(), $p) . ' ' . implode(' ', $attributeText);
+        }
+        $productAttributeText = implode(' ', $productAttributeText);
 
         // Extract family slug
         $pTerms = wc_get_product_terms($p->get_id(), 'product_cat');
         $pFamilySlug = (! empty($pTerms) && ! is_wp_error($pTerms)) ? $pTerms[0]->slug : 'other';
         $familyCounts[$pFamilySlug] = ($familyCounts[$pFamilySlug] ?? 0) + 1;
 
-        // Profile / Curvature
-        if (str_contains($pTitle, 'curv') || str_contains($pDesc, 'curv') || str_contains($pTitle, 'منحن')) {
-            $pProfile = 'curved';
-        } elseif (str_contains($pTitle, 'angle') || str_contains($pDesc, 'angle') || str_contains($pTitle, 'زاو')) {
-            $pProfile = 'angled';
-        } else {
-            $pProfile = 'straight';
+        // One product may offer more than one explicitly recorded profile or finish.
+        // Serialize every supported value so a multi-configuration product can match
+        // any accurate option without being duplicated in the product grid.
+        $profileSource = $pTitle . ' ' . $productAttributeText;
+        $profileRules = [
+            'straight' => '/\bstraight\b|مستقيم(?:ة)?/iu',
+            'curved' => '/\bcurved\b|\bcurvature\b|منحن(?:ي|ية|ٍ)?/iu',
+            'angled' => '/\b(?:angled|angulated)\b|\bangle[d]?\s+profile\b|بزاوية|زاوي(?:ة)?/iu',
+        ];
+        $pProfiles = [];
+        foreach ($profileRules as $profile => $pattern) {
+            if (preg_match($pattern, $profileSource) === 1) {
+                $pProfiles[] = $profile;
+                $profileCounts[$profile]++;
+            }
         }
-        $profileCounts[$pProfile]++;
 
-        // Grade / Material
-        if (str_contains($pTitle, 'tc') || str_contains($pSku, 'tc') || str_contains($pDesc, 'tungsten') || str_contains($pTitle, 'كربيد')) {
-            $pGrade = 'tc';
-        } elseif (str_contains($pTitle, 'supercut') || str_contains($pSku, 'sc') || str_contains($pTitle, 'سوبر')) {
-            $pGrade = 'supercut';
-        } else {
-            $pGrade = 'standard';
+        $finishSource = $pTitle . ' ' . $productAttributeText;
+        $finishRules = [
+            'regular' => '/\b(?:regular|standard)\b|عادي(?:ة)?/iu',
+            'tc' => '/\b(?:tc|tungsten\s+carbide)\b|كربيد/iu',
+            'supercut' => '/\bsuper[\s-]?cut\b|سوبر\s*كت/iu',
+        ];
+        $pGrades = [];
+        foreach ($finishRules as $grade => $pattern) {
+            if (preg_match($pattern, $finishSource) === 1) {
+                $pGrades[] = $grade;
+                $gradeCounts[$grade]++;
+            }
         }
-        $gradeCounts[$pGrade]++;
 
-        // Length / Reach
-        preg_match('/(\d+(?:\.\d+)?)\s*(?:cm|سم)/iu', $pTitle . ' ' . $pDesc, $matches);
-        $lengthVal = ! empty($matches[1]) ? (float) $matches[1] : 14.0;
-        if ($lengthVal < 12.0) {
-            $pLength = 'small';
-        } elseif ($lengthVal <= 16.0) {
-            $pLength = 'medium';
-        } elseif ($lengthVal <= 20.0) {
-            $pLength = 'large';
-        } else {
-            $pLength = 'xlarge';
+        $attributeLengthMatches = [];
+        preg_match_all('/(\d+(?:\.\d+)?)\s*(?:cm|سم)/iu', $productAttributeText, $attributeLengthMatches);
+        $lengthMatches = $attributeLengthMatches[1] ?? [];
+        if ($lengthMatches === []) {
+            preg_match_all('/(\d+(?:\.\d+)?)\s*(?:cm|سم)/iu', $pTitle . ' ' . $pDesc, $textLengthMatches);
+            $lengthMatches = $textLengthMatches[1] ?? [];
         }
-        $lengthCounts[$pLength]++;
+
+        $pLengths = [];
+        foreach (array_unique(array_map('floatval', $lengthMatches)) as $lengthVal) {
+            if ($lengthVal < 12.0) {
+                $length = 'small';
+            } elseif ($lengthVal <= 16.0) {
+                $length = 'medium';
+            } elseif ($lengthVal <= 20.0) {
+                $length = 'large';
+            } else {
+                $length = 'xlarge';
+            }
+            if (! in_array($length, $pLengths, true)) {
+                $pLengths[] = $length;
+                $lengthCounts[$length]++;
+            }
+        }
 
         $allProducts[] = [
             'product' => $p,
             'family' => $pFamilySlug,
-            'profile' => $pProfile,
-            'grade' => $pGrade,
-            'length' => $pLength,
+            'profile' => implode(',', $pProfiles),
+            'grade' => implode(',', $pGrades),
+            'length' => implode(',', $pLengths),
         ];
     }
     wp_reset_postdata();
 }
 ?>
+<?php
+$shopHeroDesktop = trailingslashit(get_stylesheet_directory_uri()) . 'assets/media/home-hero/v1/home-hero-03-desktop.webp';
+$shopHeroMobile = trailingslashit(get_stylesheet_directory_uri()) . 'assets/media/home-hero/v1/home-hero-03-mobile.webp';
+$shopHeroEyebrow = $c('hero_eyebrow', 'ROSA', 'روسا');
+?>
 <section class="rosa-preview-shop-hero rosa-live-shop-hero" data-preview-shop-hero>
+  <picture class="rosa-live-shop-hero__media" aria-hidden="true">
+    <source media="(max-width: 40rem)" srcset="<?php echo esc_url($shopHeroMobile); ?>" type="image/webp">
+    <img src="<?php echo esc_url($shopHeroDesktop); ?>" alt="" decoding="async" fetchpriority="high">
+  </picture>
   <div class="rosa-preview-rail rosa-live-shop-hero__inner">
-    <p class="rosa-preview-eyebrow"><?php echo esc_html($c('hero_eyebrow', 'ROSA', 'ROSA')); ?></p>
+    <?php if (! rosa_preview_is_brand_label($shopHeroEyebrow, $locale)) : ?><p class="rosa-preview-eyebrow"><?php echo esc_html($shopHeroEyebrow); ?></p><?php endif; ?>
     <h1><?php echo esc_html($heroTitle); ?></h1>
-    <p><?php echo esc_html($c('hero_body', 'Search Rosa instrument families and catalogue references.', 'ابحث في فئات أدوات روزا ومراجع الكتالوج.')); ?></p>
+    <p><?php echo esc_html($c('hero_body', 'Search Rosa instrument families and catalogue references.', 'ابحث في فئات أدوات روسا ومراجع الكتالوج.')); ?></p>
     <form class="rosa-live-shop-search rosa-preview-shop-search" role="search" method="get" action="<?php echo esc_url($shopUrl); ?>">
       <label class="screen-reader-text" for="rosa-live-shop-search"><?php echo esc_html($c('search_label', 'Search products', 'البحث في المنتجات')); ?></label>
       <input id="rosa-live-shop-search" name="s" type="search" value="<?php echo esc_attr($search); ?>" placeholder="<?php echo esc_attr($c('search_label', 'Search products', 'البحث في المنتجات')); ?>" autocomplete="off">
       <?php if ($locale === 'en') : ?><input type="hidden" name="post_type" value="product"><?php endif; ?>
       <button type="submit" class="rosa-preview-button rosa-preview-button--accent"><?php echo esc_html($c('search_button', 'Search', 'بحث')); ?></button>
     </form>
+    <?php get_template_part('template-parts/client-preview/catalogue-downloads-popup', null, ['locale' => $locale]); ?>
   </div>
 </section>
 
@@ -209,14 +287,14 @@ if ($q->have_posts()) {
       </div>
     </div>
 
-    <!-- Filter Group 3: Grade / Feature -->
+    <!-- Filter Group 3: Finish / Feature -->
     <div class="rosa-filter-group" data-filter-group="grade">
-      <h4 class="rosa-filter-group__title"><?php echo esc_html($locale === 'ar' ? 'مواصفات وخامات الأداة' : 'Feature / Grade'); ?></h4>
+      <h4 class="rosa-filter-group__title"><?php echo esc_html($locale === 'ar' ? 'التشطيب والميزة' : 'Finish / Feature'); ?></h4>
       <div class="rosa-filter-group__options">
         <label class="rosa-filter-option">
-          <input type="checkbox" name="filter_grade" value="standard" data-filter="grade">
-          <span class="rosa-filter-option__name"><?php echo esc_html($locale === 'ar' ? 'فولاذ قياسي (Standard)' : 'Standard Surgical Steel'); ?></span>
-          <span class="rosa-filter-option__count" data-count-grade="standard">(<?php echo $gradeCounts['standard']; ?>)</span>
+          <input type="checkbox" name="filter_grade" value="regular" data-filter="grade">
+          <span class="rosa-filter-option__name"><?php echo esc_html($locale === 'ar' ? 'عادي (Regular)' : 'Regular'); ?></span>
+          <span class="rosa-filter-option__count" data-count-grade="regular">(<?php echo $gradeCounts['regular']; ?>)</span>
         </label>
         <label class="rosa-filter-option">
           <input type="checkbox" name="filter_grade" value="tc" data-filter="grade">
@@ -247,7 +325,7 @@ if ($q->have_posts()) {
         </label>
         <label class="rosa-filter-option">
           <input type="checkbox" name="filter_length" value="large" data-filter="length">
-          <span class="rosa-filter-option__name">17 – 20 cm</span>
+          <span class="rosa-filter-option__name"><?php echo esc_html($locale === 'ar' ? 'أكثر من 16 وحتى 20 سم' : 'Over 16 – 20 cm'); ?></span>
           <span class="rosa-filter-option__count" data-count-length="large">(<?php echo $lengthCounts['large']; ?>)</span>
         </label>
         <label class="rosa-filter-option">
@@ -301,6 +379,16 @@ if ($q->have_posts()) {
         </div>
       <?php endforeach; ?>
     </div>
+
+    <nav class="rosa-shop-pagination" data-rosa-shop-pagination aria-label="<?php echo esc_attr($locale === 'ar' ? 'صفحات المنتجات' : 'Product pages'); ?>" hidden>
+      <button type="button" class="rosa-shop-pagination__arrow" data-rosa-page-prev aria-label="<?php echo esc_attr($locale === 'ar' ? 'الصفحة السابقة' : 'Previous page'); ?>" disabled>
+        <span aria-hidden="true">‹</span><span class="screen-reader-text"><?php echo esc_html($locale === 'ar' ? 'السابق' : 'Previous'); ?></span>
+      </button>
+      <div class="rosa-shop-pagination__pages" data-rosa-page-pages></div>
+      <button type="button" class="rosa-shop-pagination__arrow" data-rosa-page-next aria-label="<?php echo esc_attr($locale === 'ar' ? 'الصفحة التالية' : 'Next page'); ?>" disabled>
+        <span aria-hidden="true">›</span><span class="screen-reader-text"><?php echo esc_html($locale === 'ar' ? 'التالي' : 'Next'); ?></span>
+      </button>
+    </nav>
 
     <!-- Empty State -->
     <div class="rosa-shop-empty" data-rosa-empty-state <?php echo count($allProducts) > 0 ? 'hidden' : ''; ?>>

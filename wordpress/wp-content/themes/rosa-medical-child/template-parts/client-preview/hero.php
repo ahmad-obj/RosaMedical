@@ -7,8 +7,9 @@ $title = isset($sectionArgs['title']) && is_scalar($sectionArgs['title'])
     : rosa_preview_section_value($sectionArgs, 'home', 'hero_title', $locale, $locale === 'ar' ? 'أدوات جراحية مخصصة لاحتياجات التوريد المهني.' : 'Surgical instruments for professional procurement.');
 $body = isset($sectionArgs['body']) && is_scalar($sectionArgs['body'])
     ? (string) $sectionArgs['body']
-    : rosa_preview_section_value($sectionArgs, 'home', 'hero_body', $locale, $locale === 'ar' ? 'استكشف فئات أدوات روزا وتواصل مع فريقنا للحصول على الكتالوج ودعم عروض الأسعار.' : 'Explore Rosa instrument families and contact our team for catalogue and quotation support.');
-$eyebrow = rosa_preview_section_value($sectionArgs, 'home', 'hero_eyebrow', $locale, $locale === 'ar' ? 'روزا ميديكال' : 'Rosa Medical');
+    : rosa_preview_section_value($sectionArgs, 'home', 'hero_body', $locale, $locale === 'ar' ? 'استكشف فئات أدوات روسا وتواصل مع فريقنا للحصول على الكتالوج ودعم عروض الأسعار.' : 'Explore Rosa instrument families and contact our team for catalogue and quotation support.');
+$eyebrow = rosa_preview_section_value($sectionArgs, 'home', 'hero_eyebrow', $locale, $locale === 'ar' ? 'روسا الطبية' : 'Rosa Medical');
+$showEyebrow = ! rosa_preview_is_brand_label($eyebrow, $locale);
 $button = rosa_preview_section_value($sectionArgs, 'home', 'hero_button', $locale, $locale === 'ar' ? 'تصفح المنتجات' : 'Browse products');
 $imageId = rosa_preview_section_media_id($sectionArgs, 'image', 'home-hero-01');
 $overrideImage = rosa_preview_attachment_image_data($imageId, 'full');
@@ -49,7 +50,7 @@ $slides = [
     <span class="rosa-restored-hero__overlay" aria-hidden="true"></span>
     <div class="rosa-preview-rail rosa-preview-hero__inner">
         <div class="rosa-preview-hero__copy">
-            <p class="rosa-preview-eyebrow rosa-preview-eyebrow--light"><?php echo esc_html($eyebrow); ?></p>
+            <?php if ($showEyebrow) : ?><p class="rosa-preview-eyebrow rosa-preview-eyebrow--light"><?php echo esc_html($eyebrow); ?></p><?php endif; ?>
             <h1><?php echo esc_html($title); ?></h1>
             <p><?php echo esc_html($body); ?></p>
             <a class="rosa-preview-button rosa-preview-button--light" href="<?php echo esc_url(home_url($locale === 'ar' ? '/ar/shop/' : '/shop/')); ?>"><?php echo esc_html($button); ?></a>

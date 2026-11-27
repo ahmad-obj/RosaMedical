@@ -6,10 +6,10 @@ const require = createRequire(new URL('../../../apps/web/package.json', import.m
 const { chromium } = require('@playwright/test');
 
 const baseUrl = new URL(process.argv[2] || 'http://localhost:8088/');
-const productSlug = 'rosa-foundation-stevens-scissors-regular';
+const productSlug = process.env.ROSA_TEST_QUOTE_PRODUCT || 'rosa-foundation-stevens-scissors-regular';
 const whatsappNumber = '966597204394';
 
-const launchOptions = { headless: true };
+const launchOptions = { headless: true, executablePath: process.env.ROSA_CHROMIUM || undefined };
 if (process.env.ROSA_PLAYWRIGHT_NO_SANDBOX === '1') {
   launchOptions.args = ['--no-sandbox', '--disable-setuid-sandbox'];
 }
@@ -31,24 +31,25 @@ async function seedSelections(page) {
 
   const title = ((await page.locator('.rosa-product-detail__summary h1').textContent()) || '').trim();
   assert.ok(title.length > 0, 'Product seed must expose title');
-  const rows = page.locator('.rosa-product-detail__configuration[data-variation-id]');
-  assert.ok(await rows.count() >= 2, 'Batch 11 contract requires at least two representative configurations');
+  const form = page.locator('.rosa-product-detail__quote-form[data-rosa-quote-item]').first();
+  const selector = form.locator('[data-rosa-quote-configuration]');
+  const quantity = form.locator('input[data-rosa-quote-quantity]');
+  const add = form.locator('[data-rosa-add-to-quote]');
+  assert.ok(await selector.locator('option').count() >= 2, 'Batch 11 contract requires at least two representative configurations');
 
   const selected = [];
   for (const [index, quantityValue] of [[0, 2], [1, 1]]) {
-    const row = rows.nth(index);
-    const add = row.locator('[data-rosa-add-to-quote]');
-    const quantity = row.locator('input[data-rosa-quote-quantity]');
+    await selector.selectOption({ index });
+    const selectedOption = selector.locator('option:checked');
     const productId = Number(await add.getAttribute('data-product-id'));
-    const variationId = Number(await add.getAttribute('data-variation-id'));
-    const sku = ((await add.getAttribute('data-sku')) || '').trim();
+    const variationId = Number(await selectedOption.getAttribute('data-variation-id'));
+    const sku = ((await selectedOption.getAttribute('data-sku')) || '').trim();
     assert.ok(productId > 0 && variationId > 0 && sku, `seed configuration ${index + 1} must expose canonical identity`);
 
-    const configurationParts = await row.locator('dl > div').evaluateAll((entries) => entries.map((entry) => {
-      const term = (entry.querySelector('dt')?.textContent || '').trim();
-      const value = (entry.querySelector('dd')?.textContent || '').trim();
-      return { term, value };
-    }).filter((entry) => entry.value));
+    const configurationParts = ((await selectedOption.textContent()) || '')
+      .split(' · ')
+      .map((value) => ({ term: 'Configuration', value: value.trim().replace(/\s+—\s+[^—]+$/, '') }))
+      .filter((entry) => entry.value);
 
     await quantity.fill(String(quantityValue));
     await add.click();
@@ -74,6 +75,7 @@ function assertNoCommerceKeys(value, path = 'payload') {
 function submissionPayload(nonce, selected, overrides = {}) {
   const base = {
     locale: 'en',
+    operation: 'whatsapp',
     nonce,
     customer: {
       name: 'Procurement Test User',
@@ -155,7 +157,7 @@ try {
   assert.equal(await whatsappLink.isVisible(), false, 'WhatsApp handoff must begin hidden until server prepares canonical text');
 
   const handlerSource = fs.readFileSync(new URL('../../wp-content/themes/rosa-medical-child/inc/quote-request.php', import.meta.url), 'utf8');
-  assert.match(handlerSource, /\bwp_mail\s*\(/, 'quotation server handler must invoke WordPress wp_mail() for institutional email handoff');
+  assert.doesNotMatch(handlerSource, /\bwp_mail\s*\(/, 'the quote adapter cannot send mail before mailbox verification');
 
   await form.locator('input[name="name"]').fill('Procurement Test User');
   await form.locator('input[name="email"]').fill('procurement.test@example.com');
@@ -170,7 +172,7 @@ try {
   });
 
   const responsePromise = page.waitForResponse((response) => response.url() === endpoint.href && response.request().method() === 'POST', { timeout: 15_000 });
-  await form.locator('[data-rosa-quote-request-submit]').click();
+  await form.locator('[data-inquiry-whatsapp]').click();
   const response = await responsePromise;
   assert.ok(response.status() >= 200 && response.status() < 300, `valid quotation handoff must return HTTP 2xx; got ${response.status()}`);
   const result = await response.json();
@@ -182,8 +184,8 @@ try {
   assertNoCommerceKeys(posted);
 
   assert.equal(result?.accepted, true, 'valid quotation handoff must report accepted=true');
-  assert.equal(result?.email?.attempted, true, 'valid quotation handoff must report that institutional email was attempted');
-  assert.equal(typeof result?.email?.sent, 'boolean', 'email.sent must truthfully expose wp_mail success/failure as boolean');
+  assert.equal(result?.state, 'whatsapp_prepared');
+  assert.equal(result?.email, undefined, 'WhatsApp preparation cannot report an email send');
   assert.equal(result?.whatsapp?.prepared, true, 'valid quotation handoff must report WhatsApp message prepared');
   assert.equal(typeof result?.whatsapp?.url, 'string', 'valid quotation handoff must return WhatsApp deep link');
   assertNoCommerceKeys(result);
@@ -216,11 +218,7 @@ try {
 
   const statusText = ((await status.textContent()) || '').trim();
   assert.ok(statusText.length > 0, 'valid quotation submission must expose user-visible status');
-  if (result.email.sent) {
-    assert.match(statusText, /email|sent/i, 'UI may report email sent only when wp_mail reports success');
-  } else {
-    assert.doesNotMatch(statusText, /email sent|successfully sent/i, 'UI must not claim email sent when wp_mail reports failure');
-  }
+  assert.doesNotMatch(statusText, /email sent|successfully sent/i, 'WhatsApp preparation cannot claim a mail send');
   assert.match(`${statusText} ${(await whatsappLink.textContent()) || ''}`, /whatsapp|message|quote|request/i, 'UI must describe WhatsApp as a prepared handoff');
 
   const valid = submissionPayload(nonce, selected);
@@ -252,7 +250,7 @@ try {
   assert.deepEqual(forbiddenRequests, [], 'quotation handoff must not call Woo Cart, Checkout or Orders endpoints');
   assert.deepEqual(browserErrors, [], 'quotation handoff contract must not emit browser errors');
 
-  process.stdout.write('PASS: protected EN/AR quotation handoff validates canonical Woo-backed lines server-side, attempts institutional wp_mail delivery, prepares truthful WhatsApp deep links, rejects tampering/abuse, and remains independent of Woo Cart/Checkout/Orders and pricing state\n');
+  process.stdout.write('PASS: protected EN/AR quotation handoff validates canonical Woo-backed lines server-side, prepares truthful WhatsApp deep links without sending email, rejects tampering/abuse, and remains independent of Woo Cart/Checkout/Orders and pricing state\n');
 } finally {
   await context.close();
   await browser.close();

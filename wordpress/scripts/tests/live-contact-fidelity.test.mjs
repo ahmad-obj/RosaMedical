@@ -5,7 +5,9 @@ import { settlePageMedia } from '../client-preview-capture.mjs';
 const require = createRequire(new URL('../../../apps/web/package.json', import.meta.url));
 const { chromium } = require('@playwright/test');
 const baseUrl = new URL(process.argv[2] || 'http://localhost:8088/');
-const browser = await chromium.launch({ headless: true });
+const launchOptions = { headless: true, executablePath: process.env.ROSA_CHROMIUM || undefined };
+if (process.env.ROSA_PLAYWRIGHT_NO_SANDBOX === '1') launchOptions.args = ['--no-sandbox', '--disable-setuid-sandbox'];
+const browser = await chromium.launch(launchOptions);
 
 async function load(path, viewport) {
   const page = await browser.newPage({ viewport, deviceScaleFactor: 1, reducedMotion: 'reduce' });
@@ -27,23 +29,14 @@ async function columnCount(locator) {
   return boxes.filter(({ y }) => Math.abs(y - firstRow) <= 2).length;
 }
 
-function assertRosaRed(value, label) {
-  const match = String(value).match(/rgba?\(\s*([\d.]+)[, ]+\s*([\d.]+)[, ]+\s*([\d.]+)/i);
-  assert.ok(match, `${label} must expose a parseable rendered color; got ${value}`);
-  const [, red, green, blue] = match.map(Number);
-  assert.ok(
-    red >= 180 && red >= green + 100 && red >= blue + 80,
-    `${label} must use the solid Rosa-red placeholder treatment; got ${value}`,
-  );
-}
-
 async function assertLiveContact(page, path, desktop) {
   assert.equal(await page.locator('[data-preview-page-hero]').count(), 1, `${path} must render one Contact hero`);
   assert.equal(await page.locator('[data-preview-contact-layout]').count(), 1, `${path} must render one Contact composition`);
 
-  // Frozen live evidence shows one integrated two-card conversation/message composition,
-  // not the historical generic three-box details block plus a separate location/map band.
-  assert.equal(await page.locator('[data-preview-map-role]').count(), 0, `${path} must not render the obsolete separate map/location band`);
+  // The contact surface keeps the integrated two-card conversation/message
+  // composition and now adds the requested map directly below the form.
+  assert.equal(await page.locator('[data-preview-map-role]').count(), 1, `${path} must render the requested map section below the form`);
+  assert.equal(await page.locator('[data-preview-map-role] iframe[data-rosa-map-frame]').count(), 1, `${path} must render one Google Maps frame`);
   assert.equal(await page.locator('.rosa-preview-contact__conversation-card').count(), 1, `${path} must render the live conversation/details card`);
   assert.equal(await page.locator('.rosa-preview-contact__message-card').count(), 1, `${path} must render the live message card`);
   assert.equal(await page.locator('.rosa-preview-contact__channel').count(), 3, `${path} must render three numbered contact channels`);
@@ -53,17 +46,27 @@ async function assertLiveContact(page, path, desktop) {
     `${path} live Contact card layout mismatch`,
   );
 
-  const heroBackground = await page.locator('[data-preview-page-hero]').evaluate((element) => {
-    const style = getComputedStyle(element);
-    return { image: style.backgroundImage, color: style.backgroundColor };
+  const heroFraming = await page.locator('[data-preview-page-hero] .rosa-preview-page-hero__media img').evaluate((image) => {
+    const style = getComputedStyle(image);
+    return {
+      src: image.currentSrc || image.src,
+      objectFit: style.objectFit,
+      objectPosition: style.objectPosition,
+      naturalWidth: image.naturalWidth,
+    };
   });
-  assert.equal(heroBackground.image, 'none', `${path} Contact hero must use the approved solid placeholder treatment without a gradient/image`);
-  assertRosaRed(heroBackground.color, `${path} Contact hero`);
+  assert.match(heroFraming.src, /about-catalogue-reference-generated\.webp$/i, `${path} Contact hero must use the approved wide catalogue-reference still-life`);
+  assert.equal(heroFraming.objectFit, 'cover', `${path} Contact hero image must cover its banner without distortion`);
+  assert.match(heroFraming.objectPosition, /^50% 5[0-9]%$/, `${path} Contact hero must use a balanced focal point, got ${heroFraming.objectPosition}`);
+  assert.ok(heroFraming.naturalWidth > 0, `${path} Contact hero image must load`);
 
   const form = page.locator('.rosa-preview-contact-form');
   assert.equal(await form.count(), 1, `${path} must render the message form presentation once`);
-  assert.equal(await form.getAttribute('action'), null, `${path} must remain presentation/mailto-only`);
-  assert.equal(await form.locator('a[href^="mailto:"]').count(), 1, `${path} must preserve one mailto action`);
+  assert.equal(new URL(await form.getAttribute('action')).searchParams.get('action'), 'rosa_submit_contact_request');
+  assert.equal(await form.locator('button[type=submit]').count(), 1);
+  assert.equal(await form.locator('a[href^="mailto:"]').count(), 0);
+  assert.equal(await page.locator('[data-preview-contact-email] a[href^="mailto:"]').count(), 1);
+  assert.equal(await page.locator('[data-rosa-inquiry-pending]').count(), 1);
 
   const documentSize = await page.evaluate(() => ({ client: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
   assert.ok(documentSize.scroll <= documentSize.client + 1, `${path} overflows horizontally: ${documentSize.scroll} > ${documentSize.client}`);
@@ -78,7 +81,7 @@ try {
       await page.close();
     }
   }
-  process.stdout.write('PASS: Contact EN/AR matches the approved Rosa topology and solid hero placeholder treatment at desktop/tablet/mobile\n');
+  process.stdout.write('PASS: Contact EN/AR matches the approved Rosa topology and balanced hero image framing at desktop/tablet/mobile\n');
 } finally {
   await browser.close();
 }
